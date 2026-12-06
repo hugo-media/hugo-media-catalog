@@ -88,7 +88,18 @@ export async function servePage(url,{template,config,loadProducts=publicProducts
   if(!privatePage && status===200) {
     const classes='hp-storefront'+(seo.holiday?.enabled===true && warsawDate()<=seo.holiday.endsOn?' hm-festive-shop':'')+(route.view==='start'?' hp-start-mode':route.view==='detail'?' hp-detail-mode':'');
     html=html.replace('<div id="hugo-preview">',`<div id="hugo-preview" class="${classes}">`);
-    if(route.lang==='pl') html=html.replace('data-lang="uk" aria-pressed="true"','data-lang="uk" aria-pressed="false"').replace('data-lang="pl" aria-pressed="false"','data-lang="pl" aria-pressed="true"');
+    if(route.lang==='pl') {
+      html=html
+        .replace('aria-label="Hugo Media — каталог"','aria-label="Hugo Media — katalog"')
+        .replace('aria-label="Пошук товарів" placeholder="Яку техніку шукаєш?"','aria-label="Wyszukiwanie produktów" placeholder="Jakiego sprzętu szukasz?"')
+        .replace('id="hp-order-label">Мій вибір','id="hp-order-label">Mój wybór')
+        .replace('id="hp-categories" aria-label="Категорії"','id="hp-categories" aria-label="Kategorie"')
+        .replace('<span>Канал</span>','<span>Kanał</span>')
+        .replace('id="hp-footer-label">Техніка під твої задачі','id="hp-footer-label">Sprzęt do Twoich zadań')
+        .replace('<noscript>Для перегляду каталогу увімкни JavaScript.','<noscript>Aby zobaczyć katalog, włącz JavaScript.')
+        .replace('data-lang="uk" aria-pressed="true"','data-lang="uk" aria-pressed="false"')
+        .replace('data-lang="pl" aria-pressed="false"','data-lang="pl" aria-pressed="true"');
+    }
   }
   // A real 404 remains a 404; do not turn it into the home page in client routing.
   if(status===404) html=html.replace('<script type="module" src="/src/app.js"></script>','');
