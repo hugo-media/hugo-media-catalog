@@ -1,10 +1,36 @@
 import { effectivePrice, promotionState, warsawDate, BUCKET } from './core.js';
 export const ORIGIN = 'https://www.hugomedia.pl';
-export const categories = ['laptops','phones','tablets','headphones','smartwatches','monitors','smart-devices','game-consoles'];
+export const categories = ['laptops','phones','tablets','headphones','smartwatches','monitors','smart-devices','game-consoles','apple'];
+export const APPLE_CATEGORY = categories.indexOf('apple');
+export function matchesCatalogCategory(product, cat) {
+  const id = Number(cat);
+  return id < 0 || (id === APPLE_CATEGORY
+    ? String(product.brand ?? '').trim().toLowerCase() === 'apple'
+    : Number(product.cat) === id);
+}
 export const labels = {
-  uk: ['Ноутбуки','Телефони','Планшети','Навушники та аудіо','Смартгодинники','Монітори','Смартдевайси','Ігрові консолі'],
-  pl: ['Laptopy','Telefony','Tablety','Słuchawki i audio','Smartwatche','Monitory','Smart gadżety','Konsole do gier'],
+  uk: ['Ноутбуки','Телефони','Планшети','Навушники та аудіо','Смартгодинники','Монітори','Смартдевайси','Ігрові консолі','Apple'],
+  pl: ['Laptopy','Telefony','Tablety','Słuchawki i audio','Smartwatche','Monitory','Smart gadżety','Konsole do gier','Apple'],
 };
+const appleSeo = {
+  uk: {
+    title: 'Техніка Apple в Польщі: iPhone, iPad, MacBook | Hugo Media',
+    description: 'Техніка Apple в Польщі: iPhone, iPad, MacBook та аксесуари. Порівняй характеристики, актуальні ціни й наявність у каталозі Hugo Media.',
+    focus: 'Техніка Apple в Польщі',
+    intro: 'Техніка Apple в Польщі зібрана в одному розділі Hugo Media. Тут можна порівняти iPhone, iPad, MacBook та інші пристрої Apple за ціною й характеристиками. У картці товару зазначено наявність, стан і гарантію, якщо вона вказана для конкретної пропозиції. Якщо потрібна допомога з вибором моделі або комплектації, напиши менеджеру в Telegram.',
+  },
+  pl: {
+    title: 'Sprzęt Apple w Polsce: iPhone, iPad, MacBook | Hugo Media',
+    description: 'Sprzęt Apple w Polsce: iPhone, iPad, MacBook i akcesoria. Porównaj parametry, aktualne ceny i dostępność w katalogu Hugo Media.',
+    focus: 'Sprzęt Apple w Polsce',
+    intro: 'Sprzęt Apple w Polsce znajdziesz w jednej kategorii Hugo Media. Porównaj ceny i parametry iPhone’ów, iPadów, MacBooków oraz innych urządzeń Apple. Karta produktu pokazuje dostępność, stan urządzenia oraz warunki gwarancji, jeśli podano je w danej ofercie. Jeśli potrzebujesz pomocy w wyborze modelu lub konfiguracji, napisz do nas w Telegramie.',
+  },
+};
+export function catalogSeoPage(seo, key, lang) {
+  const saved = seo?.pages?.[key]?.[lang] || {};
+  if (key !== 'category:apple') return saved;
+  return {...appleSeo[lang], ...Object.fromEntries(Object.entries(saved).filter(([,v])=>String(v ?? '').trim()))};
+}
 export const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export function visibleSeoContent(page={},fallbackTitle='',escape=escapeHtml) {
   const title=String(page.title||'').replace(/\s+(?:\||—|-)\s+Hugo Media$/i,'').trim()||String(fallbackTitle||'');
@@ -37,7 +63,7 @@ export function imageUrl(path,base) {
   if(/^https:\/\//.test(path)) return path;
   return `${base}/storage/v1/object/public/${BUCKET}/${String(path).split('/').map(encodeURIComponent).join('/')}`;
 }
-export function categoryHasStock(products,cat) { return (products||[]).some(p=>Number(p.cat)===Number(cat)&&Number(p.status)===0&&(p.quantity===''||p.quantity==null?1:Number(p.quantity))>0); }
+export function categoryHasStock(products,cat) { return (products||[]).some(p=>matchesCatalogCategory(p,cat)&&Number(p.status)===0&&(p.quantity===''||p.quantity==null?1:Number(p.quantity))>0); }
 export function productAvailability(product={}) {
   const quantity=product.quantity===''||product.quantity==null?1:Number(product.quantity);
   return 'https://schema.org/'+(Number(product.status)===0&&Number.isFinite(quantity)&&quantity>0?'InStock':'OutOfStock');
@@ -59,7 +85,7 @@ export function metadata({lang='uk',view='home',cat=-1,product,base='',noindex=f
     title:product ? `${product.name} — Hugo Media` : `${cat>=0?labels[lang][cat]:pl?'Katalog elektroniki w Polsce':'Каталог техніки в Польщі'} — Hugo Media`
   };
   const pageKey=view==='start'?'start':view==='catalog'?(cat>=0?`category:${categories[cat]}`:'catalog'):'home';
-  const custom=product ? {title:product[pl?'seoTitlePl':'seoTitleUk'],description:product[pl?'seoDescriptionPl':'seoDescriptionUk']} : (seo.pages?.[pageKey]?.[lang]||{});
+  const custom=product ? {title:product[pl?'seoTitlePl':'seoTitleUk'],description:product[pl?'seoDescriptionPl':'seoDescriptionUk']} : catalogSeoPage(seo,pageKey,lang);
   const description=String(custom.description||defaults.description).replace(/\s+/g,' ').trim().slice(0,300);
   const title=String(custom.title||defaults.title).replace(/\s+/g,' ').trim().slice(0,180);
   const url=ORIGIN+path,image=product?.images?.length?imageUrl(product.images[0],base):'';

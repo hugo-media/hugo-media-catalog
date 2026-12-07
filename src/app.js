@@ -1,6 +1,6 @@
 import { matchesProductSearch, plainDescription } from './catalog-content.js';
 import {renderDeviceSelector,renderDeviceFields,deviceSpecRows,localizedSpecValue,resolveDeviceType,deviceFieldSnapshot,switchDeviceValues,deviceProfile,deviceFieldLabel,deviceTypeLabel,CONSOLE_BRANDS,CONSOLE_CHOICES} from './device-fields.js';
-import { productPath, catalogPath, pagePath, categories, visibleSeoContent } from './seo-core.js';
+import { productPath, catalogPath, pagePath, categories, labels, APPLE_CATEGORY, matchesCatalogCategory, catalogSeoPage, visibleSeoContent } from './seo-core.js';
 import { updateSeo, currentRoute } from './seo-client.js';
 import { adminUpgrades, configPanel } from './configurator.js';
 import { configuration, warsawDateTimeToUtc, utcToWarsawDateTime } from './core.js';
@@ -2231,7 +2231,7 @@ import {
   }
   function eligible() {
     return products.filter(
-      (p) => matchesAvailability(p) && (cat < 0 || p.cat === cat),
+      (p) => matchesAvailability(p) && matchesCatalogCategory(p,cat),
     );
   }
   function visible() {
@@ -2327,7 +2327,7 @@ import {
     );
     q("#hp-categories").innerHTML = [
       { id: -1, label: t("all"), icon: "layout-grid" },
-      ...t("categories").map((label, id) => ({ id, label, icon: icons[id] })).filter(c=>products.some(p=>p.cat===c.id&&matchesAvailability(p))),
+      ...labels[lang].map((label, id) => ({ id, label, icon: id===APPLE_CATEGORY?"apple":icons[id] })).filter(c=>products.some(p=>matchesCatalogCategory(p,c.id)&&matchesAvailability(p))),
     ]
       .map(
         (c) =>
@@ -2357,8 +2357,8 @@ import {
     if (view === "catalog") {
       const vals = (k) => filterValues(eligible(), k);
       const seoKey = cat < 0 ? "catalog" : `category:${categories[cat]}`;
-      const seoPage = extra.seo?.pages?.[seoKey]?.[lang] || {};
-      const seoCopy = visibleSeoContent(seoPage, cat < 0 ? t("all") : t("categories")[cat], esc);
+      const seoPage = catalogSeoPage(extra.seo,seoKey,lang);
+      const seoCopy = visibleSeoContent(seoPage, cat < 0 ? t("all") : labels[lang][cat], esc);
       content.innerHTML = `<div class="hp-intro hm-catalog-hero"><div><div class="hp-kicker">HUGO CATALOG</div><h1>${esc(seoCopy.title)}</h1><span class="hp-muted">${t("subtitle")}</span>${seoCopy.intro ? `<details class="hm-catalog-about"><summary>${lang==='uk'?'Про каталог, стан і доставку':'O katalogu, stanie i dostawie'}</summary><div class="hp-seo-copy">${seoCopy.intro}</div></details>` : ""}</div>${cat===0||cat<0?storefront.finderButton():""}</div><button type="button" class="hp-button hp-mobile-filter" id="hp-filter-toggle" aria-expanded="false">${icon("sliders-horizontal")}${t("filters")}</button><button type="button" class="hp-filter-backdrop" id="hp-filter-backdrop" aria-label="${t("closeFilters")}"></button><div class="hp-shop"><aside class="hp-filters"><button type="button" class="hp-filter-close" id="hp-filter-close">${icon("x")}${t("closeFilters")}</button><h3>${t("filters")}</h3><label class="hp-field">${t("price")}<div class="hp-prices"><input type="number" min="0" data-filter="min" aria-label="${t("min")}" placeholder="${t("min")}" value="${esc(filters.min || "")}"><input type="number" min="0" data-filter="max" aria-label="${t("max")}" placeholder="${t("max")}" value="${esc(filters.max || "")}"></div></label>${availabilityFilter()}${selectFilter("brand", t("brand"), vals("brand").filter(displayBrand))}${cat===0||cat<0?`<label class="hp-field">${t("purpose")}<select data-filter="purpose">${option("", t("any"), filters.purpose || "")}${PURPOSES.map((code) => option(code, t(purposeKey(code)), filters.purpose)).join("")}</select></label>`:""}${filterKeys(
         cat,
       )
@@ -2563,7 +2563,7 @@ import {
       name: "",
       price: "",
       brand: "",
-      cat: cat < 0 ? 0 : cat,
+      cat: cat < 0 || cat === APPLE_CATEGORY ? 0 : cat,
       status: 3,
       newArrival: "",
       bestseller: "",
@@ -2599,6 +2599,7 @@ import {
   }
   for(const language of ['uk','pl'])Object.assign(dict[language],{deviceType:language==='pl'?'Typ urządzenia':'Тип пристрою',...Object.fromEntries(['connection','pickupPattern','frequencyResponse','sampleRate','wirelessRange','outputPower'].map(key=>[key,deviceFieldLabel(key,language)]))});
   function filterKeys(c) {
+    if (c === APPLE_CATEGORY) return [["ram","ram"],["ssd","memory"],["screen","screen"]];
     return c === 0 || c === -1
       ? [
           ["cpu", "cpu"],
@@ -2855,11 +2856,14 @@ import {
     } else if (b.dataset.cat !== undefined) {
       if (view === "edit") clearPictures();
       recordEvent("catalog_click",null,"catalog");
+      savePublicHistory();
       cat = Number(b.dataset.cat);
       filters = {};
       view = "catalog";
-      history.replaceState(null,"","?catalog");
+      catalogScroll=0;
+      history.pushState(null,"",catalogPath(lang,cat));
       render();
+      savePublicHistory();
       window.scrollTo(0,0);
     } else if (b.dataset.detail) {
       if (view === "catalog") catalogScroll=window.scrollY;

@@ -3,7 +3,7 @@ import { productContentIssues } from './catalog-content.js';
 import {deviceSpecRows,customSpecsText} from './device-fields.js';
 import { createInsights } from './insights.js';
 import { effectivePrice, csv, TELEGRAM_CHANNEL, fromRow, promotionState, activeHomePromotion } from './core.js';
-import { categories, labels } from './seo-core.js';
+import { categories, labels, matchesCatalogCategory, catalogSeoPage } from './seo-core.js';
 import { LINK_SLOTS, TRUST_SECTIONS, validateSettings, normalizeInvite, productIssues, productReadiness, rankLaptops, laptopHighlights, selectionIds, shareSelection, availableProduct, publicProduct, draftValues } from './enhancement-core.js';
 import * as drafts from './drafts.js';
 
@@ -57,9 +57,9 @@ function seoIssues(t,d,focus,intro){
   return a;
 }
 function renderSeo(){
-  const ps=seoPages(),saved=settings.seo?.pages||{},products=c.products.filter(publicProduct);
-  const stockCount=cat=>c.products.filter(p=>Number(p.cat)===Number(cat)&&Number(p.status)===0&&Number(c.stockQty(p))>0).length;
-  const items=ps.flatMap(p=>['uk','pl'].map(l=>({p,l,v:saved[p.key]?.[l]||{},available:p.cat===undefined||stockCount(p.cat)>0})));
+  const ps=seoPages(),products=c.products.filter(publicProduct);
+  const stockCount=cat=>c.products.filter(p=>matchesCatalogCategory(p,cat)&&Number(p.status)===0&&Number(c.stockQty(p))>0).length;
+  const items=ps.flatMap(p=>['uk','pl'].map(l=>({p,l,v:catalogSeoPage(settings.seo,p.key,l),available:p.cat===undefined||stockCount(p.cat)>0})));
   const eligible=items.filter(x=>x.p.indexable&&x.available);
   const pageProblems=x=>seoIssues(x.v.title,x.v.description,x.p.indexable?x.v.focus:undefined,x.p.indexable?x.v.intro:undefined);
   const titleCounts=new Map(),descriptionCounts=new Map();
@@ -69,7 +69,7 @@ function renderSeo(){
   const needs=eligible.filter(x=>issuesForPage(x).length).length,ready=eligible.length-needs;
   const hidden=items.filter(x=>x.p.indexable&&!x.available).length,noindex=items.filter(x=>!x.p.indexable).length;
   const pageForms=ps.map(p=>`<details class="hp-form-section"><summary><strong>${E(p[c.lang])}</strong></summary>${['uk','pl'].map(l=>{
-    const v=saved[p.key]?.[l]||{},entry={p,l,v,available:p.cat===undefined||stockCount(p.cat)>0};
+    const v=catalogSeoPage(settings.seo,p.key,l),entry={p,l,v,available:p.cat===undefined||stockCount(p.cat)>0};
     const problems=pageProblems(entry);
     const status=!p.indexable?L('Сторінка-перехід: noindex, у Google не просувається.','Strona przejściowa: noindex, nie jest pozycjonowana.'):
       !entry.available?L('Немає товарів у наявності — сторінка автоматично закрита від індексації до появи товару.','Brak dostępnych produktów — strona jest automatycznie wyłączona z indeksowania do czasu dodania oferty.'):
