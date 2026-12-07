@@ -134,7 +134,7 @@ test('homepage spotlight supports auto, pause, real pointer controls, touch, nar
    await cdp.send('Emulation.setDeviceMetricsOverride',{width,height:844,deviceScaleFactor:1,mobile:true});
    const layout=await evaluate('({page:document.documentElement.scrollWidth,viewport:innerWidth,targets:[...document.querySelectorAll(".hm-spotlight button")].map(el=>el.getBoundingClientRect().height),height:document.querySelector("[data-home-spotlight]").getBoundingClientRect().height})');
    assert(layout.page<=layout.viewport,'No horizontal overflow at '+width+'px: '+JSON.stringify(layout));
-   assert.equal(await evaluate('document.querySelector(".hm-apple-action").getBoundingClientRect().bottom < document.querySelector("[data-home-spotlight]").getBoundingClientRect().top'),true,'Apple action appears before the carousel on mobile');
+   assert.equal(await evaluate('document.querySelector(".hm-spotlight-slide.is-active .hp-photo").getBoundingClientRect().bottom < document.querySelector(".hm-apple-action").getBoundingClientRect().top'),true,'Apple action follows the product photo on mobile');
    assert(layout.targets.every(height=>height>=44),'All carousel touch targets are at least 44px');
   }
   const firstHeight=await evaluate('document.querySelector("[data-home-spotlight]").getBoundingClientRect().height');

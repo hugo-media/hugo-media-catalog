@@ -2331,7 +2331,7 @@ import {
     ]
       .map(
         (c) =>
-          `<a href="${catalogPath(lang,c.id)}" class="hp-category" data-cat="${c.id}" aria-current="${cat === c.id ? "page" : "false"}">${icon(c.icon)}${c.label}</a>`,
+          `<a href="${catalogPath(lang,c.id)}" class="hp-category${c.id===APPLE_CATEGORY?" hm-category-apple":""}" data-cat="${c.id}" aria-current="${cat === c.id ? "page" : "false"}">${icon(c.icon)}${c.label}</a>`,
       )
       .join("");
     const content = q("#hp-content");
