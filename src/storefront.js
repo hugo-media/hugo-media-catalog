@@ -154,10 +154,20 @@ export function createStorefront(c) {
   function finderButton() {
     return `<button type="button" class="hp-button hp-finder-highlight" data-grow="finder">${c.icon('sparkles')}<span class="hp-finder-label"><strong>${L('Допомогти з вибором','Pomóż mi wybrać')}</strong><small>${L('Підбір ноутбука за 30 секунд','Dobór laptopa w 30 sekund')}</small></span></button>`;
   }
+  function spotlightPrice(product, now) {
+    const current=effectivePrice(product,now);
+    const regular=Number(product.price);
+    const saving=discountPercent(product,now);
+    const offer=current<regular
+      ? '<span class="hm-spotlight-savings"><del aria-label="'+L('Звичайна ціна','Cena regularna')+': '+E(c.money(regular))+' zł">'+E(c.money(regular))+' zł</del><span class="hm-spotlight-discount">'+(saving?E(discountBadge(product,'−',now)):'−&lt;1%')+'</span></span>'
+      : '';
+    return '<span class="hm-spotlight-prices">'+offer+'<b>'+E(c.money(current))+' zł</b></span>';
+  }
   function spotlight(items, apple) {
     if(!items.length)return '';
     const title=c.homepage?.featuredLabel?.[c.lang]||L('Знайомся ближче','Poznaj bliżej');
     const controls=items.length>1;
+    const now=Date.now();
     const actions=apple?`<div class="hm-hero-actions"><a class="hp-button hp-primary hm-apple-action" href="${catalogPath(c.lang,APPLE_CATEGORY)}" data-cat="${APPLE_CATEGORY}">${apple.action}${c.icon('arrow-right')}</a><a class="hm-apple-all" href="${catalogPath(c.lang)}" data-cat="-1">${L('Усі товари','Wszystkie produkty')}</a></div>`:'';
 
     const label=(product,index)=>index===0
@@ -172,7 +182,7 @@ export function createStorefront(c) {
         +'<span class="hm-hero-product-label">'+E(label(product,index))+'</span>'
         +(apple?'<span class="hm-apple-light">'+c.photo(product,{priority:index===0})+'</span>':c.photo(product,{priority:index===0}))
         +'<span class="hm-hero-product-caption"><span><strong>'+E(apple?c.productTitle(product).replace(/^Apple\s+/i,''):c.productTitle(product))+'</strong>'+ (apple?'':'<small>'+specSummary(product).split(' · ').slice(0,3).map(value=>'<span>'+E(value.replace(/\b(\d+) GB SSD\b/,(_,amount)=>Number(amount)>=1024&&Number(amount)%1024===0?(Number(amount)/1024)+' TB SSD':amount+' GB SSD'))+'</span>').join('')+'</small><small>'+[product.condition&&E(c.localizedValue(product.condition)),product.warranty&&E(c.t('warrantyShort'))+': '+E(c.localizedValue(product.warranty))].filter(Boolean).join(' · ')+'</small>')+'</span>'
-        +'<span class="hm-spotlight-bottom"><b>'+c.money(effectivePrice(product))+' zł</b><span class="hm-spotlight-detail">'+L('Детальніше','Zobacz więcej')+c.icon('arrow-up-right')+'</span></span></span></a></div>').join('')+'</div>'
+        +'<span class="hm-spotlight-bottom">'+spotlightPrice(product,now)+'<span class="hm-spotlight-detail">'+L('Детальніше','Zobacz więcej')+c.icon('arrow-up-right')+'</span></span></span></a></div>').join('')+'</div>'
       +actions
       +(controls?'<footer class="hm-spotlight-controls" data-spotlight-controls hidden><span class="hm-spotlight-count"><b data-spotlight-current>01</b><span aria-hidden="true"> / '+String(items.length).padStart(2,'0')+'</span></span>'
         +'<div class="hm-spotlight-dots hm-spotlight-thumbs" role="group" aria-label="'+L('Обрати товар','Wybierz produkt')+'">'+items.map((product,index)=>'<button type="button" class="hm-spotlight-dot'+(!index?' is-active':'')+'" data-spotlight-to="'+index+'" aria-label="'+E(c.productTitle(product))+'" aria-disabled="'+(!index)+'">'+c.photo(product)+'<span class="hm-spotlight-progress" aria-hidden="true"></span></button>').join('')+'</div>'

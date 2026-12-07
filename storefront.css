@@ -1307,7 +1307,7 @@ a.hp-category[aria-current="page"]{background:#eee8ff;color:#6545ad}
 #hugo-preview.hp-storefront .hm-spotlight .hm-spotlight-bottom{
   display:flex;flex-direction:column;align-items:flex-end;gap:8px;margin:0;
 }
-#hugo-preview.hp-storefront .hm-spotlight-bottom>b{
+#hugo-preview.hp-storefront .hm-spotlight-prices>b{
   color:#211a2d;font-size:32px;font-weight:750;line-height:1.15;letter-spacing:-1px;white-space:nowrap;
 }
 #hugo-preview.hp-storefront .hm-spotlight-detail{
@@ -1392,7 +1392,7 @@ a.hp-category[aria-current="page"]{background:#eee8ff;color:#6545ad}
   #hugo-preview.hp-storefront .hm-spotlight .hm-hero-product-caption{padding:12px 0}
   #hugo-preview.hp-storefront .hm-spotlight .hm-hero-product-caption strong{font-size:21px}
   #hugo-preview.hp-storefront .hm-spotlight .hm-hero-product-caption small:first-of-type{font-size:11px;gap:3px 10px}
-  #hugo-preview.hp-storefront .hm-spotlight-bottom>b{font-size:30px}
+  #hugo-preview.hp-storefront .hm-spotlight-prices>b{font-size:30px}
   #hugo-preview.hp-storefront .hm-spotlight-detail{font-size:12px;padding:10px 14px}
   #hugo-preview.hp-storefront .hm-spotlight-controls{grid-template-columns:minmax(0,1fr) 92px}
   #hugo-preview.hp-storefront .hm-spotlight-count{display:none}
@@ -1546,7 +1546,7 @@ a.hp-category[aria-current="page"]{background:#eee8ff;color:#6545ad}
 #hugo-preview.hp-storefront .hm-apple-hero .hm-spotlight .hm-spotlight-bottom{
   flex-direction:row;align-items:center;justify-content:flex-start;flex-wrap:wrap;gap:10px 16px;
 }
-#hugo-preview.hp-storefront .hm-apple-hero .hm-spotlight-bottom>b{color:var(--spotlight-blue);font-size:clamp(29px,3.4vw,47px)}
+#hugo-preview.hp-storefront .hm-apple-hero .hm-spotlight-prices>b{color:var(--spotlight-blue);font-size:clamp(29px,3.4vw,47px)}
 #hugo-preview.hp-storefront .hm-apple-hero .hm-spotlight-detail{background:transparent;border-color:var(--spotlight-line);color:var(--spotlight-ink);padding-inline:13px}
 #hugo-preview.hp-storefront .hm-hero.hm-apple-hero .hm-hero-actions{grid-column:1;display:flex;align-items:center;gap:5px 16px;margin:0}
 #hugo-preview.hp-storefront .hm-hero.hm-apple-hero .hm-hero-actions>.hm-apple-action{background:#85baff;border-color:#85baff;color:#0c1c34;font-weight:800}
@@ -1580,3 +1580,10 @@ a.hp-category[aria-current="page"]{background:#eee8ff;color:#6545ad}
   #hugo-preview.hp-storefront .hm-hero.hm-apple-hero .hm-hero-actions,#hugo-preview.hp-storefront .hm-apple-hero .hm-spotlight-controls{grid-column:1;order:0}
   #hugo-preview.hp-storefront .hm-apple-hero .hm-spotlight-controls{margin-top:4px}
 }
+
+/* Keep the regular price and discount together above the current price. */
+#hugo-preview.hp-storefront .hm-spotlight-prices{display:grid;gap:4px;justify-items:start;min-width:0}
+#hugo-preview.hp-storefront .hm-spotlight-savings{display:flex;align-items:center;gap:8px;white-space:nowrap;font-size:14px;line-height:1.2}
+#hugo-preview.hp-storefront .hm-spotlight-savings del{color:#67586e;font-variant-numeric:tabular-nums}
+#hugo-preview.hp-storefront .hm-apple-hero .hm-spotlight-savings del{color:var(--spotlight-muted)}
+#hugo-preview.hp-storefront .hm-spotlight-discount{padding:4px 7px;border-radius:6px;background:#ffe4e8;color:#8f183b;font-size:13px;font-weight:800}
