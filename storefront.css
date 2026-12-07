@@ -1496,7 +1496,7 @@ a.hp-category[aria-current="page"]{background:#eee8ff;color:#6545ad}
 
 /* Apple shop window */
 #hugo-preview.hp-storefront .hm-category-apple{
-  border:1px solid #639df4;border-radius:10px;background:#3577d324;color:#c1ddff;font-weight:750;
+  border:1px solid #639df4;border-radius:10px;background:#3577d324;color:#c1ddff;font-weight:750;box-shadow:inset 0 0 0 1px #639df4;
 }
 #hugo-preview.hp-storefront .hm-category-apple[aria-current="page"]{background:#1d57aa;border-color:#79afff;color:white}
 #hugo-preview.hp-storefront .hm-hero.hm-hero-premium.hm-apple-hero{
@@ -1521,7 +1521,7 @@ a.hp-category[aria-current="page"]{background:#eee8ff;color:#6545ad}
 }
 #hugo-preview.hp-storefront .hm-apple-hero .hm-apple-light{
   display:block;grid-column:2;grid-row:1;min-width:0;
-  background:radial-gradient(ellipse at 50% 49%,#e0efff 0%,#a7c7f5 24%,#5075ae 48%,#232f49 66%,transparent 80%);
+  background:radial-gradient(ellipse at 50% 49%,#e0efff 0%,#a7c7f5 24%,#5075ae 48%,#232f49 66%,#101622 80%);
   isolation:isolate;
 }
 #hugo-preview.hp-storefront .hm-apple-hero .hm-spotlight .hm-hero-product .hp-photo{
