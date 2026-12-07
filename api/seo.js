@@ -3,7 +3,7 @@ import {deviceSpecRows,localizedSpecValue,resolveDeviceType,deviceFieldLabel} fr
 import { readFile } from 'node:fs/promises';
 import { fromRow, publicConfigValid, warsawDate, promotionState } from '../src/core.js';
 import { createStorefront, homeCampaign } from '../src/storefront.js';
-import { ORIGIN, categories, labels, parseRoute, pagePath, catalogPath, productPath, matchesCatalogCategory, catalogSeoPage, categoryHasStock, metadata, headMarkup, sitemap, escapeHtml as E, imageUrl } from '../src/seo-core.js';
+import { ORIGIN, categories, labels, catalogNavIds, parseRoute, pagePath, catalogPath, productPath, matchesCatalogCategory, catalogSeoPage, categoryHasStock, metadata, headMarkup, sitemap, escapeHtml as E, imageUrl } from '../src/seo-core.js';
 const templatePromise=readFile(new URL('../index.html',import.meta.url),'utf8');
 const configPromise=readFile(new URL('../public-config.json',import.meta.url),'utf8').then(JSON.parse);
 async function publicProducts(config) {
@@ -27,7 +27,7 @@ function serverContent(route,products,base,seo={},now=Date.now()) {
   const pageKey=view==='start'?'start':view==='catalog'?(cat>=0?`category:${categories[cat]}`:'catalog'):'home';
   const page=catalogSeoPage(seo,pageKey,lang);
   const intro=String(page.intro||'').split(/\n{2,}/).map(x=>x.trim()).filter(Boolean).map(x=>`<p>${E(x)}</p>`).join('');
-  const categoryLinks=categories.map((slug,i)=>products.some(p=>matchesCatalogCategory(p,i))?`<li><a href="${catalogPath(lang,i)}">${E(labels[lang][i])}</a></li>`:'').join('');
+  const categoryLinks=catalogNavIds.map(i=>products.some(p=>matchesCatalogCategory(p,i))?`<li><a href="${catalogPath(lang,i)}">${E(labels[lang][i])}</a></li>`:'').join('');
   const nav=`<nav class="hp-toprow" aria-label="${pl?'Nawigacja':'Навігація'}"><a href="/${lang}">Hugo Media</a><a href="${catalogPath(lang)}">${pl?'Katalog':'Каталог'}</a><ul aria-label="${pl?'Kategorie':'Категорії'}">${categoryLinks}</ul><a href="${pagePath({...route,lang:lang==='uk'?'pl':'uk'})}">${pl?'Українська':'Polski'}</a></nav>`;
   if(product) return nav+`<article class="hp-detail"><h1>${E(product.name)}</h1>${meta.image?`<div class="hp-photo"><img src="${E(meta.image)}" alt="${E(product.name)}" fetchpriority="high"></div>`:''}<p>${E(meta.schema['@graph'][2].offers.price)} zł · ${E((pl?['Dostępny','Zarezerwowany','Wyprzedany','Szkic','Brak w magazynie','Oczekuje na dostawę']:['У наявності','Заброньовано','Розпродано','Чернетка','Немає в наявності','Очікується'])[product.status])}</p><p>${E(plainDescription(pl?product.descPl:product.descUk)).replace(/\n/g,'<br>')}</p><dl>${[...deviceSpecRows(product,lang),[pl?'Stan':'Стан',localizedSpecValue(product.condition,lang)],[pl?'Gwarancja':'Гарантія',localizedSpecValue(product.warranty,lang)]].filter(([,v])=>v).map(([k,v])=>`<dt>${E(k)}</dt><dd>${E(v)}</dd>`).join('')}</dl><a href="https://t.me/HGM_Manager">${pl?'Zapytaj w Telegramie':'Запитати в Telegram'}</a></article>`;
   if(view==='start') return createStorefront({lang,homepage:{holiday:seo.holiday},icon:name=>`<i data-lucide="${name}" aria-hidden="true"></i>`}).start();

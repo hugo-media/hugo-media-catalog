@@ -1,6 +1,6 @@
 import { matchesProductSearch, plainDescription } from './catalog-content.js';
 import {renderDeviceSelector,renderDeviceFields,deviceSpecRows,localizedSpecValue,resolveDeviceType,deviceFieldSnapshot,switchDeviceValues,deviceProfile,deviceFieldLabel,deviceTypeLabel,CONSOLE_BRANDS,CONSOLE_CHOICES} from './device-fields.js';
-import { productPath, catalogPath, pagePath, categories, labels, APPLE_CATEGORY, matchesCatalogCategory, catalogSeoPage, visibleSeoContent } from './seo-core.js';
+import { productPath, catalogPath, pagePath, categories, labels, APPLE_CATEGORY, catalogNavIds, matchesCatalogCategory, catalogSeoPage, visibleSeoContent } from './seo-core.js';
 import { updateSeo, currentRoute } from './seo-client.js';
 import { adminUpgrades, configPanel } from './configurator.js';
 import { configuration, warsawDateTimeToUtc, utcToWarsawDateTime } from './core.js';
@@ -2327,7 +2327,7 @@ import {
     );
     q("#hp-categories").innerHTML = [
       { id: -1, label: t("all"), icon: "layout-grid" },
-      ...labels[lang].map((label, id) => ({ id, label, icon: id===APPLE_CATEGORY?"apple":icons[id] })).filter(c=>products.some(p=>matchesCatalogCategory(p,c.id)&&matchesAvailability(p))),
+      ...catalogNavIds.map(id => ({ id, label: labels[lang][id], icon: id===APPLE_CATEGORY?"apple":icons[id] })).filter(c=>products.some(p=>matchesCatalogCategory(p,c.id)&&matchesAvailability(p))),
     ]
       .map(
         (c) =>

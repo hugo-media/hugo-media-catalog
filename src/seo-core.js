@@ -2,6 +2,7 @@ import { effectivePrice, promotionState, warsawDate, BUCKET } from './core.js';
 export const ORIGIN = 'https://www.hugomedia.pl';
 export const categories = ['laptops','phones','tablets','headphones','smartwatches','monitors','smart-devices','game-consoles','apple'];
 export const APPLE_CATEGORY = categories.indexOf('apple');
+export const catalogNavIds = [APPLE_CATEGORY, ...categories.map((_,id)=>id).filter(id=>id!==APPLE_CATEGORY)];
 export function matchesCatalogCategory(product, cat) {
   const id = Number(cat);
   return id < 0 || (id === APPLE_CATEGORY
