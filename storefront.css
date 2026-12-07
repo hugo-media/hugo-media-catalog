@@ -1545,5 +1545,6 @@ a.hp-category[aria-current="page"]{background:#eee8ff;color:#6545ad}
   #hugo-preview.hp-storefront .hm-hero.hm-hero-premium.hm-apple-hero h1>.hm-hero-accent{font-size:.68em}
   #hugo-preview.hp-storefront .hm-hero.hm-apple-hero .hm-hero-copy>p{margin:0 0 8px}
   #hugo-preview.hp-storefront .hm-apple-hero .hm-spotlight .hm-hero-product .hp-photo{height:clamp(180px,55vw,300px);border-radius:16px;padding:8px}
+  #hugo-preview.hp-storefront .hm-apple-hero .hm-spotlight .hm-hero-product-caption{grid-column:1}
   #hugo-preview.hp-storefront .hm-apple-hero .hm-spotlight-controls{padding-top:8px}
 }
