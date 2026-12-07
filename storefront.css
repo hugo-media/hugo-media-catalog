@@ -1514,7 +1514,15 @@ a.hp-category[aria-current="page"]{background:#eee8ff;color:#6545ad}
 }
 #hugo-preview.hp-storefront .hm-apple-hero :is(.hm-spotlight-head,.hm-spotlight-stage){grid-column:1/-1}
 #hugo-preview.hp-storefront .hm-apple-hero .hm-spotlight-head{margin:0}
-#hugo-preview.hp-storefront .hm-apple-hero .hm-spotlight-head strong{color:var(--spotlight-blue);letter-spacing:.14em}
+#hugo-preview.hp-storefront .hm-apple-hero .hm-spotlight-head strong{
+  display:block;color:var(--spotlight-blue);font-size:clamp(21px,2.4vw,36px);
+  font-weight:800;line-height:1.13;letter-spacing:-.025em;text-transform:none;text-wrap:balance;
+  overflow-wrap:anywhere;
+}
+@media(max-width:760px){
+  #hugo-preview.hp-storefront .hm-apple-hero .hm-spotlight-head{align-items:flex-start;gap:12px}
+  #hugo-preview.hp-storefront .hm-apple-hero .hm-spotlight-head strong{font-size:clamp(20px,5.6vw,27px);text-wrap:wrap}
+}
 #hugo-preview.hp-storefront .hm-apple-hero .hm-spotlight-stage::before,#hugo-preview.hp-storefront .hm-apple-hero .hm-spotlight-stage::after{display:none}
 #hugo-preview.hp-storefront .hm-apple-hero .hm-spotlight .hm-hero-product{
   grid-template-columns:var(--campaign-grid);align-items:center;gap:12px clamp(18px,3vw,48px);color:var(--spotlight-ink);
