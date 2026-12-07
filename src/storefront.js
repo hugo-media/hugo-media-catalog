@@ -1,5 +1,5 @@
 import {deviceProfile,deviceTypeLabel} from './device-fields.js';
-import { productPath, pagePath, visibleSeoContent } from './seo-core.js';
+import { productPath, pagePath, visibleSeoContent, catalogPath, categoryHasStock, APPLE_CATEGORY } from './seo-core.js';
 import { warsawDate, effectivePrice, discountPercent, discountBadge, csv, telegramLink, availabilityRequestText, normalizeTelegramPost } from './core.js';
 
 // The visible brand campaign is independent of the search-result title.
@@ -7,6 +7,13 @@ export function homeCampaign(lang='uk') {
   return lang==='pl'
     ? {lead:'Sięgaj',accent:'po więcej.',description:'Laptopy, smartfony i urządzenia. Twój poziom w rozsądnej cenie.'}
     : {lead:'Вмикай',accent:'більше.',description:'Ноутбуки, смартфони та девайси. Твій рівень за розумною ціною.'};
+}
+
+export function appleHomeCampaign(products, lang='uk') {
+  if (!categoryHasStock(products,APPLE_CATEGORY)) return null;
+  return lang==='pl'
+    ? {lead:'Apple',accent:'w Hugo Media',description:'iPhone, iPad, MacBook i akcesoria. Zobacz, co jest dostępne.',action:'Zobacz ofertę Apple'}
+    : {lead:'Apple',accent:'у Hugo Media',description:'iPhone, iPad, MacBook та аксесуари. Переглянь, що є в наявності.',action:'Переглянути Apple'};
 }
 
 // Normalize display/filter values without rewriting the source specifications.
@@ -147,8 +154,7 @@ export function createStorefront(c) {
   function finderButton() {
     return `<button type="button" class="hp-button hp-finder-highlight" data-grow="finder">${c.icon('sparkles')}<span class="hp-finder-label"><strong>${L('Допомогти з вибором','Pomóż mi wybrać')}</strong><small>${L('Підбір ноутбука за 30 секунд','Dobór laptopa w 30 sekund')}</small></span></button>`;
   }
-  function spotlight(products,picks) {
-    const items=spotlightProducts(products,picks,c.homepage?.featuredProductId,c.homepage?.carouselProductIds);
+  function spotlight(items, apple) {
     if(!items.length)return '';
     const title=c.homepage?.featuredLabel?.[c.lang]||L('Знайомся ближче','Poznaj bliżej');
     const controls=items.length>1;
@@ -163,7 +169,7 @@ export function createStorefront(c) {
         +'<a class="hm-hero-product" href="'+productPath(product,c.lang)+'" data-detail="'+product.id+'" aria-label="'+E(c.productTitle(product))+'" tabindex="'+(index?-1:0)+'">'
         +'<span class="hm-hero-product-label">'+E(label(product,index))+'</span>'
         +c.photo(product,{priority:index===0})
-        +'<span class="hm-hero-product-caption"><span><strong>'+E(c.productTitle(product))+'</strong><small>'+specSummary(product).split(' · ').slice(0,3).map(value=>'<span>'+E(value.replace(/\b(\d+) GB SSD\b/,(_,amount)=>Number(amount)>=1024&&Number(amount)%1024===0?(Number(amount)/1024)+' TB SSD':amount+' GB SSD'))+'</span>').join('')+'</small><small>'+[product.condition&&E(c.localizedValue(product.condition)),product.warranty&&E(c.t('warrantyShort'))+': '+E(c.localizedValue(product.warranty))].filter(Boolean).join(' · ')+'</small></span>'
+        +'<span class="hm-hero-product-caption"><span><strong>'+E(c.productTitle(product))+'</strong>'+ (apple?'':'<small>'+specSummary(product).split(' · ').slice(0,3).map(value=>'<span>'+E(value.replace(/\b(\d+) GB SSD\b/,(_,amount)=>Number(amount)>=1024&&Number(amount)%1024===0?(Number(amount)/1024)+' TB SSD':amount+' GB SSD'))+'</span>').join('')+'</small><small>'+[product.condition&&E(c.localizedValue(product.condition)),product.warranty&&E(c.t('warrantyShort'))+': '+E(c.localizedValue(product.warranty))].filter(Boolean).join(' · ')+'</small>')+'</span>'
         +'<span class="hm-spotlight-bottom"><b>'+c.money(effectivePrice(product))+' zł</b><span class="hm-spotlight-detail">'+L('Детальніше','Zobacz więcej')+c.icon('arrow-up-right')+'</span></span></span></a></div>').join('')+'</div>'
       +(controls?'<footer class="hm-spotlight-controls" data-spotlight-controls hidden><span class="hm-spotlight-count"><b data-spotlight-current>01</b><span aria-hidden="true"> / '+String(items.length).padStart(2,'0')+'</span></span>'
         +'<div class="hm-spotlight-dots hm-spotlight-thumbs" role="group" aria-label="'+L('Обрати товар','Wybierz produkt')+'">'+items.map((product,index)=>'<button type="button" class="hm-spotlight-dot'+(!index?' is-active':'')+'" data-spotlight-to="'+index+'" aria-label="'+E(c.productTitle(product))+'" aria-disabled="'+(!index)+'">'+c.photo(product)+'<span class="hm-spotlight-progress" aria-hidden="true"></span></button>').join('')+'</div>'
@@ -173,7 +179,8 @@ export function createStorefront(c) {
   function home(products, picks, seoPage={}) {
     const holiday=c.homepage?.holiday;
     const festive=holiday?.enabled===true && warsawDate()<=holiday.endsOn;
-    const campaign=festive ? {lead:L('Під ялинку.','Pod choinkę.'),accent:L('На весь рік.','Na cały rok.'),description:L('Ноутбуки й гаджети для роботи, навчання й відпочинку. Обирай за бюджетом або почни з підбору.','Laptopy i gadżety z naszego katalogu. Wybierz budżet lub skorzystaj z pomocy w doborze.')} : homeCampaign(c.lang);
+    const apple=appleHomeCampaign(products,c.lang);
+    const campaign=apple || (festive ? {lead:L('Під ялинку.','Pod choinkę.'),accent:L('На весь рік.','Na cały rok.'),description:L('Ноутбуки й гаджети для роботи, навчання й відпочинку. Обирай за бюджетом або почни з підбору.','Laptopy i gadżety z naszego katalogu. Wybierz budżet lub skorzystaj z pomocy w doborze.')} : homeCampaign(c.lang));
     const seoCopy=visibleSeoContent(seoPage,L('Твій наступний ноутбук. За розумну ціну.','Twój kolejny laptop. W rozsądnej cenie.'),E);
     const available=products.filter(p=>p.status===0&&c.stockQty(p)>0);
     const heroItems=spotlightProducts(products,picks,c.homepage?.featuredProductId,c.homepage?.carouselProductIds);
@@ -182,11 +189,13 @@ export function createStorefront(c) {
     const displayedPicks=picks.filter(p=>!heroItems.some(item=>item.id===p.id));
     const collection = (id,title,subtitle,items,empty,compact=false) =>
       '<section class="hm-home-collection" aria-labelledby="'+id+'-title"><div class="hm-collection-heading"><h3 id="'+id+'-title">'+E(title)+'</h3><p>'+E(subtitle)+'</p></div><div class="hp-grid">'+(items.length?items.map(item=>card(item,{compact,collection:compact?'best':'new'})).join(''):'<p class="hp-empty">'+E(empty)+'</p>')+'</div></section>';
-    return `<section class="hm-hero hm-hero-premium${festive?' hm-winter':''}"><div class="hm-hero-copy"><span class="hp-kicker">HUGO MEDIA · ${festive?L('СВЯТКОВА ДОБІРКА','ŚWIĄTECZNE INSPIRACJE'):L('ТЕХНІКА В ПОЛЬЩІ','ELEKTRONIKA W POLSCE')}</span><h1><span>${E(campaign.lead)}</span> <span class="hm-hero-accent">${E(campaign.accent)}</span></h1><p>${E(campaign.description)}</p><div class="hm-hero-actions"><button type="button" class="hp-button hp-primary" data-cat="-1">${L('Обрати техніку','Wybierz sprzęt')}${c.icon('arrow-right')}</button>${finderButton()}</div><div class="hm-hero-proof"><span>${c.icon('shield-check')}${L('Гарантія в картці товару','Gwarancja w karcie produktu')}</span><span>${c.icon('message-circle')}${L('Консультація українською / польською','Pomoc po polsku / ukraińsku')}</span></div></div>${spotlight(products,picks)}</section>
+    return `<section class="hm-hero hm-hero-premium${festive?' hm-winter':''}${apple?' hm-apple-hero':''}"><div class="hm-hero-copy"><span class="hp-kicker">${apple?L('У КАТАЛОЗІ HUGO MEDIA','W KATALOGU HUGO MEDIA'):`HUGO MEDIA · ${festive?L('СВЯТКОВА ДОБІРКА','ŚWIĄTECZNE INSPIRACJE'):L('ТЕХНІКА В ПОЛЬЩІ','ELEKTRONIKA W POLSCE')}`}</span><h1><span>${E(campaign.lead)}</span> <span class="hm-hero-accent">${E(campaign.accent)}</span></h1><p>${E(campaign.description)}</p><div class="hm-hero-actions">${apple?`<a class="hp-button hp-primary hm-apple-action" href="${catalogPath(c.lang,APPLE_CATEGORY)}" data-cat="${APPLE_CATEGORY}">${apple.action}${c.icon('arrow-right')}</a><a class="hm-apple-all" href="${catalogPath(c.lang)}" data-cat="-1">${L('Усі товари','Wszystkie produkty')}</a>`:`<button type="button" class="hp-button hp-primary" data-cat="-1">${L('Обрати техніку','Wybierz sprzęt')}${c.icon('arrow-right')}</button>${finderButton()}`}</div><div class="hm-hero-proof"><span>${c.icon('shield-check')}${L('Гарантія в картці товару','Gwarancja w karcie produktu')}</span><span>${c.icon('message-circle')}${L('Консультація українською / польською','Pomoc po polsku / ukraińsku')}</span></div></div>${spotlight(heroItems,apple)}</section>
+      ${apple&&festive?`<div class="hm-apple-gift-line">${L('Під ялинку. На весь рік.','Pod choinkę. Na cały rok.')}</div>`:''}
       <section class="hm-quick"><span>${festive?L('Подарунки за бюджетом','Prezenty według budżetu'):L('Швидкий вибір','Szybki wybór')}</span>${(festive?[250,1000,2000]:[1000,1500,2500]).map(n=>`<button type="button" data-budget="${n}" ${festive?'data-gift-budget':''}>${L('До','Do')} ${n} zł</button>`).join('')}<button type="button" data-purpose="study">${c.t('purposeStudy')}</button><button type="button" data-purpose="office">${c.t('purposeOffice')}</button><button type="button" data-cat="-1">${L('Уся техніка','Cały asortyment')} ↗</button></section>
       ${displayedPicks.length?`<section class="hp-home-section hm-daily"><div class="hp-section-title"><div><span class="hp-kicker">HUGO SELECT</span><h2>${c.t('dailyPicks')}</h2><p>${L('Наш вибір із того, що зараз у наявності.','Nasz wybór z aktualnie dostępnych modeli.')}</p></div></div><div class="hm-picks">${displayedPicks.slice(0,2).map(card).join('')}</div></section>`:''}
        <section class="hp-home-section hm-selection">
          <div class="hp-section-title"><div><h2>${L('Знайди свій варіант','Znajdź coś dla siebie')}</h2><p>${available.length} ${L('товарів у наявності','produktów w ofercie')}</p></div><button type="button" class="hp-home-link" data-cat="-1">${L('Увесь каталог','Cały katalog')}${c.icon('arrow-right')}</button></div>
+         ${apple?`<div class="hm-apple-finder">${finderButton()}</div>`:''}
          <div class="hm-home-collections">
            ${collection('hm-new-arrivals',L('Нові надходження','Nowości'),c.t('newArrivalsSub'),newArrivals,L('Зараз нових надходжень немає.','Brak nowych produktów w tej chwili.'))}
            ${collection('hm-bestsellers',c.t('bestChoice'),c.t('bestChoiceSub'),bestsellers,L('Поки немає позначених бестселерів.','Nie ma jeszcze oznaczonych bestsellerów.'),true)}

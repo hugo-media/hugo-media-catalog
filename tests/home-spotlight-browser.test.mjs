@@ -20,7 +20,7 @@ function fixtureBoot(){
  const base={cat:0,status:0,quantity:'1',price:1299,images:[image],ram:'16',ssd:'512',cpu:'Intel Core i7',screen:'14',warranty:'12 місяців',condition:'Ідеальний'};
  const products=[{...base,id:1,name:'HP ZBook Studio x360 G5 — професійна мобільна робоча станція'},
   {...base,id:2,name:'Lenovo ThinkPad X390 Yoga',bestseller:'true'},
-  {...base,id:3,name:'Apple MacBook Pro 16 M1 Pro',newArrival:'true'}];
+  {...base,id:3,brand:'Apple',name:'Apple MacBook Pro 16 M1 Pro',newArrival:'true'}];
  const esc=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
  const context={lang:'uk',esc,t:key=>({categories:['Ноутбуки'],statuses:['У наявності'],warrantyShort:'Гарантія'})[key]||key,icon:name=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+(name==='arrow-left'?'M19 12H5m7-7-7 7 7 7':'M5 12h14m-7-7 7 7-7 7')+'" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
   stockQty:()=>1,reviewsBlock:()=>'',compare:[],homepage:{featuredProductId:1,featuredLabel:{uk:'Професійна мобільна робоча станція',pl:'Mobilna stacja robocza'}},
@@ -98,6 +98,8 @@ test('homepage spotlight supports auto, pause, real pointer controls, touch, nar
   await cdp.send('Page.navigate',{url:origin});
   await until(()=>evaluate('window.fixture?.ready'),Boolean,'spotlight rendered');
   await until(playing,Boolean,'visible carousel starts');
+  assert.equal(await evaluate('document.querySelector(".hm-apple-action").getAttribute("href")'),'/uk/catalog/apple');
+  assert.equal(await evaluate('document.querySelectorAll("[data-spotlight-slide]").length'),3);
   assert.equal(await count(),'01');
   await until(active,id=>id===2,'automatic rotation',170);
   assert.equal(await count(),'02');
@@ -132,6 +134,7 @@ test('homepage spotlight supports auto, pause, real pointer controls, touch, nar
    await cdp.send('Emulation.setDeviceMetricsOverride',{width,height:844,deviceScaleFactor:1,mobile:true});
    const layout=await evaluate('({page:document.documentElement.scrollWidth,viewport:innerWidth,targets:[...document.querySelectorAll(".hm-spotlight button")].map(el=>el.getBoundingClientRect().height),height:document.querySelector("[data-home-spotlight]").getBoundingClientRect().height})');
    assert(layout.page<=layout.viewport,'No horizontal overflow at '+width+'px: '+JSON.stringify(layout));
+   assert.equal(await evaluate('document.querySelector(".hm-apple-action").getBoundingClientRect().bottom < document.querySelector("[data-home-spotlight]").getBoundingClientRect().top'),true,'Apple action appears before the carousel on mobile');
    assert(layout.targets.every(height=>height>=44),'All carousel touch targets are at least 44px');
   }
   const firstHeight=await evaluate('document.querySelector("[data-home-spotlight]").getBoundingClientRect().height');
@@ -140,6 +143,7 @@ test('homepage spotlight supports auto, pause, real pointer controls, touch, nar
   assert(Math.abs(firstHeight-lastHeight)<1,'Changing products must not shift the page');
   await cdp.send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
   await evaluate('window.fixture.render("pl")');
+  assert.equal(await evaluate('document.querySelector(".hm-apple-action").getAttribute("href")'),'/pl/catalog/apple');
   assert.equal(await playing(),false,'Reduced-motion preference disables automatic rotation');
   assert.equal(await evaluate('document.querySelector("[data-spotlight-toggle]").getAttribute("aria-label")'),'Włącz automatyczne przewijanie');
   assert.equal(await evaluate('getComputedStyle(document.querySelector(".hm-spotlight-slide.is-active img")).animationName'),'none');
