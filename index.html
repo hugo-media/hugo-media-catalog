@@ -1,7 +1,14 @@
 <!doctype html>
 <html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Hugo Media — каталог техніки. Ноутбуки, телефони, планшети, навушники, смартгодинники та монітори."><title>Hugo Media — каталог техніки</title><link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/intro.css?v=1"><link rel="preload" as="script" href="/src/intro.js?v=1"><script src="/config.js"></script><script defer src="https://cdn.jsdelivr.net/npm/lucide@0.453.0/dist/umd/lucide.min.js"></script><script type="module" src="/src/app.js"></script><link rel="stylesheet" href="/storefront.css">
 <link rel="icon" type="image/jpeg" href="/favicon.jpg?v=1">
-</head><body><script src="/src/intro.js?v=1"></script><div id="hugo-preview">
+<style>
+/* Keep the crawlable server copy available while the interactive view starts. */
+#hp-content[data-ssr="true"]{position:relative;min-height:60vh}
+#hp-content[data-ssr="true"]>*{visibility:hidden}
+#hp-content[data-ssr="true"]::after{content:"HUGO MEDIA · Завантажуємо каталог";position:absolute;inset:0 auto auto 50%;transform:translateX(-50%);width:min(80vw,420px);margin-top:15vh;padding:32px;text-align:center;border-radius:18px;background:#141a28;color:#e8f0fc;font:700 16px/1.5 system-ui,sans-serif;box-shadow:0 12px 35px #1016221f}
+html[lang="pl"] #hp-content[data-ssr="true"]::after{content:"HUGO MEDIA · Ładujemy katalog"}
+@media(prefers-reduced-motion:no-preference){#hp-content[data-ssr="true"]::after{animation:hm-ssr-pulse 1.4s ease-in-out infinite alternate}@keyframes hm-ssr-pulse{to{opacity:.68}}}
+</style><noscript><style>#hp-content[data-ssr="true"]>*{visibility:visible}#hp-content[data-ssr="true"]::after{display:none}</style></noscript></head><body><script src="/src/intro.js?v=1"></script><div id="hugo-preview">
  <header class="hp-header"><button type="button" class="hp-brand" data-view="catalog" aria-label="Hugo Media — каталог"><img class="hp-logo" src="/brand.svg" alt="HUGO MEDIA GROUP"></button><label class="hp-search"><i data-lucide="search" aria-hidden="true"></i><input id="hp-search" type="search" aria-label="Пошук товарів" placeholder="Яку техніку шукаєш?"></label><div class="hp-lang"><button type="button" data-lang="uk" aria-pressed="true">UA</button><button type="button" data-lang="pl" aria-pressed="false">PL</button></div><button type="button" class="hp-button" data-view="cart"><i data-lucide="shopping-bag" aria-hidden="true"></i><span class="hp-order-label" id="hp-order-label">Мій вибір</span><span id="hp-count">0</span></button></header>
  <nav class="hp-categories" id="hp-categories" aria-label="Категорії"></nav>
  <div id="hp-notice" role="status"></div><main class="hp-main" id="hp-content"><div class="hm-loading-state" role="status" aria-live="polite"><span class="hm-loading-mark" aria-hidden="true"><span>H</span></span><span class="hm-loading-brand">HUGO MEDIA</span><span class="hm-loading-copy">Завантажуємо сайт…</span><span class="hm-loading-track" aria-hidden="true"><span></span></span></div></main>
