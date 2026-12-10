@@ -1609,3 +1609,39 @@ a.hp-category[aria-current="page"]{background:#eee8ff;color:#6545ad}
   #hugo-preview.hp-storefront .hm-home-collections .hm-bestsellers .hp-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   #hugo-preview.hp-storefront .hm-bestsellers .hp-photo{height:125px}
 }
+
+/* The start entry shares the live promotion and deadline with the catalog. */
+#hugo-preview.hp-storefront.hp-start-mode .hm-start-promotion{
+  margin:0 0 16px;padding:18px 20px;text-align:left;color:#fff;
+  background:linear-gradient(125deg,#45305e,#23172f 70%);
+  border:1px solid #bc8eff;border-radius:16px;box-shadow:0 12px 32px #09051050;
+}
+#hugo-preview.hp-storefront.hp-start-mode .hm-start-promotion-label{
+  display:block;color:#d9b7ff;font-size:12px;font-weight:800;letter-spacing:.13em;
+}
+#hugo-preview.hp-storefront.hp-start-mode .hm-start-promotion h2{
+  margin:8px 0 3px;color:#fff;font-size:clamp(20px,4vw,25px);line-height:1.2;
+}
+#hugo-preview.hp-storefront.hp-start-mode .hm-start-promotion p{
+  margin:0;color:#e3d8e9;font-size:14px;line-height:1.4;
+}
+#hugo-preview.hp-storefront.hp-start-mode .hm-start-promotion-bottom{
+  display:flex;align-items:end;justify-content:space-between;flex-wrap:wrap;gap:8px 16px;margin:12px 0;
+}
+#hugo-preview.hp-storefront.hp-start-mode .hm-start-promotion-prices{
+  display:flex;align-items:baseline;gap:12px;
+}
+#hugo-preview.hp-storefront.hp-start-mode .hm-start-promotion-prices del{font-size:16px;color:#c5b7cd}
+#hugo-preview.hp-storefront.hp-start-mode .hm-start-promotion-prices strong{font-size:28px;color:#fff}
+#hugo-preview.hp-storefront.hp-start-mode .hm-start-promotion-clock{
+  font-variant-numeric:tabular-nums;color:#ffdb93;font-size:17px;font-weight:800;
+}
+#hugo-preview.hp-storefront.hp-start-mode .hm-start-promotion-link{
+  display:inline-flex;align-items:center;gap:7px;min-height:44px;color:#fff;
+  font-size:15px;font-weight:700;text-decoration:underline;text-underline-offset:4px;
+}
+#hugo-preview.hp-storefront.hp-start-mode .hm-start-promotion-link svg{width:17px;height:17px}
+@media(max-width:600px){
+  #hugo-preview.hp-storefront.hp-start-mode .hm-start-promotion{padding:16px}
+  #hugo-preview.hp-storefront.hp-start-mode .hm-start-promotion-prices strong{font-size:25px}
+}
