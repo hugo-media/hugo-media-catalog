@@ -1587,3 +1587,25 @@ a.hp-category[aria-current="page"]{background:#eee8ff;color:#6545ad}
 #hugo-preview.hp-storefront .hm-spotlight-savings del{color:#67586e;font-variant-numeric:tabular-nums}
 #hugo-preview.hp-storefront .hm-apple-hero .hm-spotlight-savings del{color:var(--spotlight-muted)}
 #hugo-preview.hp-storefront .hm-spotlight-discount{padding:4px 7px;border-radius:6px;background:#ffe4e8;color:#8f183b;font-size:13px;font-weight:800}
+
+/* Editorial rhythm: readable cards and a compact, product-first Apple window. */
+#hugo-preview.hp-storefront .hm-apple-hero .hm-spotlight .hm-hero-product-caption{gap:12px}
+#hugo-preview.hp-storefront .hm-apple-hero .hm-spotlight .hm-hero-product .hp-photo{height:clamp(240px,25vw,350px)}
+#hugo-preview.hp-storefront .hm-hero.hm-apple-hero{padding-block:clamp(22px,2.8vw,38px)}
+#hugo-preview.hp-storefront .hm-apple-hero .hm-spotlight .hm-hero-product-caption strong{max-width:15ch}
+#hugo-preview.hp-storefront .hm-bestsellers .hp-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+#hugo-preview.hp-storefront .hm-bestsellers .hp-product-name{min-height:2.5em}
+#hugo-preview.hp-storefront .hm-bestsellers .hp-photo{height:205px}
+#hugo-preview.hp-storefront .hm-home-collections .hp-product-name{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
+#hugo-preview.hp-storefront .hm-home-collections .hp-product-body{min-height:115px}
+#hugo-preview.hp-storefront.hm-festive-shop .hm-detail-heading{background:var(--winter-night)}
+@media(max-width:760px){
+  #hugo-preview.hp-storefront .hm-bestsellers .hp-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #hugo-preview.hp-storefront .hm-bestsellers .hp-photo{height:160px}
+  #hugo-preview.hp-storefront .hm-home-collections .hp-product-body{min-height:110px}
+  #hugo-preview.hp-storefront .hm-apple-hero .hm-spotlight .hm-hero-product .hp-photo{height:clamp(185px,56vw,270px)}
+}
+@media(max-width:380px){
+  #hugo-preview.hp-storefront .hm-bestsellers .hp-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #hugo-preview.hp-storefront .hm-bestsellers .hp-photo{height:125px}
+}
