@@ -3,6 +3,7 @@ import { productContentIssues } from './catalog-content.js';
 import {deviceSpecRows,customSpecsText} from './device-fields.js';
 import { createInsights } from './insights.js';
 import { effectivePrice, csv, TELEGRAM_CHANNEL, fromRow, promotionState, activeHomePromotion } from './core.js';
+import { productPath } from './seo-core.js';
 import { categories, labels, matchesCatalogCategory, catalogSeoPage } from './seo-core.js';
 import { LINK_SLOTS, TRUST_SECTIONS, validateSettings, normalizeInvite, productIssues, productReadiness, rankLaptops, laptopHighlights, selectionIds, shareSelection, availableProduct, publicProduct, draftValues } from './enhancement-core.js';
 import * as drafts from './drafts.js';
@@ -237,9 +238,17 @@ function renderSeo(){
  const date=new Intl.DateTimeFormat(c.lang==='pl'?'pl-PL':'uk-UA',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Warsaw'}).format(state.endsAt);
  return `<section class="hp-home-section hm-weekly-offer" aria-labelledby="hm-weekly-offer-title" data-promo-id="${p.id}"><div class="hm-weekly-offer-copy"><span class="hp-kicker">${L('ОБМЕЖЕНА ПРОПОЗИЦІЯ','OFERTA CZASOWA')}</span><h2 id="hm-weekly-offer-title">${E(title||L('Пропозиція тижня','Oferta tygodnia'))}</h2><h3>${E(p.name)}</h3><div class="hm-weekly-offer-prices"><del>${money(Number(p.price))} zł</del><strong>${money(price)} zł</strong></div><p class="hm-weekly-offer-saving">${L('Економія','Oszczędzasz')}: ${money(Number(p.price)-price)} zł</p><div class="hm-weekly-offer-countdown"><span>${L('Акція до','Oferta do')} <time datetime="${E(new Date(state.endsAt).toISOString())}">${E(date)}</time> · ${L('час Варшави','czas Warszawy')}</span><strong data-promo-countdown aria-label="${L('До завершення акції','Do końca oferty')}"></strong></div><button type="button" class="hp-button hm-telegram-order" data-order-one="${p.id}">${c.icon('send')}${L('Замовити в Telegram','Zamów w Telegramie')}</button><button type="button" class="hp-button" data-detail="${p.id}">${L('Детальніше про товар','Szczegóły produktu')}</button></div><div class="hm-weekly-offer-media"><div class="hp-photo">${p.images?.[0]?`<img src="${E(c.db.photoUrl(p.images[0]))}" alt="${E(p.name)}" width="640" height="480" loading="lazy" decoding="async">`:''}</div></div></section>`;
 }
+ function renderStartPromotion(){
+  const p=activeHomePromotion(c.products);
+  if(!p)return '';
+  const price=effectivePrice(p);
+  const title=(c.lang==='pl'?p.promoTitlePl:p.promoTitleUk)||L('Акція обмежена в часі','Oferta ograniczona w czasie');
+  const money=value=>new Intl.NumberFormat(c.lang==='pl'?'pl-PL':'uk-UA',{maximumFractionDigits:0}).format(value);
+  return `<aside class="hm-start-promotion" data-promo-id="${p.id}" aria-label="${E(L('Акція з таймером','Promocja z licznikiem'))}"><span class="hm-start-promotion-label">${L('ОБМЕЖЕНА ПРОПОЗИЦІЯ','OFERTA CZASOWA')}</span><h2>${E(title)}</h2><p>${E(p.name)}</p><div class="hm-start-promotion-bottom"><span class="hm-start-promotion-prices"><del>${money(Number(p.price))} zł</del><strong>${money(price)} zł</strong></span><span class="hm-start-promotion-clock" data-promo-countdown aria-label="${L('До завершення акції','Do końca oferty')}"></span></div><a class="hm-start-promotion-link" href="${productPath(p,c.lang)}">${L('Переглянути акцію','Zobacz promocję')} ${c.icon('arrow-right')}</a></aside>`;
+ }
  function startPromotionClock(){
  clearInterval(promotionClock);
- if(!['home','catalog','detail','cart','compare','finder','shared'].includes(c.view))return;
+ if(!['start','home','catalog','detail','cart','compare','finder','shared'].includes(c.view))return;
  const scheduled=c.products.filter(p=>['upcoming','active'].includes(promotionState(p).status));
  if(!scheduled.length)return;
  const snapshot=()=>scheduled.map(p=>`${p.id}:${promotionState(p).status}`).join('|');
@@ -267,6 +276,7 @@ function renderSeo(){
  if(view==='reviews'){const complete=c.reviews.filter(r=>r.is_published&&r.image_path&&r.purchased_model&&r.customer_name).length;q('.hp-intro')?.insertAdjacentHTML('afterend',`<aside class="hp-admin-health"><div><strong>${L('Повні відгуки зі скрином і моделлю','Pełne opinie ze zrzutem i modelem')}: ${complete}</strong><p>${L('Рекомендовано 4–6 реальних відгуків. Додай ім’я, придбану модель і текст клієнта. Перед публікацією приховай особисті контакти на скриншоті.','Warto dodać 4–6 prawdziwych opinii: imię, kupiony model i tekst klienta. Przed publikacją ukryj prywatne dane na zrzucie.')}</p></div></aside>`);}
  if(view==='stats'&&!c.statsLoading&&!c.statsError)content().insertAdjacentHTML('beforeend',renderPlacements()+insights.render());
  if(view==='home'){q('#hm-home-terms')?.insertAdjacentHTML('beforeend',trustBlock());const offer=renderPromotion();if(offer)(q('.hm-daily')||q('.hm-selection'))?.insertAdjacentHTML('beforebegin',offer);}
+ if(view==='start'){const offer=renderStartPromotion();if(offer)q('.hm-start>p')?.insertAdjacentHTML('afterend',offer);}
  startPromotionClock();
 
  if(view==='detail'){const p=c.products.find(p=>p.id===c.selected);if(p){remember(p.id);q('.hm-compact-detail')?.insertAdjacentHTML('afterend',trustBlock());q('.hp-buy-panel')?.insertAdjacentHTML('beforeend',`<div class="hp-product-subscribe"><div class="hp-product-subscribe-copy"><strong>${L('Безкоштовна доставка','Bezpłatna dostawa')}</strong><span>${L('Для підписників нашого Telegram-каналу. Плюс спеціальні пропозиції.','Dla subskrybentów naszego kanału Telegram. Do tego oferty specjalne.')}</span></div><a class="hp-product-subscribe-cta" href="${E(channelUrl('product'))}" data-track-target="telegram_channel" data-track-placement="product" target="_blank" rel="noopener noreferrer">${c.icon('send')}<span>${L('Підписатися в Telegram','Dołącz do Telegrama')}</span>${c.icon('arrow-up-right')}</a></div>`);}}
@@ -329,7 +339,7 @@ function renderSeo(){
     }catch(err){if(q('#hp-seo-message'))q('#hp-seo-message').textContent=message(err);}});
     return true;
   }return false;}
- document.addEventListener('visibilitychange',()=>{if(!document.hidden&&['home','catalog','detail','cart','compare','finder','shared'].includes(c.view)&&c.products.some(p=>promotionState(p).scheduled))c.render();});
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&['start','home','catalog','detail','cart','compare','finder','shared'].includes(c.view)&&c.products.some(p=>promotionState(p).scheduled))c.render();});
  c.root.addEventListener('input',e=>{if(e.target.closest('#hp-form'))changed();});
  c.root.addEventListener('change',e=>{if(e.target.closest('#hp-form')&&e.target.type!=='file')changed();});
  c.root.addEventListener('input',e=>{
