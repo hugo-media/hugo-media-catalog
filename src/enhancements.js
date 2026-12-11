@@ -263,7 +263,7 @@ function renderSeo(){
  function renderBundleNotices(){
   const p=activeHomePromotion(c.products);if(!p||p.promoBundle!=='true')return;
   const eligible=item=>item.id===p.id||String(item.brand).trim().toLowerCase()==='apple';
-  const notice=item=>item.id===p.id?bundleNotice(p):`<button type="button" class="hp-button hm-bundle-notice" data-grow="promo-terms" data-id="${p.id}">${L('🎧 Додай AirPods Pro 3 за 100 zł · Умови','🎧 Dodaj AirPods Pro 3 za 100 zł · Warunki')}</button>`;
+  const notice=item=>item.id===p.id?bundleNotice(p):`<button type="button" class="hp-button hm-bundle-notice" data-grow="promo-terms" data-id="${p.id}"><strong>${L('+ AirPods Pro 3 за 100 zł','+ AirPods Pro 3 za 100 zł')}</strong><span>${L('При купівлі цього товару · Умови ↗','Przy zakupie tego produktu · Warunki ↗')}</span></button>`;
   for(const item of c.products.filter(eligible)){
    for(const link of c.root.querySelectorAll('a[data-detail="'+item.id+'"]')){
     const card=link.closest('.hp-product');
