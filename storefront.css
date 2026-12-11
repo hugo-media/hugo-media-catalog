@@ -1645,3 +1645,13 @@ a.hp-category[aria-current="page"]{background:#eee8ff;color:#6545ad}
   #hugo-preview.hp-storefront.hp-start-mode .hm-start-promotion{padding:16px}
   #hugo-preview.hp-storefront.hp-start-mode .hm-start-promotion-prices strong{font-size:25px}
 }
+
+/* Keep the promotion action readable against the light button surface. */
+#hugo-preview.hp-storefront.hp-start-mode .hm-start-promotion button.hm-start-promotion-link{
+ background:#fff6ec;color:#302532;border:1px solid #fff6ec;
+ padding:12px 18px;border-radius:12px;min-height:44px;
+ font-size:16px;font-weight:800;text-decoration:none;
+}
+#hugo-preview.hp-storefront.hp-start-mode .hm-start-promotion button.hm-start-promotion-link:hover{
+ background:#eadcf5;color:#302532;border-color:#eadcf5;
+}
