@@ -2006,3 +2006,15 @@ a.hp-category[aria-current="page"]{background:#eee8ff;color:#6545ad}
  #hugo-preview.hp-storefront.hp-detail-mode .hm-upgrade-tile-content{min-height:76px}
  #hugo-preview.hp-storefront.hp-detail-mode .hm-upgrade-tile-content strong{font-size:16px}
 }
+
+
+/* Product media review: prominent secondary action, distinct from purchase CTA. */
+#hugo-preview.hp-storefront.hp-detail-mode .hm-product-review .hp-channel-button:not(:disabled){
+ background:#fff0f1!important;color:#a91f39!important;border:1px solid #e8a4b0!important;border-radius:980px;min-height:52px;font-weight:700;box-shadow:none;
+}
+#hugo-preview.hp-storefront.hp-detail-mode .hm-product-review .hp-channel-button:not(:disabled) svg{color:inherit;flex-shrink:0}
+@media(hover:hover){
+ #hugo-preview.hp-storefront.hp-detail-mode .hm-product-review .hp-channel-button:not(:disabled):hover{background:#a91f39!important;color:#fff!important;border-color:#a91f39!important}
+}
+#hugo-preview.hp-storefront.hp-detail-mode .hm-product-review .hp-channel-button:focus-visible{outline:2px solid #a91f39;outline-offset:3px}
+#hugo-preview.hp-storefront.hp-detail-mode .hm-product-review .hp-channel-button:disabled{background:#f1f1f3!important;color:#77777c!important;border-color:#dedee2!important;opacity:1;cursor:not-allowed}
