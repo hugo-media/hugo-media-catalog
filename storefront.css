@@ -2157,3 +2157,17 @@ a.hp-category[aria-current="page"]{background:#eee8ff;color:#6545ad}
 #hugo-preview.hp-storefront.hp-detail-mode .hp-product-subscribe-copy>span{color:#b8b8bf!important;font-size:14px;line-height:1.5}
 #hugo-preview.hp-storefront.hp-detail-mode .hm-product-checkout .hp-product-subscribe>a.hp-product-subscribe-cta{background:#087fac!important;border:1px solid #087fac!important;color:#fff!important;border-radius:980px!important;box-shadow:none!important;min-height:46px;font-size:14px}
 @media(max-width:480px){#hugo-preview.hp-storefront.hp-detail-mode .hm-configurator .hm-config-extras .hp-bundle-list{grid-template-columns:minmax(0,1fr)}#hugo-preview.hp-storefront.hp-detail-mode .hm-product-checkout .hp-product-subscribe{padding:16px}}
+
+
+/* Mobile product photos: explicit layout boxes for Safari and narrow viewports. */
+@media(max-width:760px){
+ #hugo-preview.hp-storefront .hp-product .hp-photo,#hugo-preview.hp-storefront .hm-hero-product .hp-photo{display:flex!important;position:relative;align-items:center;justify-content:center;min-width:0;min-height:145px;height:170px;width:100%;max-width:100%;overflow:hidden;aspect-ratio:auto}
+ #hugo-preview.hp-storefront .hp-product .hp-photo img,#hugo-preview.hp-storefront .hm-hero-product .hp-photo img,#hugo-preview.hp-storefront.hp-detail-mode .hp-gallery-panel .hp-photo img{display:block!important;visibility:visible!important;opacity:1!important;position:static!important;width:100%!important;height:100%!important;max-width:100%;max-height:100%;object-fit:contain!important;transform:none!important;filter:none!important;mix-blend-mode:normal!important}
+ #hugo-preview.hp-storefront.hp-detail-mode .hm-compact-detail{display:flex!important;flex-direction:column;align-items:stretch;gap:20px}
+ #hugo-preview.hp-storefront.hp-detail-mode .hm-detail-media{display:block!important;order:0;width:100%;min-width:0}
+ #hugo-preview.hp-storefront.hp-detail-mode .hm-detail-heading{order:1}
+ #hugo-preview.hp-storefront.hp-detail-mode .hm-product-overview{order:2}
+ #hugo-preview.hp-storefront.hp-detail-mode .hm-detail-media>.hp-gallery-panel{display:block!important;width:100%;min-width:0}
+ #hugo-preview.hp-storefront.hp-detail-mode .hm-compact-detail .hp-gallery-panel .hp-photo{display:flex!important;align-items:center;justify-content:center;height:280px!important;min-height:240px;width:100%;overflow:hidden}
+ #hugo-preview.hp-storefront.hp-detail-mode .hm-detail-media>.hm-product-review{margin:12px 0 0}
+}
