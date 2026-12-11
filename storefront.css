@@ -1914,3 +1914,19 @@ a.hp-category[aria-current="page"]{background:#eee8ff;color:#6545ad}
  #hugo-preview.hp-storefront .hm-picks .hp-product .hp-product-foot:has(>.hm-bundle-notice)>.hp-price-row{grid-column:1}
  #hugo-preview.hp-storefront .hm-picks .hp-product .hp-product-foot:has(>.hm-bundle-notice)>.hp-card-cta{grid-column:2}
 }
+
+
+/* Accessible RAM / SSD selection tiles, using actual configured upgrade prices. */
+#hugo-preview.hp-storefront .hm-config-options{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+#hugo-preview.hp-storefront .hm-upgrade-group{border:0;padding:0;margin:0;min-width:0}
+#hugo-preview.hp-storefront .hm-upgrade-group legend{padding:0;margin:0 0 10px;font-size:15px;font-weight:650;color:#242126}
+#hugo-preview.hp-storefront .hm-upgrade-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(85px,1fr));gap:7px}
+#hugo-preview.hp-storefront .hm-upgrade-tile{position:relative;display:block;min-width:0;cursor:pointer;margin:0}
+#hugo-preview.hp-storefront .hm-upgrade-tile input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+#hugo-preview.hp-storefront .hm-upgrade-tile-content{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;min-height:76px;box-sizing:border-box;padding:10px 5px;background:#fff;border:1px solid #dedbe2;border-radius:12px;text-align:center;line-height:1.3}
+#hugo-preview.hp-storefront .hm-upgrade-tile-content strong{font-size:16px;font-weight:650;color:#242126;overflow-wrap:anywhere}
+#hugo-preview.hp-storefront .hm-upgrade-tile-content small{font-size:14px;color:#68636e}
+#hugo-preview.hp-storefront .hm-upgrade-tile input:checked+.hm-upgrade-tile-content{background:#eee8fa;border-color:#8052c6}
+#hugo-preview.hp-storefront .hm-upgrade-tile input:focus-visible+.hm-upgrade-tile-content{outline:2px solid #713bcd;outline-offset:3px}
+@media(hover:hover){#hugo-preview.hp-storefront .hm-upgrade-tile:hover .hm-upgrade-tile-content{border-color:#8052c6}}
+@media(max-width:380px){#hugo-preview.hp-storefront .hm-upgrade-tiles{grid-template-columns:repeat(auto-fit,minmax(70px,1fr));gap:5px}#hugo-preview.hp-storefront .hm-upgrade-tile-content strong{font-size:14px}#hugo-preview.hp-storefront .hm-upgrade-tile-content small{font-size:12px}}
