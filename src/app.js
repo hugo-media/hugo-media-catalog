@@ -2400,7 +2400,7 @@ import {
       const batteryText=localizedValue(p.battery||'');
       const batteryMatch=batteryText.match(/^(\d{1,3})(?:\s*[-–]\s*(\d{1,3}))?\s*%$/);
       const batteryLevel=batteryMatch&&Number(batteryMatch[1])<=100&&(!batteryMatch[2]||Number(batteryMatch[2])<=100)?Number(batteryMatch[1]):null;
-      const conditionMeter=conditionIndex>=0?`<span class="hm-condition-meter" aria-hidden="true">${Array.from({length:6},(_,i)=>`<i class="${i<6-conditionIndex?'is-filled':''}"></i>`).join('')}</span>`:'';
+      const conditionMeter=conditionIndex>=0?`<span class="hm-condition-meter" aria-hidden="true">${Array.from({length:6},(_,i)=>`<i class="${i<[6,6,6,5,4,2][conditionIndex]?'is-filled':''}"></i>`).join('')}</span>`:'';
       const batteryMeter=batteryLevel!==null?`<span class="hm-battery-meter" aria-hidden="true"><i style="width:${batteryLevel}%"></i></span>`:'';
       const trustPanel=`<section class="hm-purchase-trust" aria-label="${t('trustDetails')}">${p.warranty?`<div>${icon('shield-check')}<span><b>${t('warranty')}</b><small>${esc(localizedValue(p.warranty))}</small></span></div>`:''}<div>${icon('truck')}<span><b>${t('deliveryBenefit')}</b><small>${t('deliveryBenefitSub')}</small></span></div><div>${icon('message-circle')}<span><b>${lang==='uk'?'Консультація':'Doradztwo'}</b><small>${lang==='uk'?'Допоможемо підібрати техніку':'Pomożemy dobrać sprzęt'}</small></span></div></section>`;
       const productDescription = description ? `<section class="hm-product-description" id="hm-description"><h2>${lang==='uk'?'Опис':'Opis'}</h2><p class="hp-description">${esc(description)}</p></section>` : '';
