@@ -1939,3 +1939,70 @@ a.hp-category[aria-current="page"]{background:#eee8ff;color:#6545ad}
 #hugo-preview.hp-storefront.hp-detail-mode .hm-compact-detail .hm-detail-heading .hp-kicker{color:#625868!important;font-size:12px}
 #hugo-preview.hp-storefront.hp-detail-mode .hm-compact-detail .hm-detail-heading .hp-detail-config{color:#453e4b!important;font-size:16px;line-height:1.65;overflow-wrap:anywhere;white-space:normal}
 @media(max-width:760px){#hugo-preview.hp-storefront.hp-detail-mode .hm-compact-detail .hm-detail-heading{padding:0!important}#hugo-preview.hp-storefront.hp-detail-mode .hm-compact-detail .hm-detail-heading h1{font-size:29px}#hugo-preview.hp-storefront.hp-detail-mode .hm-compact-detail .hm-detail-heading .hp-detail-config{font-size:15px}}
+
+
+/* HUGO product experience — quiet, editorial, Apple-inspired. */
+#hugo-preview.hp-storefront.hp-detail-mode .hp-detail-page{--hm-ink:#1d1d1f;--hm-secondary:#515154;--hm-surface:#fff;--hm-line:#dedee2;--hm-accent:#713bcd;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--hm-ink);max-width:1280px;margin-inline:auto}
+#hugo-preview.hp-storefront.hp-detail-mode .hm-compact-detail{grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);grid-template-areas:"media heading" "media overview";grid-template-rows:min-content 1fr;gap:22px clamp(24px,4vw,60px);align-items:start}
+#hugo-preview.hp-storefront.hp-detail-mode .hm-compact-detail .hm-detail-heading h1{font-size:clamp(32px,3.2vw,48px);font-weight:650;letter-spacing:-.045em;line-height:1.08;margin:12px 0 16px}
+#hugo-preview.hp-storefront.hp-detail-mode .hm-compact-detail .hm-detail-heading .hp-kicker{font-size:11px;font-weight:650;letter-spacing:.09em}
+#hugo-preview.hp-storefront.hp-detail-mode .hm-compact-detail .hm-detail-heading .hp-detail-config{font-size:16px;line-height:1.6}
+#hugo-preview.hp-storefront.hp-detail-mode .hp-detail-back{border:0;background:transparent;box-shadow:none;padding:10px 0;color:#515154}
+#hugo-preview.hp-storefront.hp-detail-mode .hm-detail-media{border:0;background:transparent;min-width:0}
+#hugo-preview.hp-storefront.hp-detail-mode .hm-compact-detail .hp-gallery-panel{background:#fff;border:0;border-radius:26px;padding:24px;box-shadow:none}
+#hugo-preview.hp-storefront.hp-detail-mode .hm-compact-detail .hp-gallery-panel .hp-photo{height:clamp(320px,36vw,510px);padding:24px 12px;background:#fff;border:0}
+#hugo-preview.hp-storefront.hp-detail-mode .hp-gallery-head{color:#626267;font-size:11px;letter-spacing:.045em}
+#hugo-preview.hp-storefront.hp-detail-mode .hm-product-review{margin:12px 0 0}
+#hugo-preview.hp-storefront.hp-detail-mode .hm-product-review .hp-channel-button{background:#fff;color:#5d36a2;border:1px solid #e2dce9;border-radius:980px;min-height:48px;box-shadow:none;font-weight:600}
+#hugo-preview.hp-storefront.hp-detail-mode .hm-detail-media>.hm-spec-details{display:block;background:#fff;border:0;border-radius:24px;padding:clamp(18px,2.4vw,28px);margin:24px 0 0;box-shadow:none}
+#hugo-preview.hp-storefront.hp-detail-mode .hm-spec-details h2{color:#1d1d1f;font-size:24px;font-weight:650;letter-spacing:-.025em;margin:0 0 16px}
+#hugo-preview.hp-storefront.hp-detail-mode .hm-spec-details .hp-detailspec{display:block}
+#hugo-preview.hp-storefront.hp-detail-mode .hm-spec-details .hp-detailspec>div{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:14px;padding:14px 0;border-bottom:1px solid #e9e9eb}
+#hugo-preview.hp-storefront.hp-detail-mode .hm-spec-details .hp-detailspec>div:last-child{border:0}
+#hugo-preview.hp-storefront.hp-detail-mode .hm-spec-details .hp-detailspec span{color:#626267;font-size:14px}
+#hugo-preview.hp-storefront.hp-detail-mode .hm-spec-details .hp-detailspec b{color:#1d1d1f;font-size:14px;font-weight:550}
+#hugo-preview.hp-storefront.hp-detail-mode .hm-product-overview .hm-buy-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:18px 0 0;margin:0}
+#hugo-preview.hp-storefront.hp-detail-mode .hm-buy-facts>span{border:0;background:#fff;border-radius:16px;padding:15px 16px}
+#hugo-preview.hp-storefront.hp-detail-mode .hm-buy-facts small{color:#626267;font-size:12px;line-height:1.4;margin-bottom:5px}
+#hugo-preview.hp-storefront.hp-detail-mode .hm-buy-facts b{color:#1d1d1f;font-size:15px;line-height:1.4;font-weight:600}
+#hugo-preview.hp-storefront.hp-detail-mode .hm-overview-description{margin:28px 0 0;padding:24px 0;border-block:1px solid #dedee2}
+#hugo-preview.hp-storefront.hp-detail-mode .hm-overview-description .hm-product-description{margin:0;padding:0;max-width:none}
+#hugo-preview.hp-storefront.hp-detail-mode .hm-overview-description h2{font-size:25px;font-weight:650;letter-spacing:-.025em;margin:0 0 14px;color:#1d1d1f}
+#hugo-preview.hp-storefront.hp-detail-mode .hm-overview-description .hp-description{font-size:16px;line-height:1.75;color:#424245;margin:0;overflow-wrap:anywhere}
+#hugo-preview.hp-storefront.hp-detail-mode .hm-order-summary{margin:26px 0 0;padding:0}
+#hugo-preview.hp-storefront.hp-detail-mode .hm-configuration-details{margin:0 0 24px}
+#hugo-preview.hp-storefront.hp-detail-mode .hm-configuration-details>summary{font-size:24px;font-weight:650;letter-spacing:-.025em;color:#1d1d1f;padding:0 0 16px;border:0;background:none}
+#hugo-preview.hp-storefront.hp-detail-mode .hm-product-checkout{padding:0;background:transparent;border:0;box-shadow:none}
+#hugo-preview.hp-storefront.hp-detail-mode .hm-upgrade-group legend{font-size:16px;color:#1d1d1f;font-weight:600;margin-bottom:12px}
+#hugo-preview.hp-storefront.hp-detail-mode .hm-upgrade-tiles{gap:10px;grid-template-columns:repeat(auto-fit,minmax(85px,1fr))}
+#hugo-preview.hp-storefront.hp-detail-mode .hm-upgrade-tile-content{min-height:86px;background:#fff;border:1px solid #c9c9cf;border-radius:15px;gap:8px}
+#hugo-preview.hp-storefront.hp-detail-mode .hm-upgrade-tile-content strong{font-size:18px;font-weight:600;color:#1d1d1f}
+#hugo-preview.hp-storefront.hp-detail-mode .hm-upgrade-tile-content small{color:#626267;font-size:13px}
+#hugo-preview.hp-storefront.hp-detail-mode .hm-upgrade-tile input:checked+.hm-upgrade-tile-content{background:#fff;border:2px solid #713bcd;padding:9px 4px;box-shadow:0 0 0 2px #713bcd12}
+#hugo-preview.hp-storefront.hp-detail-mode .hm-config-breakdown{background:#fff;border:0;border-radius:16px;padding:16px;margin-top:18px}
+#hugo-preview.hp-storefront.hp-detail-mode .hm-order-summary .hp-detail-price{margin:24px 0 16px}
+#hugo-preview.hp-storefront.hp-detail-mode .hm-product-overview .hp-sale-price{font-size:clamp(36px,3.5vw,46px);font-weight:650;color:#1d1d1f;letter-spacing:-.045em}
+#hugo-preview.hp-storefront.hp-detail-mode .hm-order-summary .hp-detail-primary-actions{display:block}
+#hugo-preview.hp-storefront.hp-detail-mode .hm-order-summary .hp-primary,#hugo-preview.hp-storefront.hp-detail-mode .hp-mobile-order-bar .hp-primary{border-radius:980px;min-height:54px;background:#713bcd;border-color:#713bcd;box-shadow:none;font-weight:600}
+#hugo-preview.hp-storefront.hp-detail-mode .hm-order-summary .hp-primary:disabled,#hugo-preview.hp-storefront.hp-detail-mode .hp-mobile-order-bar .hp-primary:disabled{background:#e5e5e8;border-color:#e5e5e8;color:#65656a;cursor:not-allowed}
+#hugo-preview.hp-storefront.hp-detail-mode .hm-checkout-actions .hp-detail-secondary-actions{gap:8px;justify-content:center}
+#hugo-preview.hp-storefront.hp-detail-mode .hm-checkout-actions .hp-detail-secondary-actions .hp-button{color:#515154;font-size:13px;font-weight:500}
+#hugo-preview.hp-storefront.hp-detail-mode .hp-benefit-list{margin-top:20px;gap:8px 14px}
+#hugo-preview.hp-storefront.hp-detail-mode .hp-benefit-list span{font-size:13px;color:#515154}
+@media(max-width:760px){
+ #hugo-preview.hp-storefront.hp-detail-mode .hm-compact-detail{grid-template-columns:minmax(0,1fr);grid-template-areas:"media" "heading" "overview";grid-template-rows:auto;gap:20px}
+ #hugo-preview.hp-storefront.hp-detail-mode .hm-detail-media{display:contents}
+ #hugo-preview.hp-storefront.hp-detail-mode .hm-compact-detail{grid-template-areas:"gallery" "review" "heading" "overview" "specs"}
+ #hugo-preview.hp-storefront.hp-detail-mode .hm-detail-media>.hp-gallery-panel{grid-area:gallery;padding:14px;border-radius:22px}
+ #hugo-preview.hp-storefront.hp-detail-mode .hm-detail-media>.hm-product-review{grid-area:review;margin:-10px 0 0}
+ #hugo-preview.hp-storefront.hp-detail-mode .hm-detail-media>.hm-spec-details{grid-area:specs;margin:4px 0 0}
+ #hugo-preview.hp-storefront.hp-detail-mode .hm-compact-detail .hp-gallery-panel .hp-photo{height:280px;padding:12px}
+ #hugo-preview.hp-storefront.hp-detail-mode .hm-compact-detail .hm-detail-heading h1{font-size:32px;margin:8px 0 12px}
+ #hugo-preview.hp-storefront.hp-detail-mode .hm-compact-detail .hm-detail-heading .hp-detail-config{font-size:15px}
+ #hugo-preview.hp-storefront.hp-detail-mode .hm-buy-facts>span{padding:12px}
+ #hugo-preview.hp-storefront.hp-detail-mode .hm-overview-description{margin-top:22px;padding:20px 0}
+ #hugo-preview.hp-storefront.hp-detail-mode .hm-overview-description h2,#hugo-preview.hp-storefront.hp-detail-mode .hm-configuration-details>summary{font-size:23px}
+ #hugo-preview.hp-storefront.hp-detail-mode .hm-upgrade-tiles{gap:6px;grid-template-columns:repeat(auto-fit,minmax(76px,1fr))}
+ #hugo-preview.hp-storefront.hp-detail-mode .hm-upgrade-tile-content{min-height:76px}
+ #hugo-preview.hp-storefront.hp-detail-mode .hm-upgrade-tile-content strong{font-size:16px}
+}
