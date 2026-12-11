@@ -132,7 +132,7 @@ export function createStorefront(c) {
     const compact=Boolean(options&&typeof options==='object'&&options.compact);
     const summary=specSummary(p);
     const cardTitle=Number(p.cat)===0?c.productTitle(p).split(/\s+\/\s+/)[0]:c.productTitle(p);
-    const specsMarkup='<div class="hp-specs hm-premium-specs">'+summary.split(' · ').filter(Boolean).slice(0,4).map((value,index)=>'<span>'+c.icon(index===0&&Number(p.cat)===0?'cpu':index===1?'memory-stick':index===2?'hard-drive':'monitor')+E(value)+'</span>').join('')+'</div>';
+    const specsMarkup='<div class="hp-specs hm-premium-specs">'+summary.split(' · ').filter(Boolean).slice(0,4).map((value,index)=>'<span>'+c.icon(/RAM/i.test(value)?'memory-stick':/GB|SSD/i.test(value)?'hard-drive':/[″]/.test(value)?'monitor':index===0&&Number(p.cat)===0?'cpu':'check')+E(value)+'</span>').join('')+'</div>';
     const discount=discountPercent(p), tags=[];
     const soldOut=p.status===2;
     const expected=p.status===5;
