@@ -2138,3 +2138,22 @@ a.hp-category[aria-current="page"]{background:#eee8ff;color:#6545ad}
 .hm-gallery-dialog button{background:#28282b;color:#f5f5f7}
 .hm-gallery-dialog output{color:#c7c7cc}
 .hm-gallery-dialog img{background:#f2f2f4;border-radius:12px}
+
+
+/* Black configurator: consistent surfaces, readable totals and Telegram delivery benefit. */
+#hugo-preview.hp-storefront.hp-detail-mode .hm-config-extras{background:transparent!important;border:0!important;border-radius:0;margin:20px 0}
+#hugo-preview.hp-storefront.hp-detail-mode .hm-config-extras .hm-extras-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 0 14px;color:#f5f5f7!important;font-size:17px;font-weight:650}
+#hugo-preview.hp-storefront.hp-detail-mode .hm-extras-heading>span{color:#c8afff!important;font-size:13px;font-weight:600;float:none;background:#2c223a;border-radius:980px;padding:4px 10px}
+#hugo-preview.hp-storefront.hp-detail-mode .hm-configurator .hm-config-extras .hp-bundle-list{padding:0;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}
+#hugo-preview.hp-storefront.hp-detail-mode .hm-config-extras .hp-bundle-list label{background:#161616!important;border:1px solid #38383c!important;color:#f5f5f7!important;border-radius:14px;padding:13px;gap:10px;min-height:60px;font-size:14px;line-height:1.5;overflow-wrap:anywhere;cursor:pointer}
+#hugo-preview.hp-storefront.hp-detail-mode .hm-config-extras .hp-bundle-list label:has(input:checked){background:#241b35!important;border-color:#b99af4!important;color:#fff!important}
+#hugo-preview.hp-storefront.hp-detail-mode .hm-config-extras input[type=checkbox]{accent-color:#9567e7;flex-shrink:0;width:18px;height:18px}
+#hugo-preview.hp-storefront.hp-detail-mode .hm-config-breakdown{padding:20px;border:1px solid #303033!important;border-radius:20px}
+#hugo-preview.hp-storefront.hp-detail-mode .hm-config-breakdown>div{color:#e6e6eb!important}
+#hugo-preview.hp-storefront.hp-detail-mode .hm-config-total>span{color:#f5f5f7!important;font-weight:600}
+#hugo-preview.hp-storefront.hp-detail-mode .hm-config-total strong{color:#fff!important}
+#hugo-preview.hp-storefront.hp-detail-mode .hm-product-checkout .hp-product-subscribe{background:#161616!important;border:1px solid #38383c!important;border-radius:20px!important;color:#f5f5f7!important;box-shadow:none!important;padding:20px;gap:14px}
+#hugo-preview.hp-storefront.hp-detail-mode .hp-product-subscribe-copy strong{color:#f5f5f7!important;font-size:17px}
+#hugo-preview.hp-storefront.hp-detail-mode .hp-product-subscribe-copy>span{color:#b8b8bf!important;font-size:14px;line-height:1.5}
+#hugo-preview.hp-storefront.hp-detail-mode .hm-product-checkout .hp-product-subscribe>a.hp-product-subscribe-cta{background:#087fac!important;border:1px solid #087fac!important;color:#fff!important;border-radius:980px!important;box-shadow:none!important;min-height:46px;font-size:14px}
+@media(max-width:480px){#hugo-preview.hp-storefront.hp-detail-mode .hm-configurator .hm-config-extras .hp-bundle-list{grid-template-columns:minmax(0,1fr)}#hugo-preview.hp-storefront.hp-detail-mode .hm-product-checkout .hp-product-subscribe{padding:16px}}
