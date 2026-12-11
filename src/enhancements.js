@@ -263,7 +263,7 @@ function renderSeo(){
  function renderBundleNotices(){
   const p=activeHomePromotion(c.products);if(!p||p.promoBundle!=='true')return;
   const eligible=item=>item.id===p.id||String(item.brand).trim().toLowerCase()==='apple';
-  const notice=item=>item.id===p.id?bundleNotice(p):`<button type="button" class="hp-button hm-bundle-notice" data-grow="promo-terms" data-id="${p.id}"><strong>${L('+ AirPods Pro 3 за 100 zł','+ AirPods Pro 3 za 100 zł')}</strong><span>${L('При купівлі цього товару · Умови ↗','Przy zakupie tego produktu · Warunki ↗')}</span></button>`;
+  const notice=item=>item.id===p.id?bundleNotice(p):`<button type="button" class="hp-button hm-bundle-notice" data-grow="promo-terms" data-id="${p.id}">${p.images?.[0]?`<img src="${E(c.db.photoUrl(p.images[0]))}" alt="" width="44" height="44" loading="lazy">`:''}<span class="hm-bundle-copy"><strong>${L('+ AirPods за 100 zł','+ AirPods za 100 zł')}</strong><span>${L('З цим товаром','Z tym produktem')}</span></span><span class="hm-bundle-terms">${L('Умови ↗','Warunki ↗')}</span></button>`;
   for(const item of c.products.filter(eligible)){
    for(const link of c.root.querySelectorAll('a[data-detail="'+item.id+'"]')){
     const card=link.closest('.hp-product');
