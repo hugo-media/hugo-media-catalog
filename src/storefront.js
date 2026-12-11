@@ -132,9 +132,7 @@ export function createStorefront(c) {
     const compact=Boolean(options&&typeof options==='object'&&options.compact);
     const summary=specSummary(p);
     const cardTitle=Number(p.cat)===0?c.productTitle(p).split(/\s+\/\s+/)[0]:c.productTitle(p);
-    const specsMarkup=compact
-      ? `<div class="hp-specs hp-spec-chips">${summary.split(' · ').filter(Boolean).slice(0,3).map(value=>`<span class="hp-spec-chip">${E(value)}</span>`).join('')}</div>`
-      : `<p class="hp-specs">${E(summary)}</p>`;
+    const specsMarkup=`<p class="hp-specs">${E(summary)}</p>`;
     const discount=discountPercent(p), tags=[];
     const soldOut=p.status===2;
     const expected=p.status===5;
@@ -144,13 +142,13 @@ export function createStorefront(c) {
     const productUrl=siteOrigin?siteOrigin+productPath(p,c.lang):'';
     const orderAction=expected
       ? '<a class="hp-button hp-primary hp-card-order" href="'+E(telegramLink(availabilityRequestText(p,c.lang,productUrl)))+'" target="_blank" rel="noopener noreferrer" data-track-target="telegram_stock_request">'+E(L('Повідомити про наявність','Powiadom o dostępności'))+'</a>'
-      : '<button type="button" class="hp-button hp-primary hp-card-order" data-order-one="'+p.id+'" '+(unavailable ? 'disabled aria-disabled="true"' : '')+'>'+(unavailable ? '' : c.icon('send'))+(unavailable ? E(unavailableLabel) : c.t('cardOrder'))+'</button>';
+      : '<button type="button" class="hp-button hp-primary hp-card-order" data-order-one="'+p.id+'" '+(unavailable ? 'disabled aria-disabled="true"' : '')+'>'+(unavailable ? '' : c.icon('send'))+(unavailable ? E(unavailableLabel) : E(L('Замовити в Telegram','Zamów w Telegramie')))+'</button>';
     if(unavailable)tags.push(`<span class="hp-badge-out">${E(unavailableLabel)}</span>`);
     if(discount)tags.push(`<span class="hp-badge-sale">${E(discountBadge(p,'−'))}</span>`);
     if(p.newArrival==='true'&&options.collection!=='best')tags.push(`<span class="hp-badge-new">${c.t('newArrival')}</span>`);
     if(p.bestseller==='true'&&options.collection!=='new')tags.push(`<span class="hp-badge-best">${c.t('bestseller')}</span>`);
     const extras=csv(p.benefits).filter(x=>['touch','keyboard'].includes(x)).map(x=>c.t(x==='touch'?'benefitTouch':'benefitKeyboard'));
-    return `<article class="hp-product"><a class="hp-product-open" href="${productPath(p,c.lang)}" data-detail="${p.id}" aria-label="${E(c.t('detail'))}: ${E(p.name)}"><div class="hp-card-badges">${tags.join('')}</div>${c.photo(p)}<div class="hp-product-body">${displayBrand(p.brand)?`<div class="hp-product-meta"><span>${E(displayBrand(p.brand))}</span></div>`:''}<h3 class="hp-product-name">${E(cardTitle)}</h3>${specsMarkup}<div class="hm-card-facts">${p.condition?`<span>${E(c.localizedValue(p.condition))}</span>`:''}${p.warranty?`<span>${c.icon('shield-check')}${E(c.localizedValue(p.warranty))}</span>`:''}</div>${extras.length?`<div class="hm-card-extras">${extras.map(E).join(' · ')}</div>`:''}</div></a><div class="hp-product-foot"><div class="hp-price-row">${c.priceBlock(p)}<button type="button" class="hp-compare-add" data-compare="${p.id}" aria-label="${E(c.t('compare'))}: ${E(p.name)}" aria-pressed="${c.compare.includes(p.id)}">${c.icon(c.compare.includes(p.id)?'check':'columns-2')}</button></div><div class="hp-card-cta"><a class="hp-button hp-card-details" href="${productPath(p,c.lang)}" data-detail="${p.id}">${c.t('cardDetails')}</a>${orderAction}</div></div></article>`;
+    return `<article class="hp-product"><a class="hp-product-open" href="${productPath(p,c.lang)}" data-detail="${p.id}" aria-label="${E(c.t('detail'))}: ${E(p.name)}"><div class="hp-card-badges">${tags.slice(0,2).join('')}</div>${c.photo(p)}<div class="hp-product-body">${displayBrand(p.brand)?`<div class="hp-product-meta"><span>${E(displayBrand(p.brand))}</span></div>`:''}<h3 class="hp-product-name">${E(cardTitle)}</h3>${specsMarkup}<div class="hm-card-facts">${p.condition?`<span>${E(c.localizedValue(p.condition))}</span>`:''}${p.warranty?`<span>${c.icon('shield-check')}${E(c.localizedValue(p.warranty))}</span>`:''}</div>${extras.length?`<div class="hm-card-extras">${extras.map(E).join(' · ')}</div>`:''}</div></a><div class="hp-product-foot"><div class="hp-price-row">${c.priceBlock(p)}<button type="button" class="hp-compare-add" data-compare="${p.id}" aria-label="${E(c.t('compare'))}: ${E(p.name)}" aria-pressed="${c.compare.includes(p.id)}">${c.icon(c.compare.includes(p.id)?'check':'columns-2')}</button></div><div class="hp-card-cta">${orderAction}</div></div></article>`;
   }
   function finderButton() {
     return `<button type="button" class="hp-button hp-finder-highlight" data-grow="finder">${c.icon('sparkles')}<span class="hp-finder-label"><strong>${L('Допомогти з вибором','Pomóż mi wybrać')}</strong><small>${L('Підбір ноутбука за 30 секунд','Dobór laptopa w 30 sekund')}</small></span></button>`;
