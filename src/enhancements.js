@@ -262,10 +262,15 @@ function renderSeo(){
  }
  function renderBundleNotices(){
   const p=activeHomePromotion(c.products);if(!p||p.promoBundle!=='true')return;
-  for(const link of c.root.querySelectorAll('a[data-detail="'+p.id+'"]')){
-   const card=link.closest('.hp-product');if(card&&!card.querySelector('[data-grow="promo-terms"]'))card.querySelector('.hp-product-foot')?.insertAdjacentHTML('beforeend',bundleNotice(p));
+  const eligible=item=>item.id===p.id||(/iphone/i.test(item.name)&&Number(item.cat)===1)||(/macbook|imac|mac mini|mac studio|mac pro/i.test(item.name)&&String(item.brand).toLowerCase()==='apple');
+  const notice=item=>item.id===p.id?bundleNotice(p):`<button type="button" class="hp-button hm-bundle-notice" data-grow="promo-terms" data-id="${p.id}">${L('🎧 Додай AirPods Pro 3 за 100 zł · Умови','🎧 Dodaj AirPods Pro 3 za 100 zł · Warunki')}</button>`;
+  for(const item of c.products.filter(eligible)){
+   for(const link of c.root.querySelectorAll('a[data-detail="'+item.id+'"]')){
+    const card=link.closest('.hp-product');
+    if(card&&!card.querySelector('[data-grow="promo-terms"]'))card.querySelector('.hp-product-foot')?.insertAdjacentHTML('beforeend',notice(item));
+   }
+   if(c.view==='detail'&&Number(c.selected)===item.id)(q('.hm-order-summary')||q('.hp-buy-panel'))?.insertAdjacentHTML('beforeend',notice(item));
   }
-  if(c.view==='detail'&&Number(c.selected)===p.id)(q('.hm-order-summary')||q('.hp-buy-panel'))?.insertAdjacentHTML('beforeend',bundleNotice(p));
  }
 
  function startPromotionClock(){
