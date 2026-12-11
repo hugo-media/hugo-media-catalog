@@ -132,7 +132,7 @@ export function createStorefront(c) {
     const compact=Boolean(options&&typeof options==='object'&&options.compact);
     const summary=specSummary(p);
     const cardTitle=Number(p.cat)===0?c.productTitle(p).split(/\s+\/\s+/)[0]:c.productTitle(p);
-    const specsMarkup=`<p class="hp-specs">${E(summary)}</p>`;
+    const specsMarkup='<div class="hp-specs hm-premium-specs">'+summary.split(' · ').filter(Boolean).slice(0,4).map((value,index)=>'<span>'+c.icon(index===0&&Number(p.cat)===0?'cpu':index===1?'memory-stick':index===2?'hard-drive':'monitor')+E(value)+'</span>').join('')+'</div>';
     const discount=discountPercent(p), tags=[];
     const soldOut=p.status===2;
     const expected=p.status===5;
@@ -142,7 +142,7 @@ export function createStorefront(c) {
     const productUrl=siteOrigin?siteOrigin+productPath(p,c.lang):'';
     const orderAction=expected
       ? '<a class="hp-button hp-primary hp-card-order" href="'+E(telegramLink(availabilityRequestText(p,c.lang,productUrl)))+'" target="_blank" rel="noopener noreferrer" data-track-target="telegram_stock_request">'+E(L('Повідомити про наявність','Powiadom o dostępności'))+'</a>'
-      : '<button type="button" class="hp-button hp-primary hp-card-order" data-order-one="'+p.id+'" '+(unavailable ? 'disabled aria-disabled="true"' : '')+'>'+(unavailable ? '' : c.icon('send'))+(unavailable ? E(unavailableLabel) : E(L('Замовити в Telegram','Zamów w Telegramie')))+'</button>';
+      : '<button type="button" class="hp-button hp-primary hp-card-order" data-order-one="'+p.id+'" '+(unavailable ? 'disabled aria-disabled="true"' : '')+'>'+(unavailable ? '' : c.icon('send'))+(unavailable ? E(unavailableLabel) : E(L('Замовити','Zamów')))+'</button>';
     if(unavailable)tags.push(`<span class="hp-badge-out">${E(unavailableLabel)}</span>`);
     if(discount)tags.push(`<span class="hp-badge-sale">${E(discountBadge(p,'−'))}</span>`);
     if(p.newArrival==='true'&&options.collection!=='best')tags.push(`<span class="hp-badge-new">${c.t('newArrival')}</span>`);
