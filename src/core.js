@@ -3,7 +3,7 @@ export const UPGRADES = {ram16:{group:'ram',target:16},ram32:{group:'ram',target
 export const TABLE = 'hmg_catalog_products';
 export const BUCKET = 'hmg-catalog-photos';
 export const MAX_IMAGES = 8;
-export const PROMOTION_KEYS = ['promoStartAt','promoEndAt','promoHome','promoTitleUk','promoTitlePl'];
+export const PROMOTION_KEYS = ['promoStartAt','promoEndAt','promoHome','promoTitleUk','promoTitlePl','promoBundle'];
 export const SPEC_KEYS = [...DEVICE_SPEC_KEYS,'cpu','generation','ram','ssd','extraStorageType','extraStorageCapacity','extraStorageUnit','gpu','screen','battery','os','type','resolution','hz','sim','gps','lte','compatibility','noise','bluetooth','weight','dimensions','newArrival','bestseller','discount','salePrice','telegramPost','quantity','seoTitleUk','seoTitlePl','seoDescriptionUk','seoDescriptionPl','purposes','benefits','bundles','charger','photoKind',...PROMOTION_KEYS,...Object.keys(UPGRADES).flatMap(k=>[k+'Enabled',k+'Price'])];
 export const MAX_DISCOUNT_PERCENT = 99;
 export const TELEGRAM_CHANNEL = 'https://t.me/h_m_g_pl';
@@ -64,7 +64,7 @@ export function promotionState(p={},now=Date.now()){
 export function activeHomePromotion(products=[],now=Date.now()){
  return products.filter(p=>{
   const quantity=p.quantity===''||p.quantity==null?1:Number(p.quantity);
-  return p.promoHome==='true'&&Number(p.status)===0&&Number.isFinite(quantity)&&quantity>0&&promotionState(p,now).status==='active'&&effectivePrice(p,now)<Number(p.price);
+  return p.promoHome==='true'&&Number(p.status)===0&&Number.isFinite(quantity)&&quantity>0&&promotionState(p,now).status==='active'&&effectivePrice({...p,promoBundle:''},now)<Number(p.price);
  }).sort((a,b)=>promotionState(a,now).endsAt-promotionState(b,now).endsAt||Number(a.id)-Number(b.id))[0]||null;
 }
 
@@ -79,6 +79,7 @@ export function configuredDiscountPercent(p){
  const value=Number(p?.discount||0);return Number.isInteger(value)&&value>=0&&value<=MAX_DISCOUNT_PERCENT?value:0;
 }
 export function discountPercent(p,now=Date.now()){
+ if(p.promoBundle==='true')return 0;
  const state=promotionState(p,now);return state.scheduled&&state.status!=='active'?0:configuredDiscountPercent(p);
 }
 export function discountBadge(p,minus='-',now=Date.now()){
@@ -86,6 +87,7 @@ export function discountBadge(p,minus='-',now=Date.now()){
 }
 export function effectivePrice(p,now=Date.now()){
  const state=promotionState(p,now),price=Number(p.price);
+ if(p.promoBundle==='true')return Math.round(price*100)/100;
  if(state.scheduled&&state.status!=='active')return Math.round(price*100)/100;
  const fixed=fixedSalePrice(p);if(fixed!==null)return fixed;
  const discount=configuredDiscountPercent(p);
@@ -118,7 +120,7 @@ export function validateProduct(p){
  if(promotion.scheduled){
   if(utcInstant(p.promoStartAt)===null)invalid('promoStartAt');
   if(utcInstant(p.promoEndAt)===null||promotion.status==='invalid')invalid('promoEndAt');
-  if(effectivePrice({...p,promoStartAt:'',promoEndAt:''})>=Number(p.price))invalid('discount');
+  if(effectivePrice({...p,promoBundle:'',promoStartAt:'',promoEndAt:''})>=Number(p.price))invalid('discount');
  }else if(p.promoHome==='true')invalid('promoEndAt');
 
  if(!['','true'].includes(String(p.newArrival||'')))invalid('newArrival');
