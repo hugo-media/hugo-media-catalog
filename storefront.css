@@ -1894,3 +1894,23 @@ a.hp-category[aria-current="page"]{background:#eee8ff;color:#6545ad}
  #hugo-preview.hp-storefront.hp-detail-mode .hp-mobile-order-bar>div{min-width:0}
  #hugo-preview.hp-storefront.hp-detail-mode .hp-mobile-order-bar small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
 }
+
+
+/* Promotion occupies its own full-width row in every product-card variant. */
+#hugo-preview.hp-storefront .hp-product .hp-product-foot:has(>.hm-bundle-notice){
+ display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:10px;min-width:0;
+}
+#hugo-preview.hp-storefront .hp-product .hp-product-foot:has(>.hm-bundle-notice)>.hp-price-row{grid-column:1;min-width:0;width:100%;margin:0;gap:4px}
+#hugo-preview.hp-storefront .hp-product .hp-product-foot:has(>.hm-bundle-notice)>.hp-card-cta{grid-column:2;min-width:0;width:100%;margin:0}
+#hugo-preview.hp-storefront .hp-product .hp-product-foot>.hm-bundle-notice{
+ grid-column:1/-1;width:100%;min-width:0;max-width:100%;box-sizing:border-box;margin:0;text-align:left;justify-content:flex-start;overflow:visible;
+}
+#hugo-preview.hp-storefront .hp-product .hm-bundle-notice .hm-bundle-copy{overflow-wrap:anywhere}
+@media(min-width:601px){
+ #hugo-preview.hp-storefront .hp-product .hp-product-foot:has(>.hm-bundle-notice){grid-template-columns:minmax(0,1fr)}
+ #hugo-preview.hp-storefront .hp-product .hp-product-foot:has(>.hm-bundle-notice)>.hp-price-row,
+ #hugo-preview.hp-storefront .hp-product .hp-product-foot:has(>.hm-bundle-notice)>.hp-card-cta{grid-column:1/-1}
+ #hugo-preview.hp-storefront .hm-picks .hp-product .hp-product-foot:has(>.hm-bundle-notice){grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}
+ #hugo-preview.hp-storefront .hm-picks .hp-product .hp-product-foot:has(>.hm-bundle-notice)>.hp-price-row{grid-column:1}
+ #hugo-preview.hp-storefront .hm-picks .hp-product .hp-product-foot:has(>.hm-bundle-notice)>.hp-card-cta{grid-column:2}
+}
