@@ -1675,3 +1675,65 @@ a.hp-category[aria-current="page"]{background:#eee8ff;color:#6545ad}
  #hugo-preview #hm-promo-terms h2{font-size:23px}
  #hugo-preview #hm-promo-terms .hp-button{width:100%}
 }
+
+/* Product cards: quiet surfaces, consistent information and a single primary action. */
+#hugo-preview.hp-storefront .hp-product{
+ display:flex;flex-direction:column;min-width:0;height:100%;
+ background:#fff;border:1px solid #e8e5eb;border-radius:20px;overflow:hidden;
+ box-shadow:0 2px 8px #21152f04;transition:box-shadow .2s,border-color .2s;
+}
+#hugo-preview.hp-storefront .hp-product-open{display:flex;flex-direction:column;flex:1;min-width:0;color:#242126;text-decoration:none}
+#hugo-preview.hp-storefront .hp-product .hp-photo{
+ height:220px;min-height:220px;padding:24px;background:#faf9fb;border:0;border-radius:0;
+}
+#hugo-preview.hp-storefront .hp-product .hp-photo img{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply}
+#hugo-preview.hp-storefront .hp-card-badges{gap:6px;max-width:calc(100% - 24px)}
+#hugo-preview.hp-storefront .hp-card-badges>span{font-size:11px;line-height:1.3;padding:5px 8px;border-radius:7px;box-shadow:none}
+#hugo-preview.hp-storefront .hp-product .hp-product-body{padding:20px 20px 12px;flex:1}
+#hugo-preview.hp-storefront .hp-product-meta{display:none}
+#hugo-preview.hp-storefront .hp-product .hp-product-name{
+ margin:0 0 10px;min-height:2.6em;font-size:19px;font-weight:700;line-height:1.3;
+ letter-spacing:-.4px;color:#242126;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+}
+#hugo-preview.hp-storefront .hp-product .hp-specs{
+ display:block;margin:0 0 12px;min-height:2.9em;font-size:13px;font-weight:500;line-height:1.5;color:#67616d;
+}
+#hugo-preview.hp-storefront .hp-product .hm-card-facts{
+ display:flex;flex-wrap:wrap;gap:4px 10px;font-size:12px;line-height:1.5;color:#716a77;
+}
+#hugo-preview.hp-storefront .hp-product .hm-card-facts span{background:none;border:0;padding:0}
+#hugo-preview.hp-storefront .hp-product .hm-card-extras{display:none}
+#hugo-preview.hp-storefront .hp-product .hp-product-foot{padding:8px 20px 20px;margin-top:auto}
+#hugo-preview.hp-storefront .hp-product .hp-price-row{min-height:48px;align-items:center;margin-bottom:12px}
+#hugo-preview.hp-storefront .hp-product .hp-money{font-size:27px;font-weight:750;letter-spacing:-.7px;color:#242126}
+#hugo-preview.hp-storefront .hp-product .hp-compare-add{width:36px;height:36px;background:transparent;border:0;color:#8a8191}
+#hugo-preview.hp-storefront .hp-product .hp-card-cta{display:block}
+#hugo-preview.hp-storefront .hp-product .hp-card-order{
+ display:flex;align-items:center;justify-content:center;gap:7px;width:100%;min-height:46px;
+ padding:11px 8px;border-radius:12px;font-size:14px;line-height:1.3;font-weight:700;
+ color:#fff;background:#168fc5;border:1px solid #168fc5;box-shadow:none;white-space:normal;
+}
+#hugo-preview.hp-storefront .hp-product .hp-card-order:disabled{background:#eeebf0;color:#817889;border-color:#eeebf0}
+#hugo-preview.hp-storefront .hp-product .hm-bundle-notice{
+ margin-top:12px;padding:11px 0 0;background:transparent;border:0;border-top:1px solid #eee6f4;border-radius:0;color:#6530a0;
+}
+#hugo-preview.hp-storefront .hm-bundle-notice strong{display:block;font-size:13px;font-weight:750;line-height:1.4}
+#hugo-preview.hp-storefront .hm-bundle-notice span{display:block;margin-top:3px;font-size:11px;font-weight:500;line-height:1.4;color:#766681}
+@media(hover:hover){
+ #hugo-preview.hp-storefront .hp-product:hover{box-shadow:0 8px 30px #2516340c;border-color:#d6ccdf}
+ #hugo-preview.hp-storefront .hp-product .hp-card-order:hover{background:#087faf;border-color:#087faf}
+}
+@media(max-width:600px){
+ #hugo-preview.hp-storefront .hp-product{border-radius:15px}
+ #hugo-preview.hp-storefront .hp-product .hp-photo{height:150px;min-height:150px;padding:15px}
+ #hugo-preview.hp-storefront .hp-product .hp-product-body{padding:13px 12px 8px}
+ #hugo-preview.hp-storefront .hp-product .hp-product-name{font-size:16px;letter-spacing:-.25px}
+ #hugo-preview.hp-storefront .hp-product .hp-specs{font-size:11px;min-height:4.5em}
+ #hugo-preview.hp-storefront .hp-product .hm-card-facts{font-size:11px;gap:3px 6px}
+ #hugo-preview.hp-storefront .hp-product .hp-product-foot{padding:5px 12px 12px}
+ #hugo-preview.hp-storefront .hp-product .hp-money{font-size:22px}
+ #hugo-preview.hp-storefront .hp-product .hp-card-order{font-size:12px;min-height:46px;gap:4px;padding:9px 5px}
+ #hugo-preview.hp-storefront .hp-product .hp-card-order svg{width:14px;min-width:14px}
+ #hugo-preview.hp-storefront .hp-card-badges>span{font-size:10px;padding:4px 6px}
+}
+@media(prefers-reduced-motion:reduce){#hugo-preview.hp-storefront .hp-product{transition:none}}
