@@ -265,7 +265,7 @@ function renderSeo(){
   for(const link of c.root.querySelectorAll('a[data-detail="'+p.id+'"]')){
    const card=link.closest('.hp-product');if(card&&!card.querySelector('[data-grow="promo-terms"]'))card.querySelector('.hp-product-foot')?.insertAdjacentHTML('beforeend',bundleNotice(p));
   }
-  if(c.view==='detail'&&Number(c.selected)===p.id)q('.hp-buy-panel')?.insertAdjacentHTML('beforeend',bundleNotice(p));
+  if(c.view==='detail'&&Number(c.selected)===p.id)(q('.hm-order-summary')||q('.hp-buy-panel'))?.insertAdjacentHTML('beforeend',bundleNotice(p));
  }
 
  function startPromotionClock(){
