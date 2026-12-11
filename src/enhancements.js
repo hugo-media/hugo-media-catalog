@@ -233,19 +233,41 @@ function renderSeo(){
  function renderPromotion(){
  const p=activeHomePromotion(c.products);
  if(!p)return '';
- const state=promotionState(p),price=effectivePrice(p),money=value=>new Intl.NumberFormat(c.lang==='pl'?'pl-PL':'uk-UA',{maximumFractionDigits:0}).format(value);
+ const state=promotionState(p),price=effectivePrice({...p,promoBundle:''}),money=value=>new Intl.NumberFormat(c.lang==='pl'?'pl-PL':'uk-UA',{maximumFractionDigits:0}).format(value);
  const title=c.lang==='pl'?p.promoTitlePl:p.promoTitleUk;
  const date=new Intl.DateTimeFormat(c.lang==='pl'?'pl-PL':'uk-UA',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Warsaw'}).format(state.endsAt);
- return `<section class="hp-home-section hm-weekly-offer" aria-labelledby="hm-weekly-offer-title" data-promo-id="${p.id}"><div class="hm-weekly-offer-copy"><span class="hp-kicker">${L('ОБМЕЖЕНА ПРОПОЗИЦІЯ','OFERTA CZASOWA')}</span><h2 id="hm-weekly-offer-title">${E(title||L('Пропозиція тижня','Oferta tygodnia'))}</h2><h3>${E(p.name)}</h3><div class="hm-weekly-offer-prices"><del>${money(Number(p.price))} zł</del><strong>${money(price)} zł</strong></div><p class="hm-weekly-offer-saving">${L('Економія','Oszczędzasz')}: ${money(Number(p.price)-price)} zł</p><div class="hm-weekly-offer-countdown"><span>${L('Акція до','Oferta do')} <time datetime="${E(new Date(state.endsAt).toISOString())}">${E(date)}</time> · ${L('час Варшави','czas Warszawy')}</span><strong data-promo-countdown aria-label="${L('До завершення акції','Do końca oferty')}"></strong></div><button type="button" class="hp-button hm-telegram-order" data-order-one="${p.id}">${c.icon('send')}${L('Замовити в Telegram','Zamów w Telegramie')}</button><button type="button" class="hp-button" data-detail="${p.id}">${L('Детальніше про товар','Szczegóły produktu')}</button></div><div class="hm-weekly-offer-media"><div class="hp-photo">${p.images?.[0]?`<img src="${E(c.db.photoUrl(p.images[0]))}" alt="${E(p.name)}" width="640" height="480" loading="lazy" decoding="async">`:''}</div></div></section>`;
+ return `<section class="hp-home-section hm-weekly-offer" aria-labelledby="hm-weekly-offer-title" data-promo-id="${p.id}"><div class="hm-weekly-offer-copy"><span class="hp-kicker">${L('ОБМЕЖЕНА ПРОПОЗИЦІЯ','OFERTA CZASOWA')}</span><h2 id="hm-weekly-offer-title">${E(title||L('Пропозиція тижня','Oferta tygodnia'))}</h2><h3>${E(p.name)}</h3><div class="hm-weekly-offer-prices"><del>${money(Number(p.price))} zł</del><strong>${money(price)} zł</strong></div><p class="hm-weekly-offer-saving">${L('Економія','Oszczędzasz')}: ${money(Number(p.price)-price)} zł</p><div class="hm-weekly-offer-countdown"><span>${L('Акція до','Oferta do')} <time datetime="${E(new Date(state.endsAt).toISOString())}">${E(date)}</time> · ${L('час Варшави','czas Warszawy')}</span><strong data-promo-countdown aria-label="${L('До завершення акції','Do końca oferty')}"></strong></div>${p.promoBundle==='true'?`<button type="button" class="hp-button hm-telegram-order" data-grow="promo-terms" data-id="${p.id}">${L('Умови акції','Warunki promocji')}</button>`:`<button type="button" class="hp-button hm-telegram-order" data-order-one="${p.id}">${c.icon('send')}${L('Замовити в Telegram','Zamów w Telegramie')}</button>`}<button type="button" class="hp-button" data-detail="${p.id}">${L('Детальніше про товар','Szczegóły produktu')}</button></div><div class="hm-weekly-offer-media"><div class="hp-photo">${p.images?.[0]?`<img src="${E(c.db.photoUrl(p.images[0]))}" alt="${E(p.name)}" width="640" height="480" loading="lazy" decoding="async">`:''}</div></div></section>`;
 }
  function renderStartPromotion(){
   const p=activeHomePromotion(c.products);
   if(!p)return '';
-  const price=effectivePrice(p);
+  const price=effectivePrice({...p,promoBundle:''});
   const title=(c.lang==='pl'?p.promoTitlePl:p.promoTitleUk)||L('Акція обмежена в часі','Oferta ograniczona w czasie');
   const money=value=>new Intl.NumberFormat(c.lang==='pl'?'pl-PL':'uk-UA',{maximumFractionDigits:0}).format(value);
-  return `<aside class="hm-start-promotion" data-promo-id="${p.id}" aria-label="${E(L('Акція з таймером','Promocja z licznikiem'))}"><span class="hm-start-promotion-label">${L('ОБМЕЖЕНА ПРОПОЗИЦІЯ','OFERTA CZASOWA')}</span><h2>${E(title)}</h2><p>${E(p.name)}</p><div class="hm-start-promotion-bottom"><span class="hm-start-promotion-prices"><del>${money(Number(p.price))} zł</del><strong>${money(price)} zł</strong></span><span class="hm-start-promotion-clock" data-promo-countdown aria-label="${L('До завершення акції','Do końca oferty')}"></span></div><a class="hm-start-promotion-link" href="${productPath(p,c.lang)}">${L('Переглянути акцію','Zobacz promocję')} ${c.icon('arrow-right')}</a></aside>`;
+  return `<aside class="hm-start-promotion" data-promo-id="${p.id}" aria-label="${E(L('Акція з таймером','Promocja z licznikiem'))}"><span class="hm-start-promotion-label">${L('ОБМЕЖЕНА ПРОПОЗИЦІЯ','OFERTA CZASOWA')}</span><h2>${E(title)}</h2><p>${E(p.name)}</p><div class="hm-start-promotion-bottom"><span class="hm-start-promotion-prices"><del>${money(Number(p.price))} zł</del><strong>${money(price)} zł</strong></span><span class="hm-start-promotion-clock" data-promo-countdown aria-label="${L('До завершення акції','Do końca oferty')}"></span></div>${p.promoBundle==='true'?`<button type="button" class="hp-button hm-start-promotion-link" data-grow="promo-terms" data-id="${p.id}">${L('Умови акції','Warunki promocji')}</button>`:`<a class="hm-start-promotion-link" href="${productPath(p,c.lang)}">${L('Переглянути акцію','Zobacz promocję')} ${c.icon('arrow-right')}</a>`}</aside>`;
  }
+
+ function bundleNotice(p){
+  const price=effectivePrice({...p,promoBundle:''});
+  return `<button type="button" class="hp-button" style="white-space:normal;text-align:left;color:#5a2686;background:#f3e8ff;border:1px solid #c9a4e7" data-grow="promo-terms" data-id="${p.id}">${E(L(price+' zł лише з iPhone або Mac · Умови акції',price+' zł tylko z iPhonem lub Makiem · Warunki promocji'))}</button>`;
+ }
+ function showPromotionTerms(id){
+  const p=activeHomePromotion(c.products.filter(item=>item.id===id));if(!p)return;
+  q('#hm-promo-terms')?.remove();
+  const dialog=document.createElement('dialog');dialog.id='hm-promo-terms';
+  dialog.style.cssText='max-width:520px;width:calc(100% - 32px);max-height:85dvh;overflow:auto;padding:24px;border:1px solid #c9a4e7;border-radius:20px;background:#fff;color:#25212e;box-shadow:0 20px 70px #0006';
+  const date=new Intl.DateTimeFormat(c.lang==='pl'?'pl-PL':'uk-UA',{day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Warsaw'}).format(promotionState(p).endsAt);
+  dialog.innerHTML=`<h2 style="margin-top:0">${L('Умови акції AirPods','Warunki promocji AirPods')}</h2><p style="font-size:20px;font-weight:800">${L('100 zł — тільки при купівлі iPhone або Mac','100 zł — tylko przy zakupie iPhone’a lub Maca')}</p><p>${L('Придбай iPhone або Mac у Hugo Media та додай AirPods Pro 3 до цього замовлення за 100 zł. Купівля інших товарів не дає права на цю ціну.','Kup iPhone’a lub Maca w Hugo Media i dodaj AirPods Pro 3 do tego samego zamówienia za 100 zł. Zakup innych produktów nie uprawnia do tej ceny.')}</p><p><strong>${L('Окремо навушники коштують','Słuchawki osobno kosztują')} ${E(String(p.price))} zł.</strong></p><p>${L('Акція діє до','Promocja trwa do')} ${E(date)} (${L('час Варшави','czas Warszawy')}).</p><div style="display:flex;flex-wrap:wrap;gap:10px"><a class="hp-button hp-primary" href="/${c.lang}/catalog/apple">${L('Обрати iPhone або Mac','Wybierz iPhone’a lub Maca')}</a><a class="hp-button" href="https://t.me/HGM_Manager" target="_blank" rel="noopener noreferrer">${L('Запитати в Telegram','Zapytaj w Telegramie')}</a><button type="button" class="hp-button" data-grow="close-promo-terms">${L('Закрити','Zamknij')}</button></div>`;
+  c.root.appendChild(dialog);dialog.addEventListener('close',()=>dialog.remove(),{once:true});dialog.showModal();
+ }
+ function renderBundleNotices(){
+  const p=activeHomePromotion(c.products);if(!p||p.promoBundle!=='true')return;
+  for(const link of c.root.querySelectorAll('a[data-detail="'+p.id+'"]')){
+   const card=link.closest('.hp-product');if(card&&!card.querySelector('[data-grow="promo-terms"]'))card.querySelector('.hp-product-foot')?.insertAdjacentHTML('beforeend',bundleNotice(p));
+  }
+  if(c.view==='detail'&&Number(c.selected)===p.id)q('.hp-buy-panel')?.insertAdjacentHTML('beforeend',bundleNotice(p));
+ }
+
  function startPromotionClock(){
  clearInterval(promotionClock);
  if(!['start','home','catalog','detail','cart','compare','finder','shared'].includes(c.view))return;
@@ -278,6 +300,7 @@ function renderSeo(){
  if(view==='home'){q('#hm-home-terms')?.insertAdjacentHTML('beforeend',trustBlock());const offer=renderPromotion();if(offer)(q('.hm-daily')||q('.hm-selection'))?.insertAdjacentHTML('beforebegin',offer);}
  if(view==='start'){const offer=renderStartPromotion();if(offer)q('.hm-start>p')?.insertAdjacentHTML('afterend',offer);}
  startPromotionClock();
+ renderBundleNotices();
 
  if(view==='detail'){const p=c.products.find(p=>p.id===c.selected);if(p){remember(p.id);q('.hm-compact-detail')?.insertAdjacentHTML('afterend',trustBlock());q('.hp-buy-panel')?.insertAdjacentHTML('beforeend',`<div class="hp-product-subscribe"><div class="hp-product-subscribe-copy"><strong>${L('Безкоштовна доставка','Bezpłatna dostawa')}</strong><span>${L('Для підписників нашого Telegram-каналу. Плюс спеціальні пропозиції.','Dla subskrybentów naszego kanału Telegram. Do tego oferty specjalne.')}</span></div><a class="hp-product-subscribe-cta" href="${E(channelUrl('product'))}" data-track-target="telegram_channel" data-track-placement="product" target="_blank" rel="noopener noreferrer">${c.icon('send')}<span>${L('Підписатися в Telegram','Dołącz do Telegrama')}</span>${c.icon('arrow-up-right')}</a></div>`);}}
  if(['home','catalog','detail'].includes(view))content().insertAdjacentHTML('beforeend',recentBlock());
@@ -288,6 +311,8 @@ function renderSeo(){
  }
  async function handleClick(b){
  const action=b.dataset.grow;if(!action)return false;
+ if(action==='promo-terms'){showPromotionTerms(Number(b.dataset.id));return true;}
+ if(action==='close-promo-terms'){b.closest('dialog')?.close();return true;}
  if(action==='telegram-report-reload'){if(c.admin)await refreshTelegramReport();return true;}
  if(action==='telegram-report-test'||action==='telegram-report-send'){if(c.admin)await runTelegramReport(action==='telegram-report-test'?'test':'send');return true;}
  if(action==="check-photos"){if(c.admin)await checkPhotos();return true;}
