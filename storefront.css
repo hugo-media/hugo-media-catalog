@@ -1655,3 +1655,23 @@ a.hp-category[aria-current="page"]{background:#eee8ff;color:#6545ad}
 #hugo-preview.hp-storefront.hp-start-mode .hm-start-promotion button.hm-start-promotion-link:hover{
  background:#eadcf5;color:#302532;border-color:#eadcf5;
 }
+
+/* Promotion controls have explicit contrast in both dark entry and light catalog. */
+#hugo-preview #hm-promo-terms .hp-button{
+ color:#302532;background:#f3edf8;border:1px solid #c5b4d2;
+ min-height:44px;padding:12px 16px;white-space:normal;text-align:center;
+}
+#hugo-preview #hm-promo-terms .hp-button.hp-primary{
+ color:#fff;background:#6530b9;border-color:#6530b9;
+}
+#hugo-preview #hm-promo-terms::backdrop{background:#10091d99}
+#hugo-preview.hp-storefront .hm-bundle-notice{
+ display:block;width:100%;margin-top:12px;padding:12px 14px;min-height:44px;
+ white-space:normal;text-align:left;line-height:1.4;font-size:14px;font-weight:800;
+ color:#5a2686;background:#f3e8ff;border:1px solid #c9a4e7;border-radius:12px;
+}
+@media(max-width:600px){
+ #hugo-preview #hm-promo-terms{padding:18px!important;max-height:calc(100dvh - 32px)!important}
+ #hugo-preview #hm-promo-terms h2{font-size:23px}
+ #hugo-preview #hm-promo-terms .hp-button{width:100%}
+}
