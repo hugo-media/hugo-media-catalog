@@ -2171,3 +2171,9 @@ a.hp-category[aria-current="page"]{background:#eee8ff;color:#6545ad}
  #hugo-preview.hp-storefront.hp-detail-mode .hm-compact-detail .hp-gallery-panel .hp-photo{display:flex!important;align-items:center;justify-content:center;height:280px!important;min-height:240px;width:100%;overflow:hidden}
  #hugo-preview.hp-storefront.hp-detail-mode .hm-detail-media>.hm-product-review{margin:12px 0 0}
 }
+
+/* Restore Telegram brand color and prioritize the store entry. */
+#hugo-preview.hp-storefront.hp-start-mode .hm-start .hm-start-main{background:#087fac!important;border-color:#087fac!important;color:#fff!important}
+#hugo-preview.hp-storefront.hp-start-mode .hm-start .hm-start-catalog{background:#713bcd!important;border-color:#713bcd!important;color:#fff!important}
+#hugo-preview.hp-storefront.hp-start-mode .hm-start .hm-start-main:hover{background:#076c96!important}
+#hugo-preview.hp-storefront.hp-start-mode .hm-start .hm-start-catalog:hover{background:#5e2bb4!important}
