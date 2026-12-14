@@ -162,6 +162,16 @@ export function createStorefront(c) {
       : '';
     return '<span class="hm-spotlight-prices">'+offer+'<b>'+E(c.money(current))+' zł</b></span>';
   }
+  function heroName(product) {
+    const name=String(product.name||c.productTitle(product)).replace(/^Apple\s+/i,'');
+    const parts=name.split(/\s+\/\s+|\s+—\s+/);
+    const model=parts.shift();
+    const match=model.match(/^(.+?)\s+((?:M\d\b|\d+\s*(?:GB|TB)\b).*)$/i);
+    if(match)parts.unshift(match[2]);
+    const title=match?.[1]||model;
+    const specs=parts.slice(0,3).join(' · ');
+    return '<strong>'+E(title)+'</strong>'+(specs?'<span class="hm-model-spec">'+E(specs)+'</span>':'');
+  }
   function spotlight(items, apple) {
     if(!items.length)return '';
     const title=c.homepage?.featuredLabel?.[c.lang]||L('Знайомся ближче','Poznaj bliżej');
@@ -172,20 +182,22 @@ export function createStorefront(c) {
     const label=(product,index)=>index===0
       ? c.homepage?.featuredLabel?.[c.lang]||title
       : product.bestseller==='true'?L('Бестселер','Bestseller'):product.newArrival==='true'?L('Нове надходження','Nowość'):L('Вартий уваги','Warto zobaczyć');
+    const toggle=controls?'<button type="button" class="hm-spotlight-toggle" data-spotlight-toggle hidden aria-label="'+L('Зупинити автоперемикання','Zatrzymaj automatyczne przewijanie')+'" data-pause-label="'+L('Зупинити автоперемикання','Zatrzymaj automatyczne przewijanie')+'" data-play-label="'+L('Увімкнути автоперемикання','Włącz automatyczne przewijanie')+'" data-pause-text="'+L('Пауза','Pauza')+'" data-play-text="'+L('Авто','Auto')+'"><span class="hm-spotlight-play-icon" aria-hidden="true"></span><span data-spotlight-toggle-text>'+L('Пауза','Pauza')+'</span></button>':'';
+    const indicators=controls?'<span class="hm-spotlight-count"><b data-spotlight-current>01</b><span aria-hidden="true"> / '+String(items.length).padStart(2,'0')+'</span></span>'
+        +'<div class="hm-spotlight-dots hm-spotlight-thumbs" role="group" aria-label="'+L('Обрати товар','Wybierz produkt')+'">'+items.map((product,index)=>'<button type="button" class="hm-spotlight-dot'+(!index?' is-active':'')+'" data-spotlight-to="'+index+'" aria-label="'+E(c.productTitle(product))+'" aria-disabled="'+(!index)+'">'+(apple?'':c.photo(product))+'<span class="hm-spotlight-progress" aria-hidden="true"></span></button>').join('')+'</div>':'';
     return '<section class="hm-spotlight" data-home-spotlight role="region" aria-roledescription="'+L('карусель','karuzela')+'" aria-labelledby="hm-spotlight-title">'
       +'<span class="hm-ribbon" aria-hidden="true"></span><header class="hm-spotlight-head"><span><small>HUGO SELECT</small><strong id="hm-spotlight-title">'+E(title)+'</strong></span>'
-      +(controls?'<button type="button" class="hm-spotlight-toggle" data-spotlight-toggle hidden aria-label="'+L('Зупинити автоперемикання','Zatrzymaj automatyczne przewijanie')+'" data-pause-label="'+L('Зупинити автоперемикання','Zatrzymaj automatyczne przewijanie')+'" data-play-label="'+L('Увімкнути автоперемикання','Włącz automatyczne przewijanie')+'" data-pause-text="'+L('Пауза','Pauza')+'" data-play-text="'+L('Авто','Auto')+'"><span class="hm-spotlight-play-icon" aria-hidden="true"></span><span data-spotlight-toggle-text>'+L('Пауза','Pauza')+'</span></button>':'')+'</header>'
+      +(apple?indicators:toggle)+'</header>'
       +'<div class="hm-spotlight-stage" data-spotlight-stage aria-live="off" aria-atomic="false">'
       +items.map((product,index)=>'<div class="hm-spotlight-slide'+(!index?' is-active':'')+'" data-spotlight-slide role="group" aria-roledescription="'+L('слайд','slajd')+'" aria-label="'+(index+1)+L(' з ',' z ')+items.length+'" aria-hidden="'+Boolean(index)+'" '+(index?'inert':'')+'>'
         +'<a class="hm-hero-product" href="'+productPath(product,c.lang)+'" data-detail="'+product.id+'" aria-label="'+E(c.productTitle(product))+'" tabindex="'+(index?-1:0)+'">'
         +'<span class="hm-hero-product-label">'+E(label(product,index))+'</span>'
         +(apple?'<span class="hm-apple-light">'+c.photo(product,{priority:index===0,full:true})+'</span>':c.photo(product,{priority:index===0,full:true}))
-        +'<span class="hm-hero-product-caption"><span><strong>'+E(apple?c.productTitle(product).replace(/^Apple\s+/i,''):c.productTitle(product))+'</strong>'+ (apple?'':'<small>'+specSummary(product).split(' · ').slice(0,3).map(value=>'<span>'+E(value.replace(/\b(\d+) GB SSD\b/,(_,amount)=>Number(amount)>=1024&&Number(amount)%1024===0?(Number(amount)/1024)+' TB SSD':amount+' GB SSD'))+'</span>').join('')+'</small><small>'+[product.condition&&E(c.localizedValue(product.condition)),product.warranty&&E(c.t('warrantyShort'))+': '+E(c.localizedValue(product.warranty))].filter(Boolean).join(' · ')+'</small>')+'</span>'
+        +'<span class="hm-hero-product-caption"><span>'+(apple?heroName(product):'<strong>'+E(c.productTitle(product))+'</strong>')+ (apple?'':'<small>'+specSummary(product).split(' · ').slice(0,3).map(value=>'<span>'+E(value.replace(/\b(\d+) GB SSD\b/,(_,amount)=>Number(amount)>=1024&&Number(amount)%1024===0?(Number(amount)/1024)+' TB SSD':amount+' GB SSD'))+'</span>').join('')+'</small><small>'+[product.condition&&E(c.localizedValue(product.condition)),product.warranty&&E(c.t('warrantyShort'))+': '+E(c.localizedValue(product.warranty))].filter(Boolean).join(' · ')+'</small>')+'</span>'
         +'<span class="hm-spotlight-bottom">'+spotlightPrice(product,now)+'<span class="hm-spotlight-detail">'+L('Детальніше','Zobacz więcej')+c.icon('arrow-up-right')+'</span></span></span></a></div>').join('')+'</div>'
       +actions
-      +(controls?'<footer class="hm-spotlight-controls" data-spotlight-controls hidden><span class="hm-spotlight-count"><b data-spotlight-current>01</b><span aria-hidden="true"> / '+String(items.length).padStart(2,'0')+'</span></span>'
-        +'<div class="hm-spotlight-dots hm-spotlight-thumbs" role="group" aria-label="'+L('Обрати товар','Wybierz produkt')+'">'+items.map((product,index)=>'<button type="button" class="hm-spotlight-dot'+(!index?' is-active':'')+'" data-spotlight-to="'+index+'" aria-label="'+E(c.productTitle(product))+'" aria-disabled="'+(!index)+'">'+c.photo(product)+'<span class="hm-spotlight-progress" aria-hidden="true"></span></button>').join('')+'</div>'
-        +'<div class="hm-spotlight-arrows"><button type="button" data-spotlight-step="-1" aria-label="'+L('Попередній товар','Poprzedni produkt')+'">'+c.icon('arrow-left')+'</button><button type="button" data-spotlight-step="1" aria-label="'+L('Наступний товар','Następny produkt')+'">'+c.icon('arrow-right')+'</button></div></footer>':'')
+      +(controls?'<footer class="hm-spotlight-controls" data-spotlight-controls hidden>'+(apple?'':indicators)
+        +'<div class="hm-spotlight-arrows"><button type="button" data-spotlight-step="-1" aria-label="'+L('Попередній товар','Poprzedni produkt')+'">'+c.icon('arrow-left')+'</button>'+(apple?toggle:'')+'<button type="button" data-spotlight-step="1" aria-label="'+L('Наступний товар','Następny produkt')+'">'+c.icon('arrow-right')+'</button></div></footer>':'')
       +'</section>';
   }
   function home(products, picks, seoPage={}) {

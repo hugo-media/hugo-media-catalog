@@ -150,7 +150,7 @@ test('homepage spotlight supports auto, pause, real pointer controls, touch, nar
   await click('[data-spotlight-step="1"]');
   assert.equal(await active(),2,'Manual navigation still works with reduced motion');
   assert.match(await evaluate('document.querySelector(".hm-spotlight-slide.is-active a").getAttribute("href")'),/^\/pl\/product\/2-/);
-  assert.equal(await evaluate('document.querySelectorAll(".hm-spotlight-thumbs button img").length'),3,'Every carousel control shows its product photo');
+  assert.equal(await evaluate('[...document.querySelectorAll(".hm-spotlight-head button[data-spotlight-to]")].filter(button=>button.getAttribute("aria-label")&&button.querySelector(".hm-spotlight-progress")).length'),3,"Each product has a named progress control");
   await evaluate('window.fixture.openEditor()');
   assert.equal(await evaluate('document.querySelectorAll("[data-home-product]").length'),3);
   assert.equal(await evaluate('document.querySelector("[name=home_carousel_0]").value'),'1','Legacy first choice survives');

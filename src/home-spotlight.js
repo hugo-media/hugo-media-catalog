@@ -65,7 +65,8 @@ export function mountHomeSpotlight(root) {
   root.addEventListener('pointerleave', event => {
     if (event.pointerType === 'mouse') { hovered = false; sync(); }
   }, options);
-  controls.addEventListener('keydown', event => {
+  root.addEventListener('keydown', event => {
+    if (!event.target.closest('[data-spotlight-controls],[data-spotlight-to]')) return;
     if (!['ArrowLeft','ArrowRight','Home','End'].includes(event.key)) return;
     event.preventDefault(); wantsRotation = false;
     show(event.key === 'Home' ? 0 : event.key === 'End' ? slides.length - 1 : index + (event.key === 'ArrowLeft' ? -1 : 1));
