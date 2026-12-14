@@ -28,7 +28,18 @@ export async function connect() {
   }
   return client;
 }
-// Public-only fallback for in-app browsers that block the external SDK.
+// Share a single request during public initialization. Admin reads stay uncached.
+let pendingStore;
+export function publicStore() {
+  pendingStore ??= fetch('/api/catalog?view=store', {signal:AbortSignal.timeout(10000)})
+    .then(async response=>{
+      if (!response.ok) throw Error('store unavailable');
+      const data=await response.json();
+      if (!data.settings || !Array.isArray(data.reviews)) throw Error('invalid store');
+      return {...data,picks:normalizeDailyPicks(data.picks)};
+    }).finally(()=>{pendingStore=undefined;});
+  return pendingStore;
+}
 export async function listPublicProducts() {
   const response = await fetch('/api/catalog', {cache:'no-store', credentials:'same-origin'});
   if (!response.ok) throw Error('catalog unavailable');

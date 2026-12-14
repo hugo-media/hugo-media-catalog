@@ -15,7 +15,13 @@ export async function put(path, bytes, type='image/webp') {
     headers:{AccessKey:process.env.BUNNY_STORAGE_KEY,'Content-Type':type,
       'Cache-Control':'public, max-age=31536000, immutable'},
     body:bytes,signal:AbortSignal.timeout(12000)});
-  if (!r.ok || !await available(path)) throw Error('storage');
+  if (!r.ok) throw Error('storage');
+  // Newly written objects can take a moment to reach the pull zone.
+  for (const delay of [0,350,1000]) {
+    if (delay) await new Promise(resolve=>setTimeout(resolve,delay));
+    if (await available(path)) return;
+  }
+  throw Error('CDN unavailable');
 }
 export function resize(bytes,size,quality) {
   return sharp(bytes,{limitInputPixels:16000000,failOn:'warning'})

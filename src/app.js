@@ -963,9 +963,9 @@ import {
   async function refresh() {
     const publicOnly=!admin&&adminRoute===null&&!db.authCallback;
     const [picks, nextProducts, nextReviews] = await Promise.all([
-      publicOnly?db.listDailyPicks().catch(()=>({date:'',ids:[],endsAt:null})):db.listDailyPicks(),
+      publicOnly?db.publicStore().then(s=>s.picks).catch(()=>db.listDailyPicks()).catch(()=>({date:'',ids:[],endsAt:null})):db.listDailyPicks(),
       publicOnly?db.listPublicProducts().catch(()=>db.listProducts()):db.listProducts(),
-      publicOnly?db.listReviews().catch(()=>[]):db.listReviews(),
+      publicOnly?db.publicStore().then(s=>s.reviews).catch(()=>db.listReviews()).catch(()=>[]):db.listReviews(),
     ]);
     dailyPicksDate = picks.date;
     dailyPicks = picks.ids;
@@ -3287,7 +3287,7 @@ import {
       if (db.ready) {
         const publicRoute=adminRoute===null&&!db.authCallback;
         if(!publicRoute)await db.connect();
-        const [isAdmin] = await Promise.all([publicRoute?Promise.resolve(false):db.isAdmin(), refresh(), extra.reloadSettings()]);
+        const [isAdmin] = await Promise.all([publicRoute?Promise.resolve(false):db.isAdmin(), refresh(), extra.reloadSettings(publicRoute)]);
         admin = isAdmin;
         if (admin) owner = await db.isOwner();
         if (view === "picks") resetPicksDraft();

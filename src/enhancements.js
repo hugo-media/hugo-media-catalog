@@ -25,7 +25,9 @@ export function createEnhancements(c) {
  const q=(s)=>c.root.querySelector(s), content=()=>q('#hp-content');
  const button=(action,label,primary=false,extra='')=>`<button type="button" class="hp-button ${primary?'hp-primary':''}" data-grow="${action}" ${extra}>${label}</button>`;
  function message(err){return /editConflict/.test(err?.message||'')?L('Товар або налаштування вже змінив інший адміністратор. Онови сторінку; чернетка залишиться на цьому пристрої.','Produkt lub ustawienia zmienił inny administrator. Odśwież stronę; szkic pozostanie na tym urządzeniu.'):err?.message==='invalidInvite'?L('Встав посилання https://t.me/+… зі свого каналу або https://t.me/h_m_g_pl.','Wklej link https://t.me/+… ze swojego kanału lub https://t.me/h_m_g_pl.'):L('Не вдалося зберегти. Перевір з’єднання та повтори.','Nie udało się zapisać. Sprawdź połączenie i spróbuj ponownie.');}
- async function reloadSettings(){try{settings=await c.db.readSettings();settingsError=false;}catch{settingsError=true;}}
+ async function reloadSettings(publicRoute=false){try{
+  settings=publicRoute ? await c.db.publicStore().then(s=>s.settings).catch(()=>c.db.readSettings()) : await c.db.readSettings();
+  settingsError=false;}catch{settingsError=true;}}
  function channelUrl(slot){return normalizeInvite(settings.links?.[slot])||TELEGRAM_CHANNEL;}
  function sectionHeader(title,desc=''){return `<div class="hp-intro"><div><h1>${title}</h1>${desc?`<p class="hp-muted">${desc}</p>`:''}</div></div>`;}
  function adminTabs(){return `<div class="hp-admin-tabs hp-extra-tabs">${['quality','drafts','settings','seo'].map((v,i)=>button(v,[L('Потребує уваги','Wymaga uwagi'),L('Чернетки','Szkice'),L('Головна, Telegram і довіра','Strona główna, Telegram i zaufanie'),L('SEO та видача','SEO i wyniki')][i],c.view===v)).join('')}</div>`;}
