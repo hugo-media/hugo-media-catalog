@@ -1,3 +1,4 @@
+import {makeReference,mountSales} from "./sales-trial.js";
 import {setupShop,passport} from './shop-tools.js';
 import { matchesProductSearch, plainDescription } from './catalog-content.js';
 import {renderDeviceSelector,renderDeviceFields,deviceSpecRows,localizedSpecValue,resolveDeviceType,deviceFieldSnapshot,switchDeviceValues,deviceProfile,deviceFieldLabel,deviceTypeLabel,CONSOLE_BRANDS,CONSOLE_CHOICES} from './device-fields.js';
@@ -1081,7 +1082,7 @@ import {
     }
     settings.textContent = t("privacySettings");
     panel.hidden = !consentOpen || admin;
-    panel.innerHTML = panel.hidden ? "" : `<div><strong>${t("privacyTitle")}</strong><p>${lang==='uk'?'Дозволиш статистику переглядів і натискань, щоб ми покращували каталог?':'Czy pozwolisz na statystyki wyświetleń i kliknięć, abyśmy mogli ulepszać katalog?'}</p><details class="hp-privacy-details"><summary>${lang==='uk'?'Які дані збираємо':'Jakie dane zbieramy'}</summary><p>${t("privacyDescription")}</p></details></div><div class="hp-privacy-actions"><button type="button" class="hp-button" id="hp-privacy-decline">${t("privacyDecline")}</button><button type="button" class="hp-button hp-primary" id="hp-privacy-accept">${t("privacyAccept")}</button></div>`;
+    panel.innerHTML = panel.hidden ? "" : `<div><strong>${t("privacyTitle")}</strong><p>${lang==='uk'?'Дозволиш статистику переглядів і натискань, щоб ми покращували каталог?':'Czy pozwolisz na statystyki wyświetleń i kliknięć, abyśmy mogli ulepszać katalog?'}</p><details class="hp-privacy-details"><summary>${lang==='uk'?'Які дані збираємо':'Jakie dane zbieramy'}</summary><p>${t("privacyDescription")} ${lang==="uk"?"Для аналізу продажів зберігаємо номер переходу в Telegram і суму вибраних товарів.":"Do analizy sprzedaży zapisujemy identyfikator przejścia do Telegrama i kwotę wybranych produktów."}</p></details></div><div class="hp-privacy-actions"><button type="button" class="hp-button" id="hp-privacy-decline">${t("privacyDecline")}</button><button type="button" class="hp-button hp-primary" id="hp-privacy-accept">${t("privacyAccept")}</button></div>`;
   }
   let entryReferrer = "",
     trafficSource =
@@ -1126,9 +1127,20 @@ import {
       placement: String(placement || "").slice(0,40),
     }).catch(() => {});
   }
-  function recordBeforeNavigation(event_type, product_id, destination) {
+  async function startTelegramOrder(items, cartOrder=false) {
+    const now=Date.now();
+    const text=orderText(items,lang,location.origin,bundleSelections,upgradeSelections,now);
+    let code="";
+    if(!admin && db.ready && analyticsConsent===true && !navigator.webdriver && !document.prerendering && !/bot\b|crawler|spider|headlesschrome|facebookexternalhit|lighthouse/i.test(navigator.userAgent)){
+      code=makeReference();
+    }
+    const cents=items.reduce((sum,p)=>sum+Math.round(configuration(p,bundleSelections[p.id],upgradeSelections[p.id],lang,now).total*100),0);
+    await recordBeforeNavigation("telegram_click",cartOrder?null:items[0].id,cartOrder?"telegram_cart_order":"telegram_order",code?code+":"+cents:"");
+    location.href=telegramLink(code?(lang==="pl"?"Nr zgłoszenia":"Номер звернення")+" #"+code+"\n"+text:text);
+  }
+  function recordBeforeNavigation(event_type, product_id, destination, placement="") {
     return Promise.race([
-      recordEvent(event_type, product_id, destination),
+      recordEvent(event_type, product_id, destination,placement),
       new Promise((resolve) => setTimeout(resolve, 600)),
     ]);
   }
@@ -1572,6 +1584,13 @@ import {
               )}<section class="hp-stat-panel hp-stat-recent"><h3>${t("recentTransitions")}</h3><p class="hp-stat-panel-desc">${t("recentTransitionsDesc")}</p>${journeys}</section></div>${chartModal()}`
       }`;
     (q(".hp-analytics-overview") || q(".hp-stats-date-panel")).insertAdjacentHTML("afterend", `<section class="hp-tracking-links"><strong>${t("trackingLinks")}</strong><p>${t("trackingLinksHint")}</p><div>${["tiktok", "facebook", "telegram"].map((source) => `<button type="button" class="hp-button" data-landing-social="${source}">${icon("copy")}${t("share" + source[0].toUpperCase() + source.slice(1))}</button>`).join("")}</div></section>`);
+    if(owner && admin && !statsLoading && !statsError && db.currentUserId){
+      const journal=document.createElement("details");
+      journal.className="hp-form-section";
+      journal.style.cssText="margin:14px 0;padding:14px;border:1px solid #8885;border-radius:16px;min-width:0";
+      q(".hp-stats-date-panel").after(journal);
+      mountSales(journal,events,products,statsDates,lang,db.currentUserId);
+    }
     if (!statsLoading && !statsError) q("#hp-content").insertAdjacentHTML("beforeend", `<section class="hp-interest"><button type="button" class="hp-interest-title" data-stat-metric="productInterest"><span><strong>${t("productInterest")}</strong><small>${t("productInterestDesc")}</small></span>${icon("chart-no-axes-column-increasing")}</button><div class="hp-interest-scroll"><table><thead><tr><th>${t("name")}</th><th>${t("interestViews")}</th><th>${t("interestOrders")}</th><th>${t("interestChannel")}</th><th title="${esc(t("interestNoContactDesc"))}">${t("interestNoContact")}</th><th>${t("interestRate")}</th><th>${t("sourceBreakdown")}</th></tr></thead><tbody>${interest.length ? interest.map(({ id, views, orders, media, noContact, rate, sourceCounts }) => `<tr><th><button type="button" class="hp-interest-product" data-stat-metric="product:${id}">${esc(productTitle(products.find((p) => p.id === id) || { name: `HMG-${id}` }))}${icon("chart-no-axes-column-increasing")}</button></th><td>${views}</td><td>${orders}</td><td>${media}</td><td>${noContact}</td><td>${rate}%</td><td>${[...sourceCounts].map(([source, count]) => `${esc(source)} ${count}`).join(" · ") || "—"}</td></tr>`).join("") : `<tr><td colspan="7">${t("noAnalytics")}</td></tr>`}</tbody></table></div></section>`);
     refreshIcons();
   }
@@ -2966,10 +2985,7 @@ import {
     } else if (b.dataset.orderOne) {
       const p = products.find((p) => p.id === Number(b.dataset.orderOne));
       if (!p || p.status !== 0 || stockQty(p) < 1) return;
-      await recordBeforeNavigation("telegram_click", p.id, "telegram_order");
-      location.href = telegramLink(
-        orderText([p], lang, location.origin, bundleSelections, upgradeSelections),
-      );
+      await startTelegramOrder([p]);
     } else if (b.dataset.add) {
       const id = Number(b.dataset.add);
       if (
@@ -3137,9 +3153,7 @@ import {
           render();
           return;
         }
-        const text = orderText(items, lang, location.origin, bundleSelections, upgradeSelections);
-        await recordBeforeNavigation("telegram_click", null, "telegram_cart_order");
-        location.href = telegramLink(text);
+        await startTelegramOrder(items,true);
       });
     }
   });
