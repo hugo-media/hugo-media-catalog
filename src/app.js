@@ -2345,6 +2345,8 @@ import {
     q("#hp-count").textContent = cart.length;
     q(".hp-mobile-telegram span").textContent = t("channel");
     q("#hp-footer-label").textContent = t("tagline");
+    const footerChannel = q('footer [data-track-target="telegram_channel"]');
+    if (footerChannel) footerChannel.textContent = t("destChannel") + " ↗";
     all("[data-lang]").forEach((b) =>
       b.setAttribute("aria-pressed", b.dataset.lang === lang),
     );
