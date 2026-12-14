@@ -1,3 +1,5 @@
+import {ensureThumbnail} from '../server/photos.js';
+import {nativePhoto} from '../src/photos.js';
 import {mkdir,copyFile,writeFile,rm,readFile,readdir} from 'node:fs/promises';
 import {transform} from 'esbuild';
 import {gzipSync} from 'node:zlib';
@@ -27,18 +29,19 @@ async function migratePublicPhotos(){
  };
  try{await read('hmg_catalog_products','select=images&status=in.(0,1,2,4,5)&order=id.asc',r=>{for(const p of r.images||[])paths.add(p);});}catch{console.warn('Bunny: product photo list unavailable');return result;}
  try{await read('hmg_catalog_reviews','select=image_path&is_published=eq.true&order=created_at.asc',r=>{if(r.image_path)paths.add(r.image_path);});}catch{console.warn('Bunny: review photo list unavailable');}
- const valid=[...paths].filter(p=>typeof p==='string'&&/^(?:[a-zA-Z0-9_-]+\/){1,4}[a-zA-Z0-9_-]+\.(?:webp|jpg|jpeg|png)$/i.test(p));
+ const valid=[...paths].filter(p=>typeof p==='string'&&!nativePhoto.test(p)&&/^(?:[a-zA-Z0-9_-]+\/){1,4}[a-zA-Z0-9_-]+\.(?:webp|jpg|jpeg|png)$/i.test(p));
  let next=0,failed=0;
  const worker=async()=>{while(next<valid.length){
   const path=valid[next++];const encoded=path.split('/').map(encodeURIComponent).join('/');
   try{
    const exists=await fetch(cdn+'/'+encoded,{method:'HEAD',signal:AbortSignal.timeout(8000)});
    if(exists.ok&&/^image\//i.test(exists.headers.get('content-type')||'')){result.push(path);continue;}
+   if(exists.status!==404)throw Error("unavailable");
    const source=await fetch(supabaseUrl+'/storage/v1/object/public/hmg-catalog-photos/'+encoded,{signal:AbortSignal.timeout(12000)});
    if(!source.ok)throw Error('source');
    const data=await source.arrayBuffer();if(!data.byteLength||data.byteLength>10*1024*1024)throw Error('size');
    const type=path.endsWith('.webp')?'image/webp':path.endsWith('.png')?'image/png':'image/jpeg';
-   const uploaded=await fetch(storage+'/'+encoded,{method:'PUT',headers:{AccessKey:key,'Content-Type':type},body:data,signal:AbortSignal.timeout(12000)});
+   const uploaded=await fetch(storage+'/'+encoded,{method:'PUT',redirect:'error',headers:{AccessKey:key,'Content-Type':type},body:data,signal:AbortSignal.timeout(12000)});
    if(!uploaded.ok)throw Error('upload '+uploaded.status);
    const verified=await fetch(cdn+'/'+encoded+'?verify='+Date.now(),{method:'HEAD',signal:AbortSignal.timeout(8000)});
    if(!verified.ok||!/^image\//i.test(verified.headers.get('content-type')||''))throw Error('verify');
@@ -89,8 +92,19 @@ for(const file of assets){
  sourceGzip+=gzipSync(source).length;outputGzip+=gzipSync(result.code).length;
 }
 const bunnyPhotos=await migratePublicPhotos();
+const bunnyThumbs=[];
+let cursor=0;
+await Promise.all(Array.from({length:5},async()=>{
+ while(cursor<bunnyPhotos.length){
+  const path=bunnyPhotos[cursor++];
+  try {await ensureThumbnail(path);bunnyThumbs.push(path);} catch { /* use full verified photo */ }
+ }
+}));
+bunnyThumbs.sort();
+console.log('Verified card images:',bunnyThumbs.length);
+await writeFile('dist/photo-index.json',JSON.stringify({bunnyPhotos,bunnyThumbs}));
 await writeFile('dist/bunny-photos.json',JSON.stringify(bunnyPhotos));
-await writeFile('dist/config.js','window.HUGO_CONFIG = '+JSON.stringify({supabaseUrl,supabaseKey,bunnyPhotos,bunnyCdnUrl:bunnyPhotos.length?'https://hugo-media-photos.b-cdn.net':''})+';\n');
+await writeFile('dist/config.js','window.HUGO_CONFIG = '+JSON.stringify({supabaseUrl,supabaseKey,bunnyPhotos,bunnyThumbs,bunnyCdnUrl:bunnyPhotos.length?'https://hugo-media-photos.b-cdn.net':''})+';\n');
 console.log('Production JS/CSS: '+sourceBytes+' -> '+outputBytes+' bytes; gzip estimate '+sourceGzip+' -> '+outputGzip+' bytes.');
 console.log(supabaseUrl?'Build ready with public Supabase configuration.':'Build ready. Supabase not configured; site will show an honest setup state.');
 

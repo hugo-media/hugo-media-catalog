@@ -1,4 +1,5 @@
-import { TABLE, BUCKET, toRow, fromRow, publicConfigValid, warsawDate, validateDailyPicks } from "./core.js";
+import { resolvePhoto, nativePhoto } from "./photos.js";
+import { TABLE, toRow, fromRow, publicConfigValid, warsawDate, validateDailyPicks } from "./core.js";
 import { normalizeDailyPicks, validatePicksExpiry } from './daily-picks.js';
 import { normalizeQuickFields } from './admin-catalog-core.js';
 import { validateAnalyticsDates } from './analytics-core.js';
@@ -115,16 +116,23 @@ export async function updatePassword(password) {
   const { error } = await c.auth.updateUser({ password });
   if (error) throw error;
 }
-export function photoUrl(path) {
-  if (!path) return "";
-  if (typeof path === "string" && /^https:\/\//.test(path)) return path;
-  const cfg = window.HUGO_CONFIG || {};
-  if (cfg.bunnyCdnUrl && Array.isArray(cfg.bunnyPhotos) && cfg.bunnyPhotos.includes(path)) {
-    return cfg.bunnyCdnUrl + "/" + path.split("/").map(encodeURIComponent).join("/");
-  }
-  const url = cfg.supabaseUrl;
-  if (!url) return "";
-  return `${url}/storage/v1/object/public/${BUCKET}/${path.split("/").map(encodeURIComponent).join("/")}`;
+export function photoUrl(path, small = false) {
+  return resolvePhoto(path, window.HUGO_CONFIG, small);
+}
+async function uploadPhoto(c, blob) {
+  const {data, error} = await c.auth.getSession();
+  if (error || !data.session?.access_token) throw Error("notAdmin");
+  if (blob?.type !== "image/webp" || blob.size > 4194304) throw Error("imageError");
+  const response = await fetch("/api/photo", {
+    method:"POST", redirect:"error", body:blob,
+    headers:{"Content-Type":"application/octet-stream", "X-Photo-Type":blob.type,
+      Authorization:"Bearer " + data.session.access_token}
+  });
+  if ([401,403].includes(response.status)) throw Error("notAdmin");
+  if (!response.ok) throw Error("imageError");
+  const {path} = await response.json();
+  if (!nativePhoto.test(path)) throw Error("imageError");
+  return path;
 }
 export async function compressPhoto(file) {
   if (
@@ -163,42 +171,23 @@ export async function saveProduct(p, pictures) {
   if (userError || !user) throw Error("notAdmin");
   // Validate the editor fields before uploading photos, so a rejected form never uploads files.
   toRow({ ...p, images: pictures.map((image) => typeof image === "string" ? image : "pending-photo") });
-  const staged = [];
-  let row;
-  let writingRow = false;
-  try {
-    const paths = [];
-    for (const image of pictures) {
-      if (typeof image === "string") {
-        paths.push(image);
-        continue;
-      }
-      const path = `${user.id}/${crypto.randomUUID()}.webp`;
-      const { error } = await c.storage.from(BUCKET).upload(path, image.blob, {
-        contentType: "image/webp",
-        upsert: false,
-        cacheControl: "3600",
-      });
-      if (error) throw error;
-      staged.push(path);
-      paths.push(path);
+  const paths = [];
+  for (const image of pictures) {
+    if (typeof image === "string") {
+      paths.push(image);
+      continue;
     }
-    const values = toRow({ ...p, images: paths });
-    writingRow = true;
-    let request = p.id
-      ? c.from(TABLE).update(values).eq("id", p.id)
-      : c.from(TABLE).insert(values);
-    if (p.id && p.updated_at) request = request.eq("updated_at", p.updated_at);
-    const { data, error } = await request.select().maybeSingle();
-    if (error) throw error;
-    if (!data) throw Error("editConflict");
-    row = data;
-  } catch (e) {
-    if (staged.length && !writingRow)
-      await c.storage.from(BUCKET).remove(staged);
-    throw e;
+    paths.push(await uploadPhoto(c, image.blob));
   }
-  return fromRow(row);
+  const values = toRow({ ...p, images: paths });
+  let request = p.id
+    ? c.from(TABLE).update(values).eq("id", p.id)
+    : c.from(TABLE).insert(values);
+  if (p.id && p.updated_at) request = request.eq("updated_at", p.updated_at);
+  const { data, error } = await request.select().maybeSingle();
+  if (error) throw error;
+  if (!data) throw Error("editConflict");
+  return fromRow(data);
 }
 export async function setStatus(id, status) {
   if (!(await isAdmin())) throw Error("notAdmin");
@@ -285,49 +274,32 @@ export async function saveReview(review, picture) {
   } = await c.auth.getUser();
   if (userError || !user) throw Error("notAdmin");
   let imagePath = typeof picture === "string" ? picture : "";
-  let staged = "";
-  try {
-    if (picture && typeof picture !== "string") {
-      staged = `${user.id}/${crypto.randomUUID()}.webp`;
-      const { error } = await c.storage
-        .from(BUCKET)
-        .upload(staged, picture.blob, {
-          contentType: "image/webp",
-          upsert: false,
-          cacheControl: "3600",
-        });
-      if (error) throw error;
-      imagePath = staged;
-    }
-    const values = {
-      customer_name: String(review.customer_name || "").trim(),
-      purchased_model: String(review.purchased_model || "").trim(),
-      text_uk: String(review.text_uk || ""),
-      text_pl: String(review.text_pl || ""),
-      rating: Number(review.rating || 5),
-      image_path: imagePath,
-      is_published: review.is_published !== false,
-    };
-    if (
-      !values.customer_name ||
-      values.customer_name.length > 80 ||
-      values.purchased_model.length > 140 ||
-      values.text_uk.length > 1200 ||
-      values.text_pl.length > 1200 ||
-      values.rating < 1 ||
-      values.rating > 5
-    )
-      throw Error("validation");
-    const request = review.id
-      ? c.from("hmg_catalog_reviews").update(values).eq("id", review.id)
-      : c.from("hmg_catalog_reviews").insert(values);
-    const { data, error } = await request.select().single();
-    if (error) throw error;
-    return data;
-  } catch (error) {
-    if (staged) await c.storage.from(BUCKET).remove([staged]);
-    throw error;
-  }
+  const values = {
+    customer_name: String(review.customer_name || "").trim(),
+    purchased_model: String(review.purchased_model || "").trim(),
+    text_uk: String(review.text_uk || ""),
+    text_pl: String(review.text_pl || ""),
+    rating: Number(review.rating || 5),
+    image_path: imagePath,
+    is_published: review.is_published !== false,
+  };
+  if (
+    !values.customer_name ||
+    values.customer_name.length > 80 ||
+    values.purchased_model.length > 140 ||
+    values.text_uk.length > 1200 ||
+    values.text_pl.length > 1200 ||
+    values.rating < 1 ||
+    values.rating > 5
+  )
+    throw Error("validation");
+  if (picture && typeof picture !== "string") values.image_path = await uploadPhoto(c, picture.blob);
+  const request = review.id
+    ? c.from("hmg_catalog_reviews").update(values).eq("id", review.id)
+    : c.from("hmg_catalog_reviews").insert(values);
+  const { data, error } = await request.select().single();
+  if (error) throw error;
+  return data;
 }
 export async function deleteReview(id) {
   if (!(await isAdmin())) throw Error("notAdmin");

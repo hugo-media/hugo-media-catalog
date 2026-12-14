@@ -1,4 +1,5 @@
-import { effectivePrice, promotionState, warsawDate, BUCKET } from './core.js';
+import { resolvePhoto } from './photos.js';
+import { effectivePrice, promotionState, warsawDate } from './core.js';
 export const ORIGIN = 'https://www.hugomedia.pl';
 export const categories = ['laptops','phones','tablets','headphones','smartwatches','monitors','smart-devices','game-consoles','apple'];
 export const APPLE_CATEGORY = categories.indexOf('apple');
@@ -59,10 +60,8 @@ export function pagePath({lang='uk',view,cat=-1,product}) {
   if(view==='start') return `/${lang}/start`;
   return `/${lang}`;
 }
-export function imageUrl(path,base) {
-  if(!path || !base) return '';
-  if(/^https:\/\//.test(path)) return path;
-  return `${base}/storage/v1/object/public/${BUCKET}/${String(path).split('/').map(encodeURIComponent).join('/')}`;
+export function imageUrl(path,base,small=false) {
+  return resolvePhoto(path,typeof base==='string'?{supabaseUrl:base}:base,small);
 }
 export function categoryHasStock(products,cat) { return (products||[]).some(p=>matchesCatalogCategory(p,cat)&&Number(p.status)===0&&(p.quantity===''||p.quantity==null?1:Number(p.quantity))>0); }
 export function productAvailability(product={}) {

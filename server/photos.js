@@ -1,0 +1,33 @@
+import sharp from 'sharp';
+import {CDN,thumbnailPath} from '../src/photos.js';
+const storage = 'https://storage.bunnycdn.com/hugo-media-photos';
+export function configured() {
+  return process.env.BUNNY_STORAGE_URL === storage && process.env.BUNNY_CDN_URL === CDN &&
+    Boolean(process.env.BUNNY_STORAGE_KEY);
+}
+export async function available(path) {
+  const r = await fetch(CDN+'/'+path, {method:'HEAD',redirect:'error',signal:AbortSignal.timeout(6000)});
+  return r.ok && /^image\//i.test(r.headers.get('content-type') || '');
+}
+export async function put(path, bytes, type='image/webp') {
+  if (!configured()) throw Error('storage');
+  const r = await fetch(storage+'/'+path, {method:'PUT',redirect:'error',
+    headers:{AccessKey:process.env.BUNNY_STORAGE_KEY,'Content-Type':type,
+      'Cache-Control':'public, max-age=31536000, immutable'},
+    body:bytes,signal:AbortSignal.timeout(12000)});
+  if (!r.ok || !await available(path)) throw Error('storage');
+}
+export function resize(bytes,size,quality) {
+  return sharp(bytes,{limitInputPixels:16000000,failOn:'warning'})
+    .rotate().resize(size,size,{fit:'inside',withoutEnlargement:true})
+    .webp({quality}).toBuffer();
+}
+export async function ensureThumbnail(path) {
+  const thumb = thumbnailPath(path);
+  if (await available(thumb)) return;
+  const r = await fetch(CDN+'/'+path,{redirect:'error',signal:AbortSignal.timeout(10000)});
+  if (!r.ok || Number(r.headers.get('content-length'))>10485760) throw Error('source');
+  const bytes = Buffer.from(await r.arrayBuffer());
+  if (bytes.length>10485760) throw Error('size');
+  await put(thumb,await resize(bytes,600,78));
+}

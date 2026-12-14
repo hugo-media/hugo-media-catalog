@@ -15,6 +15,7 @@ export default async function handler(req,res){
       if(page.length<500)break;
     }
     res.setHeader('Cache-Control','no-store');
+    res.setHeader('Vercel-CDN-Cache-Control','public, s-maxage=15');
     return res.status(200).json(rows);
   }catch{return res.status(503).json({error:'Catalog temporarily unavailable'});}
 }

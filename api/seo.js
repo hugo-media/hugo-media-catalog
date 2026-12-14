@@ -4,6 +4,8 @@ import { readFile } from 'node:fs/promises';
 import { fromRow, publicConfigValid, warsawDate, promotionState } from '../src/core.js';
 import { createStorefront, homeCampaign, appleHomeCampaign } from '../src/storefront.js';
 import { ORIGIN, categories, labels, catalogNavIds, parseRoute, pagePath, catalogPath, productPath, matchesCatalogCategory, catalogSeoPage, categoryHasStock, metadata, headMarkup, sitemap, escapeHtml as E, imageUrl } from '../src/seo-core.js';
+const photoIndex = readFile(new URL('../dist/photo-index.json',import.meta.url),'utf8')
+  .then(JSON.parse).catch(()=>({}));
 const templatePromise=readFile(new URL('../index.html',import.meta.url),'utf8');
 const configPromise=readFile(new URL('../public-config.json',import.meta.url),'utf8').then(JSON.parse);
 async function publicProducts(config) {
@@ -36,11 +38,25 @@ function serverContent(route,products,base,seo={},now=Date.now()) {
   const apple=view==='home'&&appleHomeCampaign(products,lang);
   const campaign=apple||(seo.holiday?.enabled===true && warsawDate()<=seo.holiday.endsOn?{lead:pl?'Pod choinkę.':'Під ялинку.',accent:pl?'Na cały rok.':'На весь рік.'}:homeCampaign(lang));
   const h1=String(meta.title).replace(/\s+(?:\||—|-)\s+Hugo Media$/i,'');
-  return nav+`<section class="hp-seo-copy"><h1>${view==='home'?'<span>'+E(campaign.lead)+'</span> <span class="hm-hero-accent">'+E(campaign.accent)+'</span>':E(h1)}</h1>${apple?`<p>${E(apple.description)}</p><p><a href="${catalogPath(lang,categories.indexOf('apple'))}">${E(apple.action)}</a></p>${intro}`:intro||`<p>${E(meta.description)}</p>`}</section><div class="hp-grid">${displayed.map(p=>`<article class="hp-product"><a class="hp-product-open" href="${E(productPath(p,lang))}">${p.images?.length?`<div class="hp-photo"><img src="${E(imageUrl(p.images[0],base))}" alt="${E(p.name)}" loading="lazy" decoding="async"></div>`:''}<div class="hp-product-body"><h2>${E(p.name)}</h2><p>${E(metadata({lang,view:'detail',product:p,now}).schema['@graph'][2].offers.price)} zł</p></div></a></article>`).join('')}</div>${view==='home'?'<p><a href="'+catalogPath(lang)+'">'+(pl?'Zobacz cały katalog':'Переглянути весь каталог')+'</a></p>':''}`;
+  return nav+`<section class="hp-seo-copy"><h1>${view==='home'?'<span>'+E(campaign.lead)+'</span> <span class="hm-hero-accent">'+E(campaign.accent)+'</span>':E(h1)}</h1>${apple?`<p>${E(apple.description)}</p><p><a href="${catalogPath(lang,categories.indexOf('apple'))}">${E(apple.action)}</a></p>${intro}`:intro||`<p>${E(meta.description)}</p>`}</section><div class="hp-grid">${displayed.map(p=>`<article class="hp-product"><a class="hp-product-open" href="${E(productPath(p,lang))}">${p.images?.length?`<div class="hp-photo"><img src="${E(imageUrl(p.images[0],base,true))}" alt="${E(p.name)}" loading="lazy" decoding="async"></div>`:''}<div class="hp-product-body"><h2>${E(p.name)}</h2><p>${E(metadata({lang,view:'detail',product:p,now}).schema['@graph'][2].offers.price)} zł</p></div></a></article>`).join('')}</div>${view==='home'?'<p><a href="'+catalogPath(lang)+'">'+(pl?'Zobacz cały katalog':'Переглянути весь каталог')+'</a></p>':''}`;
 }
-export async function servePage(url,{template,config,loadProducts=publicProducts,loadSeo=publicSeo}={}) {
+// Only anonymous reads use this cache. Coalesce concurrent page requests on a warm instance.
+function cachedPublic(load, ttl) {
+  let current;
+  return config=>{
+    if (current?.base===config.supabaseUrl && current.until>Date.now()) return current.result;
+    const entry={base:config.supabaseUrl,until:Date.now()+ttl};
+    entry.result=load(config).catch(error=>{entry.until=0;throw error;});
+    current=entry;
+    return entry.result;
+  };
+}
+const cachedProducts=cachedPublic(publicProducts,10000);
+const cachedSeo=cachedPublic(publicSeo,30000);
+export async function servePage(url,{template,config,loadProducts=cachedProducts,loadSeo=cachedSeo}={}) {
   template ??= await templatePromise;
   config ??= {...await configPromise};
+  config={...await photoIndex,...config};
   config.supabaseUrl=process.env.SUPABASE_URL||config.supabaseUrl;
   config.supabaseKey=process.env.SUPABASE_PUBLISHABLE_KEY||process.env.SUPABASE_ANON_KEY||config.supabaseKey;
   const headers={'Content-Type':'text/html; charset=utf-8','Cache-Control':'private, no-store'};
@@ -72,7 +88,7 @@ export async function servePage(url,{template,config,loadProducts=publicProducts
         const canonical=pagePath(route),params=new URLSearchParams(url.search);
         params.delete('product');params.delete('catalog');
         if(url.pathname!==canonical || url.searchParams.has('product')||url.searchParams.has('catalog')) return redirect(canonical+(params.size?'?'+params:''));
-        body=serverContent(route,products,config.supabaseUrl,seo,now);
+        body=serverContent(route,products,config,seo,now);
       }
     }
   } catch {
@@ -82,7 +98,7 @@ export async function servePage(url,{template,config,loadProducts=publicProducts
   // Scheduled prices must not survive their exact start/end boundary in the CDN.
   if(products.some(p=>['upcoming','active'].includes(promotionState(p,now).status)))headers['Cache-Control']='private, no-store';
   const emptyCategory=route.view==='catalog'&&route.cat>=0&&!categoryHasStock(products,route.cat);
-  const meta=metadata({...route,base:config.supabaseUrl,noindex:privatePage||preview||status!==200,emptyCategory,seo,now});
+  const meta=metadata({...route,base:config,noindex:privatePage||preview||status!==200,emptyCategory,seo,now});
   if(meta.noindex) headers['X-Robots-Tag']='noindex, follow';
   let html=template.replace(/<title>[\s\S]*?<\/title>/,'').replace(/<meta name="description"[^>]*>/,'').replace('<html lang="uk">',`<html lang="${route.lang}">`).replace('</head>',headMarkup(meta)+'</head>');
   html=html.replace(/<main class="hp-main" id="hp-content">[\s\S]*?<\/main>/,()=>`<main class="hp-main" id="hp-content"${body?' data-ssr="true"':''}>${body}</main>`);
