@@ -1109,6 +1109,7 @@ import {
     },1200);
   }
   function recordEvent(event_type, product_id = null, destination = "", placement = "") {
+    if (navigator.webdriver || /bot\b|crawler|spider|headlesschrome|facebookexternalhit|lighthouse/i.test(navigator.userAgent) || document.prerendering) return Promise.resolve();
     if (admin || !db.ready || analyticsConsent !== true) return Promise.resolve();
     return db.trackEvent({
       visitor_id: analyticsId(localStorage, "hmg-visitor-id"),
@@ -2341,6 +2342,14 @@ import {
     if (loading && content.dataset.ssr && ["home","catalog","detail","start"].includes(view)) return;
     if (loading && view === "detail") {content.innerHTML=loadingMarkup();return;}
     delete content.dataset.ssr;
+    q('#hm-snapshot')?.remove();
+    if(db.snapshotDate && !admin && adminRoute===null){
+      const note=document.createElement('p');
+      note.id='hm-snapshot';note.className='hp-muted';note.setAttribute('role','status');
+      const date=new Date(db.snapshotDate).toLocaleDateString(lang==='pl'?'pl-PL':'uk-UA');
+      note.textContent=lang==='pl'?'Kopia katalogu z '+date+'. Potwierdź cenę i dostępność w Telegramie.':'Резервна копія каталогу від '+date+'. Уточніть ціну й наявність у Telegram.';
+      content.before(note);
+    }
     if (
       (["catalog","home","finder","shared"].includes(view)) &&
       (loading || !db.ready || loadError)

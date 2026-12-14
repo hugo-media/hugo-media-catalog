@@ -1,3 +1,4 @@
+import {emergencyCatalog} from '../server/fallback.js';
 import { plainDescription } from '../src/catalog-content.js';
 import {deviceSpecRows,localizedSpecValue,resolveDeviceType,deviceFieldLabel} from '../src/device-fields.js';
 import { readFile } from 'node:fs/promises';
@@ -53,7 +54,7 @@ function cachedPublic(load, ttl) {
 }
 const cachedProducts=cachedPublic(publicProducts,10000);
 const cachedSeo=cachedPublic(publicSeo,30000);
-export async function servePage(url,{template,config,loadProducts=cachedProducts,loadSeo=cachedSeo}={}) {
+export async function servePage(url,{template,config,loadProducts=cachedProducts,loadBackup=emergencyCatalog,loadSeo=cachedSeo}={}) {
   template ??= await templatePromise;
   config ??= {...await configPromise};
   config={...await photoIndex,...config};
@@ -68,10 +69,19 @@ export async function servePage(url,{template,config,loadProducts=cachedProducts
   const privatePage=['admin','finder','selection','code','error','type'].some(k=>url.searchParams.has(k));
   const preview=!['www.hugomedia.pl','hugomedia.pl'].includes(url.hostname);
   if(!privatePage) headers['Cache-Control']='public, max-age=0, s-maxage=30, stale-while-revalidate=60';
+  let snapshot='';
   let products=[],status=200,body='',seo={},now=Date.now();
   try {
-    if(!privatePage && (url.pathname==='/sitemap.xml'||['home','catalog','detail'].includes(route.view)||url.searchParams.has('product'))) products=await loadProducts(config);
-    if(!privatePage && url.pathname!=='/sitemap.xml') seo=await loadSeo(config);
+    if(!privatePage && (url.pathname==='/sitemap.xml'||['home','catalog','detail'].includes(route.view)||url.searchParams.has('product'))) {
+      try {products=await loadProducts(config);}
+      catch(error){
+        if(url.pathname==='/sitemap.xml')throw error;
+        const copy=await loadBackup();
+        products=copy.rows.map(fromRow);snapshot=copy.created;
+        headers['Cache-Control']='no-store';headers['X-HMG-Snapshot']=snapshot;
+      }
+    }
+    if(!snapshot && !privatePage && url.pathname!=='/sitemap.xml') seo=await loadSeo(config);
     if(url.pathname==='/sitemap.xml') return send(200,sitemap(products),{'Content-Type':'application/xml; charset=utf-8'});
     now=Date.now();
     if(privatePage) route.view='admin';
@@ -82,6 +92,7 @@ export async function servePage(url,{template,config,loadProducts=cachedProducts
         route.product=products.find(p=>p.id===route.id && [0,1,2,4,5].includes(Number(p.status)));
         if(!route.product) route.view='notFound';
       }
+      if(snapshot && route.view==='notFound')throw Error('snapshot miss');
       if(route.view==='notFound') {
         status=404;body=`<h1>${route.lang==='pl'?'Nie znaleziono strony':'Сторінку не знайдено'}</h1><a href="/${route.lang}">Hugo Media</a>`;
       } else {
@@ -89,6 +100,7 @@ export async function servePage(url,{template,config,loadProducts=cachedProducts
         params.delete('product');params.delete('catalog');
         if(url.pathname!==canonical || url.searchParams.has('product')||url.searchParams.has('catalog')) return redirect(canonical+(params.size?'?'+params:''));
         body=serverContent(route,products,config,seo,now);
+        if(snapshot) body='<p role="status">'+(route.lang==='pl'?'Kopia katalogu. Potwierdź cenę i dostępność w Telegramie.':'Резервна копія каталогу. Уточніть ціну й наявність у Telegram.')+'</p>'+body;
       }
     }
   } catch {
@@ -98,7 +110,7 @@ export async function servePage(url,{template,config,loadProducts=cachedProducts
   // Scheduled prices must not survive their exact start/end boundary in the CDN.
   if(products.some(p=>['upcoming','active'].includes(promotionState(p,now).status)))headers['Cache-Control']='private, no-store';
   const emptyCategory=route.view==='catalog'&&route.cat>=0&&!categoryHasStock(products,route.cat);
-  const meta=metadata({...route,base:config,noindex:privatePage||preview||status!==200,emptyCategory,seo,now});
+  const meta=metadata({...route,base:config,noindex:!!snapshot||privatePage||preview||status!==200,emptyCategory,seo,now});
   if(meta.noindex) headers['X-Robots-Tag']='noindex, follow';
   let html=template.replace(/<title>[\s\S]*?<\/title>/,'').replace(/<meta name="description"[^>]*>/,'').replace('<html lang="uk">',`<html lang="${route.lang}">`).replace('</head>',headMarkup(meta)+'</head>');
   html=html.replace(/<main class="hp-main" id="hp-content">[\s\S]*?<\/main>/,()=>`<main class="hp-main" id="hp-content"${body?' data-ssr="true"':''}>${body}</main>`);

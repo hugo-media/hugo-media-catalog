@@ -1,10 +1,21 @@
-import {randomUUID} from 'node:crypto';
+import {randomUUID,randomBytes,createHash} from 'node:crypto';
 import {readFile} from 'node:fs/promises';
 import sharp from 'sharp';
 import {publicConfigValid} from '../src/core.js';
 import {thumbnailPath} from '../src/photos.js';
 import {configured,put,resize} from '../server/photos.js';
 
+async function consume(permit,bytes){
+ const cfg=JSON.parse(await readFile(new URL('../public-config.json',import.meta.url),'utf8'));
+ if(!publicConfigValid(cfg)) throw Error('configuration');
+ const response=await fetch(cfg.supabaseUrl+'/rest/v1/rpc/hmg_consume_photo',{
+   method:'POST',redirect:'error',headers:{apikey:cfg.supabaseKey,'Content-Type':'application/json'},
+   body:JSON.stringify({p_token:permit,p_digest:createHash('sha256').update(bytes).digest('hex')}),
+   signal:AbortSignal.timeout(5000)});
+ if(!response.ok) return null;
+ const draft=await response.json();
+ return typeof draft==='string' && /^[a-f0-9-]{36}$/.test(draft)?draft:null;
+}
 const limit = 4 * 1024 * 1024;
 async function authorize(token) {
   const cfg = JSON.parse(await readFile(new URL('../public-config.json',import.meta.url),'utf8'));
@@ -25,11 +36,13 @@ export default async function handler(req,res) {
   const reject = code=>res.status(code).json({error:'Upload rejected'});
   if (req.method !== 'POST') return reject(405);
   const token = req.headers.authorization || '';
-  if (!/^Bearer [\w-]+\.[\w-]+\.[\w-]+$/.test(token)) return reject(401);
-  if (req.headers['content-type'] !== 'application/octet-stream' || req.headers['x-photo-type'] !== 'image/webp') return reject(415);
+  const permit = req.headers['x-hmg-photo-permit'];
+  if (permit && !/^[a-f0-9-]{36}$/.test(permit)) return reject(401);
+  if (!permit && !/^Bearer [\w-]+\.[\w-]+\.[\w-]+$/.test(token)) return reject(401);
+  if (req.headers['content-type'] !== 'application/octet-stream' || !(permit ? ['image/png','image/jpeg','image/webp'] : ['image/webp']).includes(req.headers['x-photo-type'])) return reject(415);
   if (Number(req.headers['content-length']) > limit) return reject(413);
   try {
-    const status = await authorize(token);
+    const status = permit ? 200 : await authorize(token);
     if (status !== 200) return reject(status);
     if (!configured()) return reject(503);
     let bytes = req.body;
@@ -45,13 +58,15 @@ export default async function handler(req,res) {
     }
     if (!Buffer.isBuffer(bytes) || !bytes.length) return reject(400);
     if (bytes.length > limit) return reject(413);
+    const draft=permit ? await consume(permit,bytes) : null;
+    if(permit && !draft)return reject(403);
     let full, card;
     try {
-      const meta = await sharp(bytes,{limitInputPixels:2560000}).metadata();
-      if (meta.format !== 'webp' || meta.width>1600 || meta.height>1600 || meta.pages>1) return reject(415);
+      const meta = await sharp(bytes,{limitInputPixels:permit?16000000:2560000}).metadata();
+      if ('image/'+meta.format !== req.headers['x-photo-type'] || (!permit && (meta.width>1600 || meta.height>1600)) || meta.pages>1) return reject(415);
       [full,card] = await Promise.all([resize(bytes,1600,90),resize(bytes,600,78)]);
     } catch {return reject(415);}
-    const path = 'bunny-v1/'+randomUUID()+'.webp';
+    const path = draft ? 'telegram/'+draft+'/'+BigInt('0x'+randomBytes(16).toString('hex')).toString().padStart(39,'0')+'.webp' : 'bunny-v1/'+randomUUID()+'.webp';
     await Promise.all([put(path,full),put(thumbnailPath(path),card)]);
     return res.status(201).json({path});
   } catch {return reject(502);}

@@ -1,6 +1,6 @@
 
 import {transition,formatOnDemandReport,MENU,productSearchResult,openManagedProduct} from './bot-core.mjs';
-import {toRow,BUCKET} from '../../../src/core.js';
+import {toRow} from '../../../src/core.js';
 
 export function incomingMessage(update){
  const message=update?.message;
@@ -66,9 +66,17 @@ export function createBotHandler({env={},fetch:fetcher=globalThis.fetch,uuid=()=
    const file=await telegram('getFile',{file_id:photo.fileId});
    if(!file?.file_path||!/^[-A-Za-z0-9_./]+$/.test(file.file_path)||file.file_path.includes('..')||file.file_size>10*1024*1024)throw Error('photo_file');
    const response=await fetcher('https://api.telegram.org/file/bot'+credentials.token+'/'+file.file_path,{redirect:'error',signal:AbortSignal.timeout(15000)});
-   const bytes=await boundedBytes(response),type=imageType(bytes),path='telegram/'+draftId+'/'+index+'.'+type.extension;
-   const uploaded=await fetcher(base+'/storage/v1/object/'+BUCKET+'/'+path,{method:'POST',headers:{apikey:service,Authorization:'Bearer '+service,'Content-Type':type.mime,'x-upsert':'true','Cache-Control':'3600'},body:bytes,signal:AbortSignal.timeout(15000)});
+   const bytes=await boundedBytes(response),type=imageType(bytes);
+   if(bytes.length>4194304)throw Error('photo_size');
+   const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
+   const permit=await rpc('hmg_issue_photo',{p_draft:draftId,p_digest:digest});
+   if(!permit)throw Error('photo_permit');
+   const uploaded=await fetcher('https://www.hugomedia.pl/api/photo',{method:'POST',redirect:'error',
+     headers:{'X-HMG-Photo-Permit':permit,'Content-Type':'application/octet-stream','X-Photo-Type':type.mime},
+     body:bytes,signal:AbortSignal.timeout(25000)});
    if(!uploaded.ok)throw Error('photo_upload');
+   const {path}=await uploaded.json();
+   if(!path?.startsWith('telegram/'+draftId+'/')||!/^\d{39}\.webp$/.test(path.split('/')[2])||path.split('/').length!==3)throw Error('photo_path');
    return path;
   }
   async function deliver(result){

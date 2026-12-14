@@ -40,11 +40,13 @@ export function publicStore() {
     }).finally(()=>{pendingStore=undefined;});
   return pendingStore;
 }
+export let snapshotDate='';
 export async function listPublicProducts() {
   const response = await fetch('/api/catalog', {cache:'no-store', credentials:'same-origin'});
   if (!response.ok) throw Error('catalog unavailable');
   const rows = await response.json();
   if (!Array.isArray(rows)) throw Error('invalid catalog response');
+  snapshotDate=response.headers.get('X-HMG-Snapshot')||'';
   return rows.map(fromRow);
 }
 export async function listProducts() {

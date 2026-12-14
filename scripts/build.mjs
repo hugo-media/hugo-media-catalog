@@ -109,3 +109,17 @@ console.log('Production JS/CSS: '+sourceBytes+' -> '+outputBytes+' bytes; gzip e
 console.log(supabaseUrl?'Build ready with public Supabase configuration.':'Build ready. Supabase not configured; site will show an honest setup state.');
 
 if(process.env.VERCEL_ENV==='preview')await copyFile('winter-review.html','dist/winter-review.html');
+
+// Keep the last deployable public catalog with the functions, outside the static directory.
+if(process.env.VERCEL_ENV==='production'){
+ const rows=[];
+ for(let offset=0;;offset+=500){
+  const r=await fetch(supabaseUrl+'/rest/v1/hmg_catalog_products?select=*&status=in.(0,1,2,4,5)&order=id.desc&limit=500&offset='+offset,{headers:{apikey:supabaseKey},signal:AbortSignal.timeout(10000)});
+  if(!r.ok)throw Error('Cannot refresh emergency catalog');
+  const batch=await r.json();rows.push(...batch);
+  if(batch.length<500)break;
+ }
+ if(!rows.length||rows.some(p=>![0,1,2,4,5].includes(p.status)))throw Error('Invalid public catalog');
+ await writeFile('server/catalog-snapshot.json',JSON.stringify({created:new Date().toISOString(),rows}));
+ console.log('Emergency catalog rows:',rows.length);
+}

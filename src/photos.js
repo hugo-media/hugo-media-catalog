@@ -1,7 +1,7 @@
 import { BUCKET } from './core.js';
 
 export const CDN = 'https://hugo-media-photos.b-cdn.net';
-export const nativePhoto = /^bunny-v1\/[a-f0-9-]{36}\.webp$/;
+export const nativePhoto = /^(?:bunny-v1\/[a-f0-9-]{36}|telegram\/[a-f0-9-]{36}\/[0-9]{39})\.webp$/;
 export const thumbnailPath = path => 'cards-v1/' + path + '.webp';
 
 export function resolvePhoto(path, config, small = false) {

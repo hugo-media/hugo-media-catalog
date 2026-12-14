@@ -83,7 +83,8 @@ function mock({state={},denied=false,duplicate=false,photoFailure=false,pending=
    return json({ok:true,result:{file_path:'photos/file.jpg',file_size:3}});
   }
   if(url.includes('/file/bot'))return new Response(new Uint8Array([255,216,255]),{headers:{'content-type':'image/jpeg'}});
-  if(url.includes('/storage/v1/object/'))return json({Key:'stored'});
+  if(method==='hmg_issue_photo')return json(id);
+  if(url==='https://www.hugomedia.pl/api/photo')return json({path:'telegram/'+id+'/'+'1'.repeat(39)+'.webp'});
   if(method==='hmg_catalog_bot_commit'){if(body.p_product)products.push(body.p_product);return json({reply:body.p_reply,...(body.p_product?{productId:77,draft:body.p_product.status===3}:{})});}
   if(method==='sendMessage'){sent.push(body);return json({ok:true,result:{message_id:4}});}
   if(method==='hmg_catalog_bot_delivered')return new Response(null,{status:204});
@@ -105,7 +106,7 @@ test('button creates a fresh report, not a daily delivery claim',async()=>{
 });
 test('publication transfers photo, inserts once and returns public URL',async()=>{
  const m=mock({state:completed()});assert.equal((await m.handler(m.request('✅ Опублікувати'))).status,200);
- assert.equal(m.products.length,1);assert.match(m.products[0].images[0],/^telegram\/[a-f0-9-]+\/0.jpg$/);
+ assert.equal(m.products.length,1);assert.match(m.products[0].images[0],/^telegram\/[a-f0-9-]+\/[0-9]{39}\.webp$/);
  assert.equal(m.products[0].specs.ram,'16 GB');assert.equal(m.products[0].specs.newArrival,'true');assert.match(m.sent[0].text,/\?product=77/);
  assert.ok(!JSON.stringify(m.products).includes('private-test-token'));
 });

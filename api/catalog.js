@@ -1,3 +1,4 @@
+import {emergencyCatalog} from '../server/fallback.js';
 import {readFile} from 'node:fs/promises';
 import {publicConfigValid,warsawDate} from '../src/core.js';
 export default async function handler(req,res){
@@ -35,5 +36,14 @@ export default async function handler(req,res){
     res.setHeader('Cache-Control','no-store');
     res.setHeader('Vercel-CDN-Cache-Control','public, s-maxage=15');
     return res.status(200).json(rows);
-  }catch{return res.status(503).json({error:'Catalog temporarily unavailable'});}
+  }catch{
+    res.setHeader('Cache-Control','no-store');
+    if(req.query?.view!=='store'){
+      try{
+        const copy=await emergencyCatalog();
+        res.setHeader('X-HMG-Snapshot',copy.created);
+        return res.status(200).json(copy.rows);
+      }catch{}
+    }
+    return res.status(503).json({error:'Catalog temporarily unavailable'});}
 }

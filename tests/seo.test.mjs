@@ -156,3 +156,9 @@ test('homepage campaign matches the client heading while search metadata stays d
  const pl=await servePage(new URL('https://www.hugomedia.pl/pl'),opts);
  assert.match(pl.body,/<h1><span>Sięgaj<\/span> <span class="hm-hero-accent">po więcej\.<\/span><\/h1>/);
 });
+test('outage shows a labelled noindex copy without caching',async()=>{
+ const result=await servePage(new URL('https://www.hugomedia.pl/uk/catalog'),{...options,
+ loadProducts:async()=>{throw Error('offline')},loadBackup:async()=>({created:'2026-12-14T00:00:00Z',rows:[p]})});
+ assert.equal(result.status,200);assert.match(result.body,/Резервна копія/);assert.match(result.body,/HP EliteBook/);
+ assert.equal(result.headers['Cache-Control'],'no-store');assert.match(result.headers['X-Robots-Tag'],/noindex/);
+});

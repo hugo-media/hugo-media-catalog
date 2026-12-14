@@ -58,7 +58,7 @@
   ],
   "functions": {
     "api/seo.js": {
-      "includeFiles": "{index.html,public-config.json,dist/photo-index.json}",
+      "includeFiles": "{index.html,public-config.json,dist/photo-index.json,server/catalog-snapshot.json}",
       "maxDuration": 30
     },
     "api/photo.js": {
@@ -66,7 +66,7 @@
       "maxDuration": 30
     },
     "api/catalog.js": {
-      "includeFiles": "public-config.json",
+      "includeFiles": "{public-config.json,server/catalog-snapshot.json}",
       "maxDuration": 30
     }
   },
