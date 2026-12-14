@@ -117,7 +117,12 @@ export async function updatePassword(password) {
 }
 export function photoUrl(path) {
   if (!path) return "";
-  const url = window.HUGO_CONFIG?.supabaseUrl;
+  if (typeof path === "string" && /^https:\/\//.test(path)) return path;
+  const cfg = window.HUGO_CONFIG || {};
+  if (cfg.bunnyCdnUrl && Array.isArray(cfg.bunnyPhotos) && cfg.bunnyPhotos.includes(path)) {
+    return cfg.bunnyCdnUrl + "/" + path.split("/").map(encodeURIComponent).join("/");
+  }
+  const url = cfg.supabaseUrl;
   if (!url) return "";
   return `${url}/storage/v1/object/public/${BUCKET}/${path.split("/").map(encodeURIComponent).join("/")}`;
 }
