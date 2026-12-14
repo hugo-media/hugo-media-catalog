@@ -60,6 +60,10 @@
     "api/seo.js": {
       "includeFiles": "{index.html,public-config.json}",
       "maxDuration": 30
+    },
+    "api/catalog.js": {
+      "includeFiles": "public-config.json",
+      "maxDuration": 30
     }
   },
   "redirects": [
