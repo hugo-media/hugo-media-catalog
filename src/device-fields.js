@@ -84,12 +84,19 @@ export function localizedSpecValue(value='',lang='uk'){
  if(match&&/\p{Script=Cyrillic}/u.test(match[1])&&!/\p{Script=Cyrillic}/u.test(match[2]))return (lang==='pl'?match[2]:match[1]).trim();
  return text;
 }
+function localizedSpecLabel(label,lang){
+ const pair=label.split(/\s+·\s+/u);
+ if(pair.length===2 && /\p{Script=Cyrillic}/u.test(pair[0]) && /\p{Script=Latin}/u.test(pair[1]) && !/\p{Script=Cyrillic}/u.test(pair[1])){
+  return pair[lang==='pl'?1:0].trim();
+ }
+ return localizedSpecValue(label,lang);
+}
 export function deviceSpecRows(p={},lang='uk',format=(key,value)=>localizedSpecValue(value,lang)){
  const type=resolveDeviceType(p);
  return [
   [lang==='pl'?'Typ urządzenia':'Тип пристрою',deviceTypeLabel(p,lang)],
   ...deviceProfile(p).fields.map(key=>[deviceFieldLabel(key,lang,type),format(key,p[key])]),
-  ...parseCustomSpecs(p.customSpecs).map(row=>[localizedSpecValue(row.label,lang),localizedSpecValue(row.value,lang)])
+  ...parseCustomSpecs(p.customSpecs).map(row=>[localizedSpecLabel(row.label,lang),localizedSpecValue(row.value,lang)])
  ].filter(([,value])=>String(value||'').trim());
 }
 export function deviceFieldSnapshot(values={}){return Object.fromEntries(DEVICE_RESET_KEYS.filter(key=>Object.hasOwn(values,key)).map(key=>[key,values[key]]));}

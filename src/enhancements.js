@@ -3,7 +3,7 @@ import { productContentIssues } from './catalog-content.js';
 import {deviceSpecRows,customSpecsText} from './device-fields.js';
 import { createInsights } from './insights.js';
 import { effectivePrice, csv, TELEGRAM_CHANNEL, fromRow, promotionState, activeHomePromotion } from './core.js';
-import { productPath } from './seo-core.js';
+import { productPath, catalogPath } from './seo-core.js';
 import { categories, labels, matchesCatalogCategory, catalogSeoPage } from './seo-core.js';
 import { LINK_SLOTS, TRUST_SECTIONS, validateSettings, normalizeInvite, productIssues, productReadiness, rankLaptops, laptopHighlights, selectionIds, shareSelection, availableProduct, publicProduct, draftValues } from './enhancement-core.js';
 import * as drafts from './drafts.js';
@@ -110,7 +110,8 @@ function renderSeo(){
  function finderCTA(){return `<section class="hp-finder-cta"><div><strong>${L('Який ноутбук підійде саме тобі?','Jaki laptop będzie dla Ciebie?')}</strong><p>${L('Бюджет, задачі, розмір — підберемо до трьох моделей.','Budżet, zastosowanie, rozmiar — wybierzemy do trzech modeli.')}</p></div>${button('finder',L('Підібрати за 30 секунд','Dobierz w 30 sekund'),true)}</section>`;}
  function renderFinder(){
   const stock=c.products.filter(availableProduct);
-  const choices=[...new Set(stock.map(p=>p.cat))].sort((a,b)=>a-b);
+  const consoles=categories.indexOf('game-consoles');
+  const choices=[...new Set([...stock.map(p=>p.cat),consoles])].sort((a,b)=>a-b);
   if(deviceChoice===null){
     content().innerHTML=`${button('catalog',c.t('back'))}
       <section class="hp-quiz"><h1>${L('Що підбираємо?','Czego szukasz?')}</h1>
@@ -118,6 +119,13 @@ function renderSeo(){
     return;
   }
   const pool=stock.filter(p=>p.cat===deviceChoice);
+  if(deviceChoice===consoles&&!pool.length){
+    content().innerHTML=`<section class="hp-quiz">${button('change-device',L('Змінити категорію','Zmień kategorię'))}
+      <h1>${labels[c.lang][consoles]}</h1>
+      <p>${L('Зараз ігрових консолей немає в наявності.','Obecnie nie mamy dostępnych konsol do gier.')}</p>
+      <a class="hp-button hp-primary" href="${catalogPath(c.lang,consoles)}">${L('Переглянути консолі в каталозі','Zobacz konsole w katalogu')}</a></section>`;
+    return;
+  }
   const options=(key,display)=>[...new Set(pool.map(p=>p[key]).filter(Boolean))]
     .sort((a,b)=>String(a).localeCompare(String(b),c.lang,{numeric:true}))
     .map(v=>`<option value="${E(v)}" ${quiz[key]===v?'selected':''}>${E(display(v))}</option>`).join('');
@@ -293,7 +301,7 @@ function renderSeo(){
 
  function bundleNotice(p){
   const price=effectivePrice({...p,promoBundle:''});
-  return `<button type="button" class="hp-button" style="white-space:normal;text-align:left;color:#5a2686;background:#f3e8ff;border:1px solid #c9a4e7" data-grow="promo-terms" data-id="${p.id}">${E(L(price+' zł лише з iPhone або Mac · Умови акції',price+' zł tylko z iPhonem lub Makiem · Warunki promocji'))}</button>`;
+  return `<button type="button" class="hp-button" style="white-space:normal;text-align:left;color:#5a2686;background:#f3e8ff;border:1px solid #c9a4e7" data-grow="promo-terms" data-id="${p.id}">${E(L('AirPods Pro 3 за '+price+' zł при купівлі будь-якого товару Apple · Умови акції','AirPods Pro 3 za '+price+' zł przy zakupie dowolnego produktu Apple · Warunki promocji'))}</button>`;
  }
  function showPromotionTerms(id){
   const p=activeHomePromotion(c.products.filter(item=>item.id===id));if(!p)return;
