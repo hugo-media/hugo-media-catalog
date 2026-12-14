@@ -7,6 +7,13 @@ export default async function handler(req,res){
     const fallback=JSON.parse(await readFile(new URL('../public-config.json',import.meta.url),'utf8'));
     const config={supabaseUrl:process.env.SUPABASE_URL||fallback.supabaseUrl,supabaseKey:process.env.SUPABASE_PUBLISHABLE_KEY||process.env.SUPABASE_ANON_KEY||fallback.supabaseKey};
     if(!publicConfigValid(config))throw Error('configuration');
+    if (req.query?.view==='health') {
+      res.setHeader('Cache-Control','no-store');
+      const r=await fetch(config.supabaseUrl+'/rest/v1/hmg_catalog_products?select=id&status=in.(0,1,2,4,5)&limit=1',
+        {headers:{apikey:config.supabaseKey},signal:AbortSignal.timeout(6000)});
+      if(!r.ok||!(await r.json())[0]?.id) throw Error('unavailable');
+      return res.status(200).json({ok:true});
+    }
     if (req.query?.view==='store') {
       // Fixed public projections only. Never forward cookies or a visitor's access token.
       const read=async query=>{
@@ -38,7 +45,7 @@ export default async function handler(req,res){
     return res.status(200).json(rows);
   }catch{
     res.setHeader('Cache-Control','no-store');
-    if(req.query?.view!=='store'){
+    if(!req.query?.view){
       try{
         const copy=await emergencyCatalog();
         res.setHeader('X-HMG-Snapshot',copy.created);

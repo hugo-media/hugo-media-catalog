@@ -9,8 +9,9 @@ async function rpc(name:string,args:object){
 async function check(path:string){
  const r=await fetch('https://www.hugomedia.pl/'+path,{redirect:'error',signal:AbortSignal.timeout(12000)});
  if(!r.ok||r.headers.has('x-hmg-snapshot'))return false;
- if(path==='uk')return (await r.text()).includes('id="hp-content"');
+ if(path.startsWith('uk'))return (await r.text()).includes('id="hp-content"');
  const rows=await r.json();
+ if(path.includes('health'))return rows.ok===true;
  return Array.isArray(rows)&&rows.length>0&&rows[0].id>0;
 }
 Deno.serve(async req=>{
@@ -18,7 +19,9 @@ Deno.serve(async req=>{
  if(req.method!=='POST'||!secret)return new Response(null,{status:401});
  try{
   const c=await rpc('hmg_catalog_report_credentials',{p_cron_secret:secret,p_owner_id:null});
-  const healthy=await Promise.all(['uk','api/catalog'].map(p=>check(p).catch(()=>false)));
+  // Check real storefront data twice per hour without downloading the whole catalog every ten minutes.
+  const paths=new Date().getUTCMinutes()<20?['uk','api/catalog']:['uk/start','api/catalog?view=health'];
+  const healthy=await Promise.all(paths.map(p=>check(p).catch(()=>false)));
   const state=await rpc('hmg_watch',{p_ok:healthy.every(Boolean)});
   if(typeof state.issue==='string'&&c.enabled&&c.configured&&/^[1-9][0-9]+$/.test(String(c.chatId))){
    const text='HUGO MEDIA • '+(state.issue||'Сайт працює, резервна копія актуальна, обсяг бази та сховища нижче порогів Free.');
