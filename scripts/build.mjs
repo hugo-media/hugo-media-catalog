@@ -8,6 +8,48 @@ const supabaseUrl=process.env.SUPABASE_URL||fallback.supabaseUrl||'';
 const supabaseKey=process.env.SUPABASE_PUBLISHABLE_KEY||process.env.SUPABASE_ANON_KEY||fallback.supabaseKey||'';
 if((supabaseUrl||supabaseKey)&&!publicConfigValid({supabaseUrl,supabaseKey}))throw Error('Provide a valid Supabase HTTPS URL and publishable/anon key. Secret and service-role keys are forbidden.');
 
+
+// Copy only publicly readable product/review images. No database or original files are changed.
+// A verified-path manifest ensures unsuccessful copies never replace working URLs.
+async function migratePublicPhotos(){
+ const result=[];
+ const storage=process.env.BUNNY_STORAGE_URL, cdn=process.env.BUNNY_CDN_URL, key=process.env.BUNNY_STORAGE_KEY;
+ if(process.env.VERCEL_ENV!=='production'||!storage||!cdn||!key)return result;
+ if(storage!=='https://storage.bunnycdn.com/hugo-media-photos'||cdn!=='https://hugo-media-photos.b-cdn.net')return result;
+ const paths=new Set();
+ const read=async(table,query,collect)=>{
+  for(let offset=0;;offset+=500){
+   const response=await fetch(supabaseUrl+'/rest/v1/'+table+'?'+query+'&limit=500&offset='+offset,{headers:{apikey:supabaseKey},signal:AbortSignal.timeout(10000)});
+   if(!response.ok)throw Error('catalog read '+response.status);
+   const rows=await response.json();for(const row of rows)collect(row);
+   if(rows.length<500)break;
+  }
+ };
+ try{await read('hmg_catalog_products','select=images&status=in.(0,1,2,4,5)&order=id.asc',r=>{for(const p of r.images||[])paths.add(p);});}catch{console.warn('Bunny: product photo list unavailable');return result;}
+ try{await read('hmg_catalog_reviews','select=image_path&is_published=eq.true&order=created_at.asc',r=>{if(r.image_path)paths.add(r.image_path);});}catch{console.warn('Bunny: review photo list unavailable');}
+ const valid=[...paths].filter(p=>typeof p==='string'&&/^(?:[a-zA-Z0-9_-]+\/){1,4}[a-zA-Z0-9_-]+\.(?:webp|jpg|jpeg|png)$/i.test(p));
+ let next=0,failed=0;
+ const worker=async()=>{while(next<valid.length){
+  const path=valid[next++];const encoded=path.split('/').map(encodeURIComponent).join('/');
+  try{
+   const exists=await fetch(cdn+'/'+encoded,{method:'HEAD',signal:AbortSignal.timeout(8000)});
+   if(exists.ok&&/^image\//i.test(exists.headers.get('content-type')||'')){result.push(path);continue;}
+   const source=await fetch(supabaseUrl+'/storage/v1/object/public/hmg-catalog-photos/'+encoded,{signal:AbortSignal.timeout(12000)});
+   if(!source.ok)throw Error('source');
+   const data=await source.arrayBuffer();if(!data.byteLength||data.byteLength>10*1024*1024)throw Error('size');
+   const type=path.endsWith('.webp')?'image/webp':path.endsWith('.png')?'image/png':'image/jpeg';
+   const uploaded=await fetch(storage+'/'+encoded,{method:'PUT',headers:{AccessKey:key,'Content-Type':type},body:data,signal:AbortSignal.timeout(12000)});
+   if(!uploaded.ok)throw Error('upload '+uploaded.status);
+   const verified=await fetch(cdn+'/'+encoded+'?verify='+Date.now(),{method:'HEAD',signal:AbortSignal.timeout(8000)});
+   if(!verified.ok||!/^image\//i.test(verified.headers.get('content-type')||''))throw Error('verify');
+   result.push(path);
+  }catch{failed++;}
+ }};
+ await Promise.all(Array.from({length:6},worker));
+ console.log('Bunny migration: '+result.length+' verified, '+failed+' failed, '+(paths.size-valid.length)+' skipped.');
+ return result.sort();
+}
+
 export async function moduleFiles(directory='src'){
  const entries=await readdir(directory,{withFileTypes:true});
  const files=[];
@@ -46,7 +88,9 @@ for(const file of assets){
  sourceBytes+=Buffer.byteLength(source);outputBytes+=Buffer.byteLength(result.code);
  sourceGzip+=gzipSync(source).length;outputGzip+=gzipSync(result.code).length;
 }
-await writeFile('dist/config.js','window.HUGO_CONFIG = '+JSON.stringify({supabaseUrl,supabaseKey})+';\n');
+const bunnyPhotos=await migratePublicPhotos();
+await writeFile('dist/bunny-photos.json',JSON.stringify(bunnyPhotos));
+await writeFile('dist/config.js','window.HUGO_CONFIG = '+JSON.stringify({supabaseUrl,supabaseKey,bunnyPhotos,bunnyCdnUrl:bunnyPhotos.length?'https://hugo-media-photos.b-cdn.net':''})+';\n');
 console.log('Production JS/CSS: '+sourceBytes+' -> '+outputBytes+' bytes; gzip estimate '+sourceGzip+' -> '+outputGzip+' bytes.');
 console.log(supabaseUrl?'Build ready with public Supabase configuration.':'Build ready. Supabase not configured; site will show an honest setup state.');
 
