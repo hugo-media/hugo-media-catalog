@@ -961,8 +961,11 @@ import {
     formImages = [];
   }
   async function refresh() {
+    const publicOnly=adminRoute===null&&!db.authCallback&&!admin;
     const [picks, nextProducts, nextReviews] = await Promise.all([
-      db.listDailyPicks(), db.listProducts(), db.listReviews(),
+      publicOnly?db.listDailyPicks().catch(()=>({date:'',ids:[],endsAt:null})):db.listDailyPicks(),
+      publicOnly?db.listPublicProducts().catch(()=>db.listProducts()):db.listProducts(),
+      publicOnly?db.listReviews().catch(()=>[]):db.listReviews(),
     ]);
     dailyPicksDate = picks.date;
     dailyPicks = picks.ids;
@@ -3282,8 +3285,9 @@ import {
     render();
     try {
       if (db.ready) {
-        await db.connect();
-        const [isAdmin] = await Promise.all([db.isAdmin(), refresh(), extra.reloadSettings()]);
+        const publicRoute=adminRoute===null&&!db.authCallback;
+        if(!publicRoute)await db.connect();
+        const [isAdmin] = await Promise.all([publicRoute?Promise.resolve(false):db.isAdmin(), refresh(), extra.reloadSettings()]);
         admin = isAdmin;
         if (admin) owner = await db.isOwner();
         if (view === "picks") resetPicksDraft();
