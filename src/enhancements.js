@@ -17,6 +17,7 @@ export function createEnhancements(c) {
  const photoLabels=()=>({'':L('Джерело фото не вказано','Źródło zdjęć niepodane'),actual:L('Фото цього екземпляра','Zdjęcia tego egzemplarza'),model:L('Ілюстративне фото моделі','Zdjęcie poglądowe modelu'),mixed:L('Фото моделі та цього екземпляра','Zdjęcia modelu i tego egzemplarza')});
  let settings={links:{},trust:{}}, settingsError=false, promotionClock;
  let telegramReportState={config:null,loading:false,error:false,message:'',preview:''};
+ let deviceChoice=null;
  let quiz={budget:'1500',purpose:'study',size:'any'}, quizStep=0, quizResults=false;
  let recent=c.readLocal('hmg-recent-products',[]);if(!Array.isArray(recent))recent=[];
  let shared=selectionIds(new URLSearchParams(location.search).get('selection')||'');
@@ -108,11 +109,52 @@ function renderSeo(){
  function navigate(view){c.setView(view);history.replaceState(null,'',view==='finder'?'/?finder':view==='shared'?`/?selection=${shared.join(',')}`:`/?admin=${view}`);c.render();window.scrollTo(0,0);}
  function finderCTA(){return `<section class="hp-finder-cta"><div><strong>${L('Який ноутбук підійде саме тобі?','Jaki laptop będzie dla Ciebie?')}</strong><p>${L('Бюджет, задачі, розмір — підберемо до трьох моделей.','Budżet, zastosowanie, rozmiar — wybierzemy do trzech modeli.')}</p></div>${button('finder',L('Підібрати за 30 секунд','Dobierz w 30 sekund'),true)}</section>`;}
  function renderFinder(){
+  const stock=c.products.filter(availableProduct);
+  const choices=[...new Set(stock.map(p=>p.cat))].sort((a,b)=>a-b);
+  if(deviceChoice===null){
+    content().innerHTML=`${button('catalog',c.t('back'))}
+      <section class="hp-quiz"><h1>${L('Що підбираємо?','Czego szukasz?')}</h1>
+      <div class="hm-device-list">${choices.map(cat=>button('choose-device',labels[c.lang][cat],false,'data-device="'+cat+'"')).join('')}</div></section>`;
+    return;
+  }
+  const pool=stock.filter(p=>p.cat===deviceChoice);
+  const options=(key,display)=>[...new Set(pool.map(p=>p[key]).filter(Boolean))]
+    .sort((a,b)=>String(a).localeCompare(String(b),c.lang,{numeric:true}))
+    .map(v=>`<option value="${E(v)}" ${quiz[key]===v?'selected':''}>${E(display(v))}</option>`).join('');
+  const any=L('Без обмежень','Dowolne');
+  const select=(key,label,display=v=>v)=>`<label class="hp-field">${label}<select name="${key}"><option value="">${any}</option>${options(key,display)}</select></label>`;
+  const condition=select('condition',c.t('condition'),c.localizedValue);
+  const filtered=pool.filter(p=>!quiz.condition||quiz.condition===p.condition);
+  const change=button('change-device',L('Змінити категорію','Zmień kategorię'));
+  if(deviceChoice!==0){
+    const tasks=[...new Set(pool.flatMap(p=>csv(p.purposes)))];
+    const featureRows=p=>deviceSpecRows(p,c.lang).slice(0,6).map(([name,value])=>name+' · '+value);
+    const purposeText=key=>c.t('purpose'+key[0].toUpperCase()+key.slice(1));
+    const matches=filtered.filter(p=>effectivePrice(p)<=Number(quiz.budget)&&(!quiz.brand||p.brand===quiz.brand)
+      &&(!quiz.task||csv(p.purposes).includes(quiz.task))
+      &&(!quiz.feature||featureRows(p).includes(quiz.feature)))
+      .sort((a,b)=>effectivePrice(a)-effectivePrice(b)).slice(0,3);
+    const features=new Set();
+    for(const product of pool){
+      for(const feature of featureRows(product)){
+        if(feature.length<=82)features.add(feature);
+      }
+    }
+    const form=`<form id="hm-device-picker">
+      <label class="hp-field">${L('Бюджет, zł','Budżet, zł')}<input type="number" name="budget" value="${E(quiz.budget)}" min="1" required></label>
+      ${condition}${select('brand',c.t('brand'))}
+      ${tasks.length?`<label class="hp-field">${L('Для яких задач','Zastosowanie')}<select name="task"><option value="">${any}</option>${tasks.map(k=>`<option value="${E(k)}" ${quiz.task===k?'selected':''}>${E(purposeText(k))}</option>`).join('')}</select></label>`:''}
+      ${features.size?`<label class="hp-field">${L('Важлива характеристика','Ważna cecha')}<select name="feature"><option value="">${any}</option>${[...features].map(value=>`<option value="${E(value)}" ${quiz.feature===value?'selected':''}>${E(value)}</option>`).join('')}</select></label>`:''}
+      <button type="submit" class="hp-button hp-primary">${L('Підібрати','Dobierz')}</button></form>`;
+    const results=`<div class="hp-grid">${matches.map(p=>`<div class="hp-recommendation"><span>${L('У межах бюджету','W budżecie')} · ${E(quiz.feature||c.localizedValue(p.condition)||p.brand)}</span>${c.productCard(p)}</div>`).join('')||c.t('empty')}</div>`;
+    content().innerHTML=`<section class="hp-quiz hp-quiz-wide">${change}<h1>${labels[c.lang][deviceChoice]}</h1>${form}${quizResults?results:''}</section>`;
+    return;
+  }
  const purposeOptions=['study','office','programming','editing','gaming','travel'];
  const titles=[L('Який твій бюджет?','Jaki masz budżet?'),L('Для чого потрібен ноутбук?','Do czego potrzebujesz laptopa?'),L('Який розмір зручний?','Jaki rozmiar będzie wygodny?')];
  let body='';
  if(quizResults){
- const results=rankLaptops(c.products,quiz);
+ const results=rankLaptops(filtered,quiz);
  const highlighted=laptopHighlights(results,quiz);
  const highlightLabels={
   match:L('Найкраще відповідає твоїй задачі','Najlepiej pasuje do Twoich potrzeb'),
@@ -131,11 +173,11 @@ function renderSeo(){
  ];
  const comparison=results.length>1?`<section class='hp-finder-compare-section'><h3>${L('Коротке порівняння','Krótkie porównanie')}</h3><div class='hp-finder-compare-scroll' role='region' aria-label='${L('Порівняння моделей','Porównanie modeli')}' tabindex='0'><table class='hp-finder-compare-table'><thead><tr><th scope='col'>${L('Параметр','Parametr')}</th>${results.map(({product:p})=>`<th scope='col'>${E(p.name)}</th>`).join('')}</tr></thead><tbody>${compareFields.map(([label,value])=>`<tr><th scope='row'>${E(label)}</th>${results.map(({product:p})=>`<td>${E(value(p))}</td>`).join('')}</tr>`).join('')}</tbody></table></div></section>`:'';
  body=`<h2>${L('Твій підбір','Twój wybór')}</h2><p>${L('До','Do')} ${E(quiz.budget)} zł · ${E(purposeLabel)}</p>${results.length?`<p class='hp-muted'>${L('Показую, чому кожна модель підійшла, і коротко порівнюю характеристики.','Zobacz, dlaczego każdy model pasuje, i porównaj najważniejsze parametry.')}</p><div class='hp-finder-results'>${results.map(({product:p,reasons})=>{const badges=highlighted.find(item=>item.product.id===p.id)?.highlights||[];const why=reasons.includes('purpose')?L('Позначений для обраної задачі й у межах бюджету.','Oznaczony do wybranego zadania i mieści się w budżecie.'):L('Відповідає бюджету та вибраному розміру екрана.','Mieści się w budżecie i pasuje do wybranego rozmiaru ekranu.');return `<div class='hp-finder-result'>${badges.length?`<div class='hp-finder-result-badges'>${badges.map(key=>`<span class='hp-finder-badge hp-finder-badge-${E(key)}'>${E(highlightLabels[key])}</span>`).join('')}</div>`:''}<p class='hp-match-reason'>${why} · ${E(p.ram)} GB RAM${p.ssd?` · ${E(p.ssd)} GB SSD`:''}${p.screen?` · ${E(p.screen)}″`:''}</p>${c.productCard(p)}</div>`}).join('')}</div>${comparison}`:`<div class='hp-empty'><h3>${L('Точного збігу поки немає','Na razie brak dokładnego dopasowania')}</h3><p>${L('Зміни бюджет або параметри. Можеш написати нам — допоможемо з підбором.','Zmień budżet lub parametry albo napisz do nas — pomożemy.')}</p><a class='hp-button hp-primary' href='https://t.me/HGM_Manager' data-track-target='telegram_contact' target='_blank' rel='noopener noreferrer'>${c.t('writeTelegram')}</a></div>`}${button('quiz-reset',L('Змінити відповіді','Zmień odpowiedzi'))}`;
- }else{body=`<div class="hp-quiz-progress" aria-label="${L('Крок','Krok')} ${quizStep+1}/3">${titles.map((_,i)=>`<span class="${i<=quizStep?'is-active':''}"></span>`).join('')}</div><p class="hp-kicker">${L('Крок','Krok')} ${quizStep+1} / 3</p><h2>${titles[quizStep]}</h2><form id="hp-quiz-form">${quizStep===0?`<label class="hp-field">${L('Максимальна ціна, zł','Maksymalna cena, zł')}<input type="number" name="budget" min="1" max="10000000" step="1" value="${E(quiz.budget)}" required></label><div class="hp-quiz-options">${[1000,1500,2000,3000].map(v=>button('budget',`${v} zł`,false,`data-value="${v}"`)).join('')}</div>`:quizStep===1?`<fieldset class="hp-choice-grid"><legend class="hp-sr-only">${titles[1]}</legend>${purposeOptions.map(v=>`<label><input type="radio" name="purpose" value="${v}" ${quiz.purpose===v?'checked':''}><span>${c.t('purpose'+v[0].toUpperCase()+v.slice(1))}</span></label>`).join('')}</fieldset>`:`<fieldset class="hp-choice-grid"><legend class="hp-sr-only">${titles[2]}</legend>${[['any',L('Будь-який','Dowolny')],['compact',L('Компактний — до 14″','Kompaktowy — do 14″')],['large',L('Більший екран — понад 14″','Większy ekran — ponad 14″')]].map(([v,l])=>`<label><input type="radio" name="size" value="${v}" ${quiz.size===v?'checked':''}><span>${l}</span></label>`).join('')}</fieldset>`}<div class="hp-form-actions">${quizStep?button('quiz-back',L('Назад','Wstecz')):''}<button class="hp-button hp-primary" type="submit">${quizStep===2?L('Показати моделі','Pokaż modele'):L('Далі','Dalej')}</button></div></form>`;}
- content().innerHTML=`${button('catalog',c.t('back'))}<section class="hp-quiz ${quizResults?'hp-quiz-wide':''}">${body}</section>`;
+ }else{body=`<div class="hp-quiz-progress" aria-label="${L('Крок','Krok')} ${quizStep+1}/3">${titles.map((_,i)=>`<span class="${i<=quizStep?'is-active':''}"></span>`).join('')}</div><p class="hp-kicker">${L('Крок','Krok')} ${quizStep+1} / 3</p><h2>${titles[quizStep]}</h2><form id="hp-quiz-form">${quizStep===0?`<label class="hp-field">${L('Максимальна ціна, zł','Maksymalna cena, zł')}<input type="number" name="budget" min="1" max="10000000" step="1" value="${E(quiz.budget)}" required></label>${condition}<div class="hp-quiz-options">${[1000,1500,2000,3000].map(v=>button('budget',`${v} zł`,false,`data-value="${v}"`)).join('')}</div>`:quizStep===1?`<fieldset class="hp-choice-grid"><legend class="hp-sr-only">${titles[1]}</legend>${purposeOptions.map(v=>`<label><input type="radio" name="purpose" value="${v}" ${quiz.purpose===v?'checked':''}><span>${c.t('purpose'+v[0].toUpperCase()+v.slice(1))}</span></label>`).join('')}</fieldset>`:`<fieldset class="hp-choice-grid"><legend class="hp-sr-only">${titles[2]}</legend>${[['any',L('Будь-який','Dowolny')],['compact',L('Компактний — до 14″','Kompaktowy — do 14″')],['large',L('Більший екран — понад 14″','Większy ekran — ponad 14″')]].map(([v,l])=>`<label><input type="radio" name="size" value="${v}" ${quiz.size===v?'checked':''}><span>${l}</span></label>`).join('')}</fieldset>`}<div class="hp-form-actions">${quizStep?button('quiz-back',L('Назад','Wstecz')):''}<button class="hp-button hp-primary" type="submit">${quizStep===2?L('Показати моделі','Pokaż modele'):L('Далі','Dalej')}</button></div></form>`;}
+ content().innerHTML=`${change}<section class="hp-quiz ${quizResults?'hp-quiz-wide':''}">${body}</section>`;
  }
  function remember(id){if(c.admin)return;recent=[id,...recent.filter(v=>v!==id)].slice(0,8);c.writeLocal('hmg-recent-products',recent);}
- function recentBlock(){const items=recent.filter(id=>id!==c.selected||c.view!=='detail').map(id=>c.products.find(p=>p.id===id&&availableProduct(p))).filter(Boolean).slice(0,4);if(!items.length)return '';
+ function recentBlock(){const items=recent.filter(id=>id!==c.selected||c.view!=='detail').map(id=>c.products.find(p=>p.id===id&&availableProduct(p))).filter(Boolean).slice(0,8);if(!items.length)return '';
  return `<section class="hp-home-section hp-recent"><div class="hp-section-title"><h2>${L('Нещодавно переглянуті','Ostatnio oglądane')}</h2>${button('clear-recent',L('Очистити','Wyczyść'))}</div><div class="hp-grid">${items.map(c.productCard).join('')}</div></section>`;}
  function renderShared(){const items=shared.map(id=>c.products.find(p=>p.id===id&&publicProduct(p))).filter(Boolean), missing=shared.length-items.length;
  content().innerHTML=`${sectionHeader(L('З тобою поділилися вибором','Udostępniona lista'),L('Ціни та наявність актуальні на момент відкриття.','Ceny i dostępność są aktualne w chwili otwarcia.'))}${missing?`<p class="hp-note">${L('Деякі товари з цього списку вже недоступні.','Niektóre produkty z tej listy są już niedostępne.')}</p>`:''}${items.length?`<div class="hp-grid">${items.map(p=>`<section>${availableProduct(p)?c.productCard(p):`<article class="hp-shared-unavailable"><h3>${E(p.name)}</h3><p>${c.t('statuses')[p.status]}</p><button type="button" class="hp-button" data-detail="${p.id}">${c.t('cardDetails')}</button></article>`}</section>`).join('')}</div>${button('shared-add',L('Додати доступні товари до мого вибору','Dodaj dostępne produkty do mojej listy'),true)}`:`<p class="hp-empty">${L('У списку немає доступних товарів.','Brak dostępnych produktów na liście.')}</p>`}${button('catalog',c.t('continue'))}`;
@@ -318,12 +360,18 @@ function renderSeo(){
  }
  async function handleClick(b){
  const action=b.dataset.grow;if(!action)return false;
+ if(action==='choose-device'||action==='change-device'){
+   deviceChoice=action==='choose-device'?Number(b.dataset.device):null;
+   quiz={budget:deviceChoice===0?'1500':String(Math.ceil(Math.max(1,...c.products.filter(p=>p.cat===deviceChoice&&availableProduct(p)).map(p=>effectivePrice(p))))),purpose:'study',size:'any'};
+   quizStep=0;quizResults=false;c.render();window.scrollTo(0,0);return true;
+ }
  if(action==='promo-terms'){showPromotionTerms(Number(b.dataset.id));return true;}
  if(action==='close-promo-terms'){b.closest('dialog')?.close();return true;}
  if(action==='telegram-report-reload'){if(c.admin)await refreshTelegramReport();return true;}
  if(action==='telegram-report-test'||action==='telegram-report-send'){if(c.admin)await runTelegramReport(action==='telegram-report-test'?'test':'send');return true;}
  if(action==="check-photos"){if(c.admin)await checkPhotos();return true;}
  if(['quality','settings','seo','drafts','versions','open-draft','delete-draft','restore-version','resume-draft','discard-draft','preview','reload-settings'].includes(action)&&!c.admin)return true;
+ if(action==='finder')deviceChoice=null;
  if(['quality','settings','seo','drafts','finder'].includes(action)){await beforeLeave();navigate(action);}
  else if(action==='catalog'){c.setView('catalog');history.replaceState(null,'','/');c.render();window.scrollTo(0,0);}
  else if(action==='budget'){q('#hp-quiz-form input[name="budget"]').value=b.dataset.value;}
@@ -343,7 +391,12 @@ function renderSeo(){
  else if(action==='reload-settings'){await reloadSettings();c.render();}
  return true;
  }
- async function handleSubmit(form){if(form.id==='hp-form'&&draftPending){c.notify(L('Спочатку віднови або відкинь попередню чернетку.','Najpierw przywróć lub odrzuć poprzedni szkic.'));return true;}if(form.id==='hp-quiz-form'){Object.assign(quiz,Object.fromEntries(new FormData(form)));if(quizStep<2)quizStep++;else quizResults=true;c.render();window.scrollTo(0,0);return true;}
+ async function handleSubmit(form){
+ if(form.id==='hm-device-picker'){
+   Object.assign(quiz,Object.fromEntries(new FormData(form)));
+   quizResults=true;c.render();q('.hp-quiz .hp-grid')?.scrollIntoView({block:'start'});return true;
+ }
+ if(form.id==='hp-form'&&draftPending){c.notify(L('Спочатку віднови або відкинь попередню чернетку.','Najpierw przywróć lub odrzuć poprzedni szkic.'));return true;}if(form.id==='hp-quiz-form'){Object.assign(quiz,Object.fromEntries(new FormData(form)));if(quizStep<2)quizStep++;else quizResults=true;c.render();window.scrollTo(0,0);return true;}
  if(form.id==='hm-telegram-report-form'){if(!c.admin)return true;const d=new FormData(form);await c.run(async()=>{try{await c.db.saveTelegramReportSettings({token:String(d.get('telegram_report_token')||'').trim(),chatId:String(d.get('telegram_report_chat')||'').trim(),enabled:d.has('telegram_report_enabled')});telegramReportState.message=L('Налаштування збережено. Перевір підключення перед першою відправкою.','Ustawienia zapisane. Sprawdź połączenie przed pierwszą wysyłką.');telegramReportState.preview='';}catch{telegramReportState.message=L('Не вдалося зберегти. Перевір токен, числовий ID приватного чату й доступ власника.','Nie udało się zapisać. Sprawdź token, liczbowy ID prywatnego czatu i uprawnienia właściciela.');}});return true;}
  if(form.id==='hp-settings-form'){if(!c.admin)return true;const d=Object.fromEntries(new FormData(form));await c.run(async()=>{try{const value=validateSettings({homepage:{holiday:{enabled:d.holiday_enabled==='on',endsOn:d.holiday_ends},carouselProductIds:[0,1,2].map(index=>d['home_carousel_'+index]),featuredLabel:{uk:d.home_label_uk,pl:d.home_label_pl}},links:Object.fromEntries(LINK_SLOTS.map(k=>[k,d['link_'+k]])),trust:Object.fromEntries(TRUST_SECTIONS.map(k=>[k,Object.fromEntries(['uk','pl'].map(l=>[l,d['trust_'+k+'_'+l]]))]))});await c.db.saveSettings({...value,updated_at:settings.updated_at});await reloadSettings();if(settingsError)throw Error('saveUnconfirmed');c.render();for(const el of c.root.querySelectorAll('#hp-settings-message,#hp-home-settings-message'))el.textContent=L('Збережено. Зміни вже використовуються на сайті.','Zapisano. Zmiany są już używane na stronie.');}catch(err){for(const el of c.root.querySelectorAll('#hp-settings-message,#hp-home-settings-message'))el.textContent=message(err);}});return true;}if(form.id==='hp-seo-form'){
     if(!c.admin)return true;

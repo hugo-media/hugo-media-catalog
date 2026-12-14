@@ -1,0 +1,132 @@
+import {catalogPath} from './seo-core.js';
+
+export const inspections = {
+  testDisplay:['Дисплей','Ekran'],
+  testInput:['Клавіатура / сенсор','Klawiatura / dotyk'],
+  testCamera:['Камера','Aparat'],
+  testWifi:['Wi-Fi','Wi-Fi'],
+  testStorage:['Накопичувач','Dysk'],
+  testAudio:['Звук','Dźwięk'],
+  testPower:['Заряджання','Ładowanie'],
+  testBattery:['Акумулятор','Akumulator']
+};
+
+export function passport(product,lang,editor=false){
+  const pl=lang==='pl';
+  const states={pass:pl?'Sprawne':'Справно',issue:pl?'Wykryto problem':'Виявлено проблему'};
+  const rows=Object.entries(inspections).map(([field,names])=>{
+    const name=names[pl?1:0], result=product[field];
+    if(editor){
+      return `<label class="hp-field">${name}<select name="${field}">
+        <option value="">${pl?'Brak wyniku':'Без результату'}</option>
+        ${Object.entries(states).map(([key,text])=>`<option value="${key}" ${key===result?'selected':''}>${text}</option>`).join('')}
+      </select></label>`;
+    }
+    return Object.hasOwn(states,result)?`<div><span>${name}</span><b class="hm-test-${result}">${states[result]}</b></div>`:'';
+  }).join('');
+  if(!rows)return '';
+  const title=pl?'Kontrola HUGO':'Паспорт перевірки HUGO';
+  return editor?`<details class="hp-form-section hp-wide"><summary>${title}</summary><div class="hp-form-grid">${rows}</div></details>`
+    :`<section class="hm-passport"><h2>${title}</h2><div class="hp-detailspec">${rows}</div></section>`;
+}
+
+export function setupShop({root,readLocal,writeLocal,icon,recordEvent,pictureUrl,getProduct}){
+  const stored=readLocal('hmg-saved',[]);
+  const saved=new Set(Array.isArray(stored)?stored.filter(Number.isSafeInteger):[]);
+  const header=root.querySelector('.hp-header');
+  const tools=document.createElement('div');
+  tools.className='hm-tools';
+  header.querySelector('.hp-search').before(tools);
+  const dock=document.createElement('nav');
+  dock.className='hm-dock';
+  root.append(dock);
+  function heart(p,lang){
+    return `<button type="button" class="hm-heart" data-heart="${p.id}" aria-pressed="${saved.has(p.id)}" aria-label="${lang==='pl'?'Ulubione':'Обране'} · HMG-${p.id}">${icon('heart')}</button>`;
+  }
+  function toggle(id){
+    if(!getProduct(id))return;
+    if(saved.has(id))saved.delete(id);
+    else {
+      saved.add(id);
+      recordEvent('favorite_add',id);
+    }
+    writeLocal('hmg-saved',[...saved]);
+    root.querySelectorAll('[data-heart="'+id+'"]').forEach(el=>el.setAttribute('aria-pressed',String(saved.has(id))));
+  }
+  function update(lang,view,count,onlySaved){
+    const L=(uk,pl)=>lang==='pl'?pl:uk;
+    const label=L('Обране','Ulubione');
+    if(view!=='catalog')header.classList.remove('hm-expanded');
+    const active=onlySaved&&view==='catalog';
+    const heartLink=`<button type="button" data-saved aria-pressed="${active}">${icon('heart')}<span>${label}</span></button>`;
+    tools.innerHTML=`<button type="button" data-search-open aria-label="${L('Пошук','Szukaj')}" aria-expanded="${header.classList.contains('hm-expanded')}">${icon('search')}</button>${heartLink}`;
+    root.classList.toggle('hm-with-dock',['home','catalog','finder','shared','compare','cart'].includes(view));
+    dock.setAttribute('aria-label',L('Навігація','Nawigacja'));
+    dock.innerHTML=`<a href="/${lang}" aria-current="${view==='home'}">${icon('house')}${L('Головна','Start')}</a>
+      <a data-cat="-1" href="${catalogPath(lang)}" aria-current="${view==='catalog'&&!active}">${icon('layout-grid')}${L('Каталог','Katalog')}</a>
+      ${heartLink}
+      <button type="button" data-view="compare" aria-current="${view==='compare'}">${icon('columns-2')}${L('Порівняти','Porównaj')}${count?' '+count:''}</button>
+      <a class="hm-channel-link" href="${root.querySelector('.hp-mobile-telegram').href}" data-track-target="telegram_channel" data-track-placement="floating" target="_blank" rel="noopener noreferrer">${icon('send')}Telegram</a>`;
+    root.classList.remove('hm-hide-head');
+  }
+  let previous=0;
+  window.addEventListener('scroll',()=>{
+    const y=window.scrollY;
+    if(Math.abs(y-previous)<12&&y>0)return;
+    root.classList.toggle('hm-hide-head',y>140&&y>previous&&!header.contains(document.activeElement));
+    previous=y;
+  },{passive:true});
+  let swipe;
+  root.addEventListener('touchstart',event=>{
+    swipe=null;
+    const photo=event.target.closest('.hp-product-open .hp-photo');
+    if(!photo||event.touches.length!==1)return;
+    const product=getProduct(Number(photo.closest('[data-detail]').dataset.detail));
+    if(product?.images.length>1)swipe={photo,product,x:event.touches[0].clientX,y:event.touches[0].clientY};
+  },{passive:true});
+  root.addEventListener('touchend',event=>{
+    if(!swipe)return;
+    const {photo,product,x,y}=swipe;
+    swipe=null;
+    const dx=event.changedTouches[0].clientX-x;
+    if(Math.abs(dx)<45||Math.abs(dx)<Math.abs(event.changedTouches[0].clientY-y)*1.5)return;
+    if(event.cancelable)event.preventDefault();
+    const length=product.images.length;
+    const next=(Number(photo.dataset.index||0)+(dx<0?1:-1)+length)%length;
+    photo.dataset.index=String(next);
+    photo.dataset.frame=(next+1)+' / '+length;
+    photo.querySelector('img').src=pictureUrl(product.images[next],true);
+  },{passive:false});
+  return {saved,heart,toggle,update};
+}
+
+export function productSignals(events,products,lang,escape){
+  const L=(uk,pl)=>lang==='pl'?pl:uk;
+  const rows=new Map(), pairs=new Map();
+  for(const event of events){
+    const id=Number(event.product_id);
+    if(!id)continue;
+    if(!rows.has(id))rows.set(id,{views:0,likes:0,orders:0,media:0});
+    const row=rows.get(id);
+    if(event.event_type==='product_view')row.views++;
+    if(event.event_type==='favorite_add')row.likes++;
+    if(event.event_type==='telegram_click'&&event.destination==='telegram_order')row.orders++;
+    if(event.event_type==='telegram_click'&&event.destination==='telegram_product')row.media++;
+    if(event.event_type==='compare_add'&&/^pair-\d+(-\d+)?$/.test(event.destination)){
+      for(const other of event.destination.slice(5).split('-')){
+        const pair=[id,Number(other)].sort((a,b)=>a-b).join('/');
+        pairs.set(pair,(pairs.get(pair)||0)+1);
+      }
+    }
+  }
+  const names=new Map(products.map(p=>[p.id,p.name]));
+  const name=id=>escape(names.get(Number(id))||'HMG-'+id);
+  const items=[...rows].filter(([,r])=>r.views+r.likes+r.media+r.orders)
+    .sort((a,b)=>Number(!!a[1].orders)-Number(!!b[1].orders)||b[1].views-a[1].views);
+  return `<section class="hp-stat-panel"><h3>${L('Інтерес до товарів','Zainteresowanie produktami')}</h3>
+    <p>${L('Спочатку товари без переходів до замовлення. Огляд і замовлення рахуються за кліками в Telegram.','Najpierw produkty bez kliknięć zamówienia. Prezentacje i zamówienia według kliknięć w Telegramie.')}</p>
+    <div class="hp-table-scroll"><table><thead><tr>${[L('Товар','Produkt'),L('Перегляди','Odsłony'),L('Додали в обране','Dodania do ulubionych'),L('Огляд','Prezentacja'),L('До замовлення','Do zamówienia')].map(text=>'<th>'+text+'</th>').join('')}</tr></thead>
+    <tbody>${items.map(([id,r])=>`<tr><th>${name(id)}</th><td>${r.views}</td><td>${r.likes}</td><td>${r.media}</td><td>${r.orders}</td></tr>`).join('')}</tbody></table></div>
+    <h3>${L('Що порівнюють разом','Porównywane razem')}</h3>
+    ${[...pairs].sort((a,b)=>b[1]-a[1]).slice(0,10).map(([pair,n])=>`<p>${pair.split('/').map(name).join(' ↔ ')} · ${n}</p>`).join('')||'—'}</section>`;
+}

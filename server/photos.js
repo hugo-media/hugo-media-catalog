@@ -24,8 +24,10 @@ export async function put(path, bytes, type='image/webp') {
   throw Error('CDN unavailable');
 }
 export function resize(bytes,size,quality) {
-  return sharp(bytes,{limitInputPixels:16000000,failOn:'warning'})
-    .rotate().resize(size,size,{fit:'inside',withoutEnlargement:true})
+  const image=sharp(bytes,{limitInputPixels:16000000,failOn:'warning'}).rotate();
+  // Only remove uniform near-white studio margins on derived card images.
+  if(size===600)image.trim({background:'#ffffff',threshold:4,lineArt:true});
+  return image.resize(size,size,{fit:'inside',withoutEnlargement:true})
     .webp({quality}).toBuffer();
 }
 export async function ensureThumbnail(path) {
