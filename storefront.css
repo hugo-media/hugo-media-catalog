@@ -2198,3 +2198,18 @@ a.hp-category[aria-current="page"]{background:#eee8ff;color:#6545ad}
 #hugo-preview.hp-storefront .hm-spotlight .hm-spotlight-dot.is-active{
   border-color:var(--spotlight-blue,#85baff);
 }
+
+/* Match opaque white studio backgrounds without tinting product colours. */
+#hugo-preview.hp-storefront .hp-product .hp-product-open .hp-photo,
+#hugo-preview.hp-storefront.hp-detail-mode .hm-compact-detail .hp-gallery-panel .hp-photo,
+#hugo-preview.hp-storefront.hp-detail-mode .hp-thumbs .hp-button,
+#hugo-preview.hp-storefront .hp-cart-item .hp-photo,
+#hugo-preview.hp-storefront .hm-floating-product img,
+#hugo-preview.hp-storefront .hm-bundle-notice img,
+.hm-gallery-dialog img{background:#fff!important}
+#hugo-preview.hp-storefront .hp-product .hp-product-open .hp-photo{
+ box-sizing:border-box;width:calc(100% - 12px);margin-inline:6px;
+}
+@media(min-width:601px){
+ #hugo-preview.hp-storefront .hp-product .hp-product-foot>.hm-bundle-notice{order:-1}
+}
