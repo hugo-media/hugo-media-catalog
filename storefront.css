@@ -2174,9 +2174,9 @@ a.hp-category[aria-current="page"]{background:#eee8ff;color:#6545ad}
 
 /* Restore Telegram brand color and prioritize the store entry. */
 #hugo-preview.hp-storefront.hp-start-mode .hm-start .hm-start-main{background:#087fac!important;border-color:#087fac!important;color:#fff!important}
-#hugo-preview.hp-storefront.hp-start-mode .hm-start .hm-start-catalog{background:#713bcd!important;border-color:#713bcd!important;color:#fff!important}
+#hugo-preview.hp-storefront.hp-start-mode .hm-start .hm-start-catalog{background:#fff!important;border-color:#fff!important;color:#141418!important}
 #hugo-preview.hp-storefront.hp-start-mode .hm-start .hm-start-main:hover{background:#076c96!important}
-#hugo-preview.hp-storefront.hp-start-mode .hm-start .hm-start-catalog:hover{background:#5e2bb4!important}
+#hugo-preview.hp-storefront.hp-start-mode .hm-start .hm-start-catalog:hover{background:#ececf1!important}
 
 /* Give white studio shots a continuous neutral backdrop in the home carousel. */
 #hugo-preview.hp-storefront .hm-apple-hero .hm-apple-light,
@@ -2462,4 +2462,13 @@ a.hp-category[aria-current="page"]{background:#eee8ff;color:#6545ad}
  #hugo-preview.hp-storefront.hp-detail-mode .hm-compact-detail .hm-detail-media>.hp-gallery-panel{padding:9px}
  #hugo-preview.hp-storefront.hp-detail-mode .hm-compact-detail .hp-gallery-head{margin-bottom:5px}
  #hugo-preview.hp-storefront.hp-detail-mode .hm-compact-detail .hm-gallery-expand{margin-top:5px}
+}
+
+#hugo-preview.hp-storefront.hp-start-mode .hm-start .hm-start-catalog small{color:#53535c}
+#hugo-preview.hp-storefront.hp-start-mode .hm-start .hm-start-main :is(strong,small){display:block;color:white}
+#hugo-preview.hp-storefront.hp-start-mode .hm-start .hm-start-main strong{font-weight:700}
+@media(max-width:440px){
+ #hugo-preview.hp-storefront.hp-start-mode .hm-start .hm-start-main{gap:9px;padding:13px 12px}
+ #hugo-preview.hp-storefront.hp-start-mode .hm-start .hm-start-main strong{font-size:clamp(14px,4vw,16px)}
+ #hugo-preview.hp-storefront.hp-start-mode .hm-start .hm-start-main small{font-size:12px}
 }
