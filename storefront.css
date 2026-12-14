@@ -2177,3 +2177,24 @@ a.hp-category[aria-current="page"]{background:#eee8ff;color:#6545ad}
 #hugo-preview.hp-storefront.hp-start-mode .hm-start .hm-start-catalog{background:#713bcd!important;border-color:#713bcd!important;color:#fff!important}
 #hugo-preview.hp-storefront.hp-start-mode .hm-start .hm-start-main:hover{background:#076c96!important}
 #hugo-preview.hp-storefront.hp-start-mode .hm-start .hm-start-catalog:hover{background:#5e2bb4!important}
+
+/* Give white studio shots a continuous neutral backdrop in the home carousel. */
+#hugo-preview.hp-storefront .hm-apple-hero .hm-apple-light,
+#hugo-preview.hp-storefront .hm-spotlight .hm-hero-product .hp-photo{
+  background:#f7f7f8!important;
+  border-radius:18px;
+  isolation:isolate;
+}
+#hugo-preview.hp-storefront .hm-spotlight .hm-hero-product .hp-photo{
+  padding:clamp(10px,1.1vw,18px);
+}
+#hugo-preview.hp-storefront .hm-spotlight .hm-hero-product .hp-photo img{
+  mix-blend-mode:multiply!important;
+}
+#hugo-preview.hp-storefront .hm-spotlight .hm-spotlight-dot{
+  background:#fff;
+  border-color:#fff;
+}
+#hugo-preview.hp-storefront .hm-spotlight .hm-spotlight-dot.is-active{
+  border-color:var(--spotlight-blue,#85baff);
+}

@@ -179,7 +179,7 @@ export function createStorefront(c) {
       +items.map((product,index)=>'<div class="hm-spotlight-slide'+(!index?' is-active':'')+'" data-spotlight-slide role="group" aria-roledescription="'+L('слайд','slajd')+'" aria-label="'+(index+1)+L(' з ',' z ')+items.length+'" aria-hidden="'+Boolean(index)+'" '+(index?'inert':'')+'>'
         +'<a class="hm-hero-product" href="'+productPath(product,c.lang)+'" data-detail="'+product.id+'" aria-label="'+E(c.productTitle(product))+'" tabindex="'+(index?-1:0)+'">'
         +'<span class="hm-hero-product-label">'+E(label(product,index))+'</span>'
-        +(apple?'<span class="hm-apple-light">'+c.photo(product,{priority:index===0})+'</span>':c.photo(product,{priority:index===0}))
+        +(apple?'<span class="hm-apple-light">'+c.photo(product,{priority:index===0,full:true})+'</span>':c.photo(product,{priority:index===0,full:true}))
         +'<span class="hm-hero-product-caption"><span><strong>'+E(apple?c.productTitle(product).replace(/^Apple\s+/i,''):c.productTitle(product))+'</strong>'+ (apple?'':'<small>'+specSummary(product).split(' · ').slice(0,3).map(value=>'<span>'+E(value.replace(/\b(\d+) GB SSD\b/,(_,amount)=>Number(amount)>=1024&&Number(amount)%1024===0?(Number(amount)/1024)+' TB SSD':amount+' GB SSD'))+'</span>').join('')+'</small><small>'+[product.condition&&E(c.localizedValue(product.condition)),product.warranty&&E(c.t('warrantyShort'))+': '+E(c.localizedValue(product.warranty))].filter(Boolean).join(' · ')+'</small>')+'</span>'
         +'<span class="hm-spotlight-bottom">'+spotlightPrice(product,now)+'<span class="hm-spotlight-detail">'+L('Детальніше','Zobacz więcej')+c.icon('arrow-up-right')+'</span></span></span></a></div>').join('')+'</div>'
       +actions
