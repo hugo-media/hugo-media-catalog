@@ -27,6 +27,14 @@ export async function connect() {
   }
   return client;
 }
+// Public-only fallback for in-app browsers that block the external SDK.
+export async function listPublicProducts() {
+  const response = await fetch('/api/catalog', {cache:'no-store', credentials:'same-origin'});
+  if (!response.ok) throw Error('catalog unavailable');
+  const rows = await response.json();
+  if (!Array.isArray(rows)) throw Error('invalid catalog response');
+  return rows.map(fromRow);
+}
 export async function listProducts() {
   const c = await connect();
   const products = [];
