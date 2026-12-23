@@ -3,6 +3,19 @@
 html.hm-sheet-open,html.hm-sheet-open body{overflow:hidden;overscroll-behavior:none}
 /* Use the header shortcut so comparison never covers the landscape order bar. */
 @media(max-width:1024px){
+ .hm-gallery-dialog[open]{
+   --top:calc(68px + env(safe-area-inset-top));
+   --bottom:calc(48px + env(safe-area-inset-bottom));
+   padding:var(--top) max(10px,env(safe-area-inset-right)) var(--bottom) max(10px,env(safe-area-inset-left));
+   grid-template-columns:44px minmax(0,1fr) 44px;
+ }
+ .hm-gallery-dialog[open]:has(.hm-gallery-prev[hidden]){grid-template-columns:0 minmax(0,1fr) 0;gap:0}
+ .hm-gallery-dialog[open] img{max-height:calc(100dvh - var(--top) - var(--bottom))}
+ .hm-gallery-dialog[open] button:not([hidden]){
+   display:grid;place-items:center;width:44px;height:44px;padding:0;line-height:1;
+ }
+ .hm-gallery-dialog[open] .hm-gallery-close{top:calc(12px + env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right))}
+ .hm-gallery-dialog[open] output{bottom:calc(16px + env(safe-area-inset-bottom))}
  #hugo-preview.hp-storefront .hm-header-actions{display:flex;align-items:center;gap:3px}
  #hugo-preview.hp-storefront .hm-header-actions :is(button,a){
    position:relative;display:grid;place-items:center;width:44px;height:44px;color:#dfd3ff;
