@@ -5,7 +5,7 @@ import { matchesProductSearch, plainDescription } from './catalog-content.js';
 import {renderDeviceSelector,renderDeviceFields,deviceSpecRows,localizedSpecValue,resolveDeviceType,deviceFieldSnapshot,switchDeviceValues,deviceProfile,deviceFieldLabel,deviceTypeLabel,CONSOLE_BRANDS,CONSOLE_CHOICES} from './device-fields.js';
 import { productPath, catalogPath, pagePath, categories, labels, APPLE_CATEGORY, catalogNavIds, matchesCatalogCategory, catalogSeoPage, visibleSeoContent } from './seo-core.js';
 import { updateSeo, currentRoute } from './seo-client.js';
-import { adminUpgrades, configPanel } from './configurator.js';
+import { adminUpgrades, configPanel, productDraft, orderChoices } from './configurator.js';
 import { configuration, warsawDateTimeToUtc, utcToWarsawDateTime } from './core.js';
 import { dailyPicksActive, picksExpiryPreset, validatePicksExpiry, watchPicksExpiry } from './daily-picks.js';
 import { safeSearch, startFunnel } from './insights-core.js';
@@ -1017,7 +1017,9 @@ import {
     });
     products = nextProducts;
     reviews = nextReviews;
+    const previousCartSize = cart.length;
     cart = reconcileCart(cart, products);
+    if (cart.length < previousCartSize) saveCartOptions();
     writeLocal("hmg-cart", cart);
     compare = comparisonSelection(products,compare).map(p=>p.id);
     writeLocal("hmg-compare", compare);
@@ -1168,12 +1170,13 @@ import {
   }
   async function startTelegramOrder(items, cartOrder=false) {
     const now=Date.now();
-    const text=orderText(items,lang,location.origin,bundleSelections,upgradeSelections,now);
+    const {bundles,upgrades}=orderChoices(cartOrder,savedOptions,productOptions,items[0].id);
+    const text=orderText(items,lang,location.origin,bundles,upgrades,now);
     let code="";
     if(!admin && db.ready && analyticsConsent===true && !navigator.webdriver && !document.prerendering && !/bot\b|crawler|spider|headlesschrome|facebookexternalhit|lighthouse/i.test(navigator.userAgent)){
       code=makeReference();
     }
-    const cents=items.reduce((sum,p)=>sum+Math.round(configuration(p,bundleSelections[p.id],upgradeSelections[p.id],lang,now).total*100),0);
+    const cents=items.reduce((sum,p)=>sum+Math.round(configuration(p,bundles[p.id],upgrades[p.id],lang,now).total*100),0);
     await recordBeforeNavigation("telegram_click",cartOrder?null:items[0].id,cartOrder?"telegram_cart_order":"telegram_order",code?code+":"+cents:"");
     location.href=telegramLink(code?(lang==="pl"?"Nr zgłoszenia":"Номер звернення")+" #"+code+"\n"+text:text);
   }
@@ -2110,8 +2113,7 @@ import {
     cart = readLocal("hmg-cart", []),
     compare = readLocal("hmg-compare", []),
     compareDifferences = false,
-    bundleSelections = readLocal("hmg-bundles", {}),
-    upgradeSelections = readLocal("hmg-upgrades", {}),
+    productOptions = null,
     selected = initialRoute.id || Number(initialParams.get("product")) || 1,
     editId = null,
     formImages = [],
@@ -2150,9 +2152,13 @@ import {
   if (!["uk", "pl"].includes(lang)) lang = "uk";
   if (!Array.isArray(cart)) cart = [];
   if (!Array.isArray(compare)) compare = [];
-  if (!upgradeSelections || typeof upgradeSelections !== "object" || Array.isArray(upgradeSelections)) upgradeSelections={};
-  if (!bundleSelections || typeof bundleSelections !== "object")
-    bundleSelections = {};
+  const savedOptions = {bundles: {}, upgrades: {}};
+  const storedBundles = readLocal("hmg-bundles", {}), storedUpgrades = readLocal("hmg-upgrades", {});
+  for (const id of cart) {
+    if (!Number.isInteger(id)) continue;
+    if (typeof storedBundles?.[id] === "string") savedOptions.bundles[id] = storedBundles[id];
+    if (storedUpgrades?.[id] && typeof storedUpgrades[id] === "object") savedOptions.upgrades[id] = storedUpgrades[id];
+  }
   const t = (k) => dict[lang][k];
   const chargerLabel = (value) => ({
     adapter: t("chargerAdapter"),
@@ -2204,7 +2210,34 @@ import {
     url.searchParams.set("utm_medium", "social");
     return url.toString();
   }
-  function selectedConfig(p){return configuration(p,bundleSelections[p.id],upgradeSelections[p.id],lang);}
+  function saveCartOptions() {
+    for (const options of [savedOptions.bundles, savedOptions.upgrades]) {
+      for (const id of Object.keys(options)) if (!cart.includes(Number(id))) delete options[id];
+    }
+    writeLocal("hmg-bundles", savedOptions.bundles);
+    writeLocal("hmg-upgrades", savedOptions.upgrades);
+  }
+  function applyProductOptions() {
+    const {id,bundles,upgrades} = productOptions;
+    savedOptions.bundles[id] = bundles;
+    savedOptions.upgrades[id] = {...upgrades};
+    productOptions.editing = true;
+    saveCartOptions();
+  }
+  function cartConfig(p) {
+    return configuration(p,savedOptions.bundles[p.id],savedOptions.upgrades[p.id],lang);
+  }
+  function selectedConfig(p) {
+    return view === "detail" && productOptions?.id === p.id
+      ? configuration(p,productOptions.bundles,productOptions.upgrades,lang)
+      : cartConfig(p);
+  }
+  function needsCartUpdate(p) {
+    if (!cart.includes(p.id) || productOptions?.editing) return false;
+    const saved = cartConfig(p), current = selectedConfig(p);
+    return saved.upgrades.ram !== current.upgrades.ram || saved.upgrades.ssd !== current.upgrades.ssd ||
+      saved.bundles.length !== current.bundles.length || current.bundles.some(k=>!saved.bundles.includes(k));
+  }
   function bundleExtra(id) {const p=products.find(p=>p.id===id);return p?Math.round((selectedConfig(p).total-effectivePrice(p))*100)/100:0;}
   function stockQty(p) {
     const value = Number(p.quantity);
@@ -2368,6 +2401,8 @@ import {
     return `<div class="hm-loading-state" role="status" aria-live="polite"><span class="hm-loading-mark" aria-hidden="true"><span>H</span></span><span class="hm-loading-brand">HUGO MEDIA</span><span class="hm-loading-copy">${esc(label)}</span><span class="hm-loading-track" aria-hidden="true"><span></span></span></div>`;
   }
   function render() {
+    if (view !== "detail") productOptions = null;
+    else if (productOptions?.id !== selected) productOptions = productDraft(selected);
     mobile.beforeRender();
     cleanupHomeSpotlight();
     cleanupHomeSpotlight = () => {};
@@ -2473,8 +2508,6 @@ import {
         qty = stockQty(p),
         purposeCodes = csv(p.purposes),
         benefitCodes = csv(p.benefits),
-        bundleCodes = csv(p.bundles),
-        chosenBundles = csv(bundleSelections[p.id]),
         description = plainDescription(p[lang === "uk" ? "descUk" : "descPl"]),
         similar = products
           .filter(
@@ -2512,12 +2545,14 @@ import {
       const mobilePrimaryAction=p.status===5
         ? '<a class="hp-button hp-primary" href="'+esc(stockNotificationLink)+'" target="_blank" rel="noopener noreferrer" data-track-target="telegram_stock_request" data-track-placement="product_mobile">'+availabilityLabel+'</a>'
         : '<button type="button" class="hp-button hp-primary" data-order-one="'+p.id+'" '+(p.status!==0||qty<1?'disabled':'')+'>'+(p.status===0&&qty>0?icon("send"):'')+mobileOrderLabel+'</button>';
-      const configuratorMarkup=configPanel(p,bundleSelections[p.id],upgradeSelections[p.id],lang,esc,money);
+      const configuratorMarkup=configPanel(p,productOptions.bundles,productOptions.upgrades,lang,esc,money);
       const configurationDetails=configuratorMarkup?`<details class="hm-configuration-details" id="hm-configuration-details" open><summary>${lang==='uk'?'Налаштувати комплектацію':'Dostosuj konfigurację'}${icon("chevron-down")}</summary><section id="hm-product-checkout" class="hm-product-checkout hp-buy-panel" tabindex="-1">${configuratorMarkup}</section></details>`:"";
       const descriptionBlock = productDescription
         ? `<div class="hm-product-information hm-overview-description">${productDescription}</div>`
         : "";
-      const orderSummary=`<section class="hm-order-summary">${configurationDetails}${priceBlock(p, true)}<div class="hp-detail-actions hp-detail-primary-actions">${primaryAvailabilityAction}</div>${selectedConfig(p).total!==effectivePrice(p)?`<p class="hp-muted hp-small">${lang==='uk'?'Ціна враховує вибрані опції.':'Cena uwzględnia wybrane opcje.'}</p>`:""}<div class="hm-checkout-actions"><div class="hp-detail-secondary-actions"><button type="button" class="hp-button hp-choice-button" data-add="${p.id}" ${p.status !== 0 || qty < 1 ? "disabled" : ""}>${icon(cart.includes(p.id) ? "check" : "shopping-bag")}${cart.includes(p.id) ? t("added") : t("add")}</button><button type="button" class="hp-button" data-compare="${p.id}">${icon(compare.includes(p.id) ? "check" : "columns-2")}${t("compare")}</button><button type="button" class="hp-button" id="hp-share" aria-label="${t("share")}">${icon("share-2")}</button></div><p class="hp-muted hp-small">${lang==='uk'?'Комплектація й сума потраплять у повідомлення Telegram.':'Konfiguracja i suma trafią do wiadomości w Telegramie.'}</p></div></section>`;
+      const updateChoice=needsCartUpdate(p);
+      const choiceLabel=updateChoice?(lang==='uk'?'Оновити вибір':'Aktualizuj wybór'):cart.includes(p.id)?t("added"):t("add");
+      const orderSummary=`<section class="hm-order-summary">${configurationDetails}${priceBlock(p, true)}<div class="hp-detail-actions hp-detail-primary-actions">${primaryAvailabilityAction}</div>${selectedConfig(p).total!==effectivePrice(p)?`<p class="hp-muted hp-small">${lang==='uk'?'Ціна враховує вибрані опції.':'Cena uwzględnia wybrane opcje.'}</p>`:""}<div class="hm-checkout-actions"><div class="hp-detail-secondary-actions"><button type="button" class="hp-button hp-choice-button" data-add="${p.id}" ${p.status !== 0 || qty < 1 ? "disabled" : ""}>${icon(updateChoice?"refresh-cw":cart.includes(p.id)?"check":"shopping-bag")}${choiceLabel}</button><button type="button" class="hp-button" data-compare="${p.id}">${icon(compare.includes(p.id) ? "check" : "columns-2")}${t("compare")}</button><button type="button" class="hp-button" id="hp-share" aria-label="${t("share")}">${icon("share-2")}</button></div><p class="hp-muted hp-small">${lang==='uk'?'Комплектація й сума потраплять у повідомлення Telegram.':'Konfiguracja i suma trafią do wiadomości w Telegramie.'}</p></div></section>`;
       const mobileMediaAction=mediaReviewUrl
         ? `<a href="${esc(mediaReviewUrl)}" target="_blank" rel="noopener noreferrer" data-track-target="telegram_product" data-track-placement="product_mobile" aria-label="${esc(mediaReviewLabel)}">${icon("play-circle")}<span>${lang==='uk'?'Фото':'Zdjęcia'}</span></a>`
         : `<button type="button" class="hp-mobile-media" disabled aria-disabled="true" aria-label="${esc(mediaReviewLabel)}" title="${esc(mediaReviewHint)}">${icon("play-circle")}<span>${lang==='uk'?'Фото':'Zdjęcia'}</span></button>`;
@@ -2607,7 +2642,7 @@ import {
         (s, p) => s + effectivePrice(p) + bundleExtra(p.id),
         0,
       );
-      const message = orderText(items, lang, location.origin, bundleSelections, upgradeSelections);
+      const message = orderText(items, lang, location.origin, savedOptions.bundles, savedOptions.upgrades);
       content.innerHTML = `<button type="button" class="hp-back" data-view="catalog">${icon("arrow-left")}${t("back")}</button><div class="hp-intro"><div><h1>${t("cartTitle")}</h1><span class="hp-muted">${t("cartSub")}</span></div></div>${
         items.length
           ? `<div class="hp-cart-layout"><div>${items
@@ -3075,29 +3110,45 @@ import {
       if (view === "catalog") catalogScroll=window.scrollY;
       savePublicHistory();
       selected = Number(b.dataset.detail);
+      productOptions = productDraft(selected,view==="cart" && cart.includes(selected) ? savedOptions : null);
       view = "detail";
       history.pushState({hmg:true,fromShop:true,searchTab,view:"detail",selected,cat,search,sort,filters,catalogScroll,scroll:0}, "", productPath(products.find(p=>p.id===selected)||{id:selected},lang));
       render();
       window.scrollTo(0, 0);
       mobile.transition(true);
       recordEvent("product_view", selected);
+    } else if (b.hasAttribute("data-reset-config") && productOptions) {
+      productOptions.bundles = "";
+      productOptions.upgrades = {};
+      if (productOptions.editing) applyProductOptions();
+      render();
+      const panel = q(".hm-config-base");
+      panel?.focus({preventScroll:true});
+      const sheet = panel?.closest(".hm-sheet-scroll");
+      if (sheet) sheet.scrollTop = 0;
     } else if (b.dataset.orderOne) {
       const p = products.find((p) => p.id === Number(b.dataset.orderOne));
       if (!p || p.status !== 0 || stockQty(p) < 1) return;
       await startTelegramOrder([p]);
     } else if (b.dataset.add) {
       const id = Number(b.dataset.add);
-      if (
-        !products.some((p) => p.id === id && p.status === 0 && stockQty(p) > 0)
-      )
-        return;
+      const item = products.find(p=>p.id===id);
+      if (!item || item.status!==0 || stockQty(item)<1 || productOptions?.id!==id) return;
       const adding = !cart.includes(id);
-      cart = adding ? [...cart, id] : cart.filter((x) => x !== id);
+      if (adding || needsCartUpdate(item)) {
+        if (adding) cart = [...cart,id];
+        applyProductOptions();
+      } else {
+        cart = cart.filter(x=>x!==id);
+        productOptions = productDraft(id);
+        saveCartOptions();
+      }
       writeLocal("hmg-cart", cart);
       render();
       if (adding) recordEvent("cart_add", id);
     } else if (b.dataset.remove) {
       cart = cart.filter((x) => x !== Number(b.dataset.remove));
+      saveCartOptions();
       writeLocal("hmg-cart", cart);
       render();
     } else if (b.dataset.compare) {
@@ -3312,19 +3363,20 @@ import {
       cards();
     } else if (el.dataset.upgrade) {
       const id=Number(el.dataset.product),group=el.dataset.upgrade;
-      if(!['ram','ssd'].includes(group))return;
-      upgradeSelections[id]={...(upgradeSelections[id]||{}),[group]:el.value};
-      writeLocal('hmg-upgrades',upgradeSelections);
+      if(productOptions?.id!==id || !['ram','ssd'].includes(group))return;
+      productOptions.upgrades[group]=el.value;
+      if(productOptions.editing)applyProductOptions();
       if(el.value)recordEvent('bundle_select',id);
-      render();q(`[data-upgrade="${group}"]`)?.focus({preventScroll:true});
+      render();q(`[data-upgrade="${group}"]:checked`)?.focus({preventScroll:true});
     } else if (el.dataset.bundle) {
-      const id = Number(el.dataset.product),
-        chosen = new Set(csv(bundleSelections[id]));
+      const id = Number(el.dataset.product);
+      if (productOptions?.id !== id) return;
+      const chosen = new Set(csv(productOptions.bundles));
       el.checked
         ? chosen.add(el.dataset.bundle)
         : chosen.delete(el.dataset.bundle);
-      bundleSelections[id] = [...chosen].join(",");
-      writeLocal("hmg-bundles", bundleSelections);
+      productOptions.bundles = [...chosen].join(",");
+      if (productOptions.editing) applyProductOptions();
       if (el.checked) recordEvent("bundle_select", id);
       render();q(`[data-bundle="${el.dataset.bundle}"]`)?.focus({preventScroll:true});
     } else if (el.dataset.status) {
@@ -3549,7 +3601,7 @@ import {
     applyProducts(rows){
       const changed=new Map(rows.map(p=>[p.id,p]));
       products=products.map(p=>changed.get(p.id)||p);
-      cart=reconcileCart(cart,products);writeLocal("hmg-cart",cart);
+      cart=reconcileCart(cart,products);saveCartOptions();writeLocal("hmg-cart",cart);
       compare=comparisonSelection(products,compare).map(p=>p.id);writeLocal("hmg-compare",compare);
     }
   });
