@@ -1,4 +1,4 @@
-import {catalogPath} from './seo-core.js';
+import {renderTabs,glyph} from './mobile-shop.js';
 
 export const inspections = {
   testDisplay:['Дисплей','Ekran'],
@@ -50,10 +50,12 @@ export function setupShop({root,readLocal,writeLocal,icon,recordEvent,pictureUrl
       saved.add(id);
       recordEvent('favorite_add',id);
     }
+    if(saved.has(id)&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
+      root.querySelector('[data-heart="'+id+'"]')?.animate?.([{scale:1},{scale:1.26},{scale:1}],{duration:280});
     writeLocal('hmg-saved',[...saved]);
     root.querySelectorAll('[data-heart="'+id+'"]').forEach(el=>el.setAttribute('aria-pressed',String(saved.has(id))));
   }
-  function update(lang,view,count,onlySaved){
+  function update(lang,view,count,onlySaved,section,cartSize){
     const L=(uk,pl)=>lang==='pl'?pl:uk;
     const label=L('Обране','Ulubione');
     if(view!=='catalog')header.classList.remove('hm-expanded');
@@ -62,11 +64,12 @@ export function setupShop({root,readLocal,writeLocal,icon,recordEvent,pictureUrl
     tools.innerHTML=`<button type="button" data-search-open aria-label="${L('Пошук','Szukaj')}" aria-expanded="${header.classList.contains('hm-expanded')}">${icon('search')}</button>${heartLink}`;
     root.classList.toggle('hm-with-dock',['home','catalog','finder','shared','compare','cart'].includes(view));
     dock.setAttribute('aria-label',L('Навігація','Nawigacja'));
-    dock.innerHTML=`<a href="/${lang}" aria-current="${view==='home'}">${icon('house')}${L('Головна','Start')}</a>
-      <a data-cat="-1" href="${catalogPath(lang)}" aria-current="${view==='catalog'&&!active}">${icon('layout-grid')}${L('Каталог','Katalog')}</a>
-      ${heartLink}
-      <button type="button" data-view="compare" aria-current="${view==='compare'}">${icon('columns-2')}${L('Порівняти','Porównaj')}${count?' '+count:''}</button>
-      <a class="hm-channel-link" href="${root.querySelector('.hp-mobile-telegram').href}" data-track-target="telegram_channel" data-track-placement="floating" target="_blank" rel="noopener noreferrer">${icon('send')}Telegram</a>`;
+    const quick=document.createElement('div');
+    quick.className='hm-header-actions';
+    quick.innerHTML=(count?'<button type="button" data-view="compare" aria-label="'+L('Порівняти','Porównaj')+' ('+count+')">'+glyph('compare')+'<b>'+count+'</b></button>':'')+
+      '<a href="https://t.me/HGM_Manager" data-track-target="telegram_contact" data-track-placement="header" target="_blank" rel="noopener noreferrer" aria-label="'+L('Написати в Telegram','Napisz w Telegramie')+'">'+glyph('channel')+'</a>';
+    tools.append(quick);
+    renderTabs(dock,lang,section,cartSize);
     root.classList.remove('hm-hide-head');
   }
   let previous=0;

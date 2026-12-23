@@ -19,8 +19,17 @@ const sourceModules=(await files('src')).filter(file=>file.endsWith('.js'));
 for(const file of ['brand.svg','brand-mark.svg','favicon.jpg','brand-start.svg']){
  assert.ok((await readFile(file)).equals(await readFile('dist/'+file)),file+' must be copied unchanged');
 }
-for(const file of ['styles.css','intro.css','storefront.css',...sourceModules]){
+for(const file of ['styles.css','intro.css','storefront.css','mobile.css',...sourceModules]){
  assert.ok((await stat('dist/'+file)).size>0,file+' must have a production asset');
+}
+for(const lang of ['uk','pl']){
+ const manifest=JSON.parse(await readFile('dist/shop-'+lang+'.webmanifest','utf8'));
+ assert.equal(manifest.start_url,'/'+lang);
+ assert.equal(manifest.display,'standalone');
+ for(const icon of manifest.icons){
+   const image=await readFile('dist'+icon.src);
+   assert.equal(image.readUInt32BE(16)+'x'+image.readUInt32BE(20),icon.sizes);
+ }
 }
 await Promise.all(sourceModules.map(file=>run(process.execPath,['--check','dist/'+file])));
 await run(process.execPath,['--check','dist/config.js']);

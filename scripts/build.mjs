@@ -1,3 +1,4 @@
+import sharp from 'sharp';
 import {ensureThumbnail} from '../server/photos.js';
 import {nativePhoto} from '../src/photos.js';
 import {mkdir,copyFile,writeFile,rm,readFile,readdir} from 'node:fs/promises';
@@ -68,9 +69,23 @@ await rm('dist',{recursive:true,force:true});
 await mkdir('dist/src',{recursive:true});
 for(const file of ['brand.svg','brand-mark.svg','favicon.jpg','brand-start.svg','winter-atelier.svg','winter-bow.svg'])await copyFile(file,'dist/'+file);
 
+// Standalone launch opens the shop, with current prices fetched on every start.
+const sizes=[180,192,512];
+for(const size of sizes){
+ const mark=await sharp('brand-mark.svg',{density:192}).resize(Math.round(size*.72)).png().toBuffer();
+ await sharp({create:{width:size,height:size,channels:3,background:'#09090b'}})
+   .composite([{input:mark,gravity:'center'}]).png().toFile('dist/hmg-'+size+'.png');
+}
+for(const lang of ['uk','pl']){
+ const manifest={id:'/',name:'Hugo Media',short_name:'Hugo Media',lang,start_url:'/'+lang,
+   scope:'/',display:'standalone',background_color:'#09090b',theme_color:'#09090b',
+   icons:sizes.map(size=>({src:'/hmg-'+size+'.png',sizes:size+'x'+size,type:'image/png'}))};
+ await writeFile('dist/shop-'+lang+'.webmanifest',JSON.stringify(manifest));
+}
+
 // Keep public URLs, ES module imports/exports, and the intro's classic-script behavior.
 // Transform minifies with a parser; it does not bundle, mangle properties, or remove code.
-const assets=['styles.css','intro.css','storefront.css',...await moduleFiles()];
+const assets=['styles.css','intro.css','storefront.css','mobile.css',...await moduleFiles()];
 let sourceBytes=0,outputBytes=0,sourceGzip=0,outputGzip=0;
 for(const file of assets){
  const source=await readFile(file,'utf8');
