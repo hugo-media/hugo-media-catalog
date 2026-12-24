@@ -292,9 +292,9 @@ export async function saveReview(review, picture) {
     purchased_model: String(review.purchased_model || "").trim(),
     text_uk: String(review.text_uk || ""),
     text_pl: String(review.text_pl || ""),
-    rating: Number(review.rating || 5),
+    rating: Number(review.rating),
     image_path: imagePath,
-    is_published: review.is_published !== false,
+    is_published: review.is_published === true,
   };
   if (
     !values.customer_name ||
@@ -302,6 +302,7 @@ export async function saveReview(review, picture) {
     values.purchased_model.length > 140 ||
     values.text_uk.length > 1200 ||
     values.text_pl.length > 1200 ||
+    !Number.isInteger(values.rating) ||
     values.rating < 1 ||
     values.rating > 5
   )

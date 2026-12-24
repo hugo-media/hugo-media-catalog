@@ -1,3 +1,4 @@
+import {photoCaption,proofLink,conditionNotice,deviceEvidence,feedbackLink,warrantyKind} from './trust.js';
 import {buyingInfo,watchControls,showDrops,toggleWatch} from './buying.js';
 import {zoomPhoto,priceFeedback,imageLoading} from './gestures.js';
 import {mobileInterface,tabMemory,glyph} from './mobile-shop.js';
@@ -787,9 +788,9 @@ import {
     purposeEditing: "Для монтажу",
     purposeGaming: "Для ігор",
     purposeTravel: "Для роботи в дорозі",
-    benefitTested: "Повністю перевірено",
+    benefitTested: "Перевірено (внутрішня позначка)",
     benefitMetal: "Металевий корпус",
-    benefitBattery: "Хороша автономність",
+    benefitBattery: "Хороша автономність (внутрішня позначка)",
     benefitKeyboard: "Підсвітка клавіатури",
     benefitTouch: "Сенсорний екран",
     benefitLight: "Легкий корпус",
@@ -842,7 +843,7 @@ import {
     trustDelivery: "Доставка",
     trustDeliveryText: "Надсилаємо InPost або DPD. Умови та адресу погодимо перед відправленням.",
     trustInspection: "Перевірка",
-    trustInspectionText: "Перевіряємо техніку перед відправленням. Живі фото й огляд шукай у Telegram-пості товару.",
+    trustInspectionText: "Перевіряємо техніку перед відправленням. До замовлення можна попросити в менеджера фото конкретного пристрою й наявні результати перевірки.",
     trustReturns: "Повернення й обмін",
     trustReturnsText: "Гарантійний випадок: пропонуємо заміну, іншу модель за погодженням із покупцем або повернення сплаченої суми. Якщо ціна альтернативної моделі відрізняється, доплату або повернення різниці погоджуємо окремо. Діагностика й виконання зобов’язання разом займають до 14 календарних днів від отримання нами пристрою.\nЗаконні права споживача діють незалежно від добровільної гарантії. При розірванні договору через невідповідність товару договору за передбачених законом підстав продавець повертає ціну без зволікання, не пізніше 14 днів від отримання товару або підтвердження його відправлення.\nДля дистанційного договору між підприємцем і споживачем, за відсутності законного винятку, покупець може заявити про відмову без пояснення причин протягом 14 днів від отримання товару. Товар потрібно відправити назад протягом 14 днів від заяви. Оплату, включно з вартістю найдешевшої стандартної доставки, повертають протягом 14 днів від отримання заяви, тим самим способом, якщо інше не погоджено без додаткових витрат. Якщо продавець не запропонував забрати товар самостійно, він може затримати повернення до отримання товару або доказу відправлення — залежно від того, що станеться раніше.\nЩоб погодити передачу пристрою та отримати адресу, зверніться в Telegram @HGM_Manager. Цей опис не обмежує обов’язкових прав покупця.",
     purchasedModel: "Придбана модель",
@@ -885,9 +886,9 @@ import {
     purposeEditing: "Do montażu",
     purposeGaming: "Do gier",
     purposeTravel: "Do pracy w podróży",
-    benefitTested: "W pełni sprawdzony",
+    benefitTested: "Sprawdzono (oznaczenie wewnętrzne)",
     benefitMetal: "Metalowa obudowa",
-    benefitBattery: "Dobra bateria",
+    benefitBattery: "Dobra bateria (oznaczenie wewnętrzne)",
     benefitKeyboard: "Podświetlana klawiatura",
     benefitTouch: "Ekran dotykowy",
     benefitLight: "Lekka obudowa",
@@ -940,7 +941,7 @@ import {
     trustDelivery: "Dostawa",
     trustDeliveryText: "Wysyłamy przez InPost lub DPD. Warunki i adres ustalimy przed wysyłką.",
     trustInspection: "Sprawdzenie",
-    trustInspectionText: "Sprawdzamy sprzęt przed wysyłką. Zdjęcia i prezentację znajdziesz w poście produktu na Telegramie.",
+    trustInspectionText: "Sprawdzamy sprzęt przed wysyłką. Przed zamówieniem możesz poprosić o zdjęcia konkretnego egzemplarza i dostępne wyniki kontroli.",
     trustReturns: "Zwroty i wymiany",
     trustReturnsText: "W przypadku objętym gwarancją proponujemy wymianę, inny model uzgodniony z kupującym lub zwrot zapłaconej kwoty. Jeżeli cena alternatywnego modelu jest inna, dopłatę lub zwrot różnicy uzgadniamy osobno. Diagnostyka i wykonanie zobowiązania łącznie trwają do 14 dni kalendarzowych od otrzymania sprzętu.\nUstawowe prawa konsumenta są niezależne od dobrowolnej gwarancji. Przy odstąpieniu od umowy z powodu niezgodności towaru z umową, gdy zachodzą ustawowe przesłanki, sprzedawca zwraca cenę niezwłocznie, nie później niż w ciągu 14 dni od otrzymania towaru lub dowodu jego odesłania.\nPrzy umowie zawartej na odległość między przedsiębiorcą a konsumentem, jeśli nie zachodzi ustawowy wyjątek, kupujący może odstąpić bez podania przyczyny w ciągu 14 dni od otrzymania towaru. Towar należy odesłać w ciągu 14 dni od odstąpienia. Zwrot płatności, w tym kosztu najtańszej standardowej dostawy, następuje w ciągu 14 dni od otrzymania oświadczenia, tą samą metodą, chyba że uzgodniono inną bez dodatkowych kosztów. Jeżeli sprzedawca nie zaproponował odbioru towaru, może wstrzymać zwrot do otrzymania towaru lub dowodu odesłania — zależnie od tego, co nastąpi wcześniej.\nAby uzgodnić przekazanie sprzętu i otrzymać adres, skontaktuj się przez Telegram @HGM_Manager. Ten opis nie ogranicza obowiązkowych praw kupującego.",
     purchasedModel: "Kupiony model",
@@ -1385,6 +1386,8 @@ import {
         catalog: t("destCatalog"),
         telegram_contact: t("destContact"),
         telegram_product: t("destProduct"),
+        telegram_proof: lang==="uk"?"Запит фото й перевірки":"Prośba o zdjęcia i kontrolę",
+        telegram_feedback: lang==="uk"?"Залишити відгук":"Prześlij opinię",
         telegram_price_watch: lang==="uk"?"Стеження за ціною":"Obserwacja ceny",
         telegram_reserve: lang==="uk"?"Бронювання":"Rezerwacja",
         telegram_order: t("destOrder"),
@@ -2295,8 +2298,8 @@ import {
   }
   function reviewsBlock(limit = 6) {
     const list = reviews.filter((r) => r.is_published).slice(0, limit);
-    if (!list.length) return "";
-    return `<section class="hp-home-section"><div class="hp-section-title"><h2>${t("customerReviews")}</h2></div><div class="hp-review-grid">${list.map((r) => `<article class="hp-review">${r.image_path ? `<a class="hp-review-image" href="${esc(db.photoUrl(r.image_path))}" target="_blank" rel="noopener noreferrer" aria-label="${esc(t("reviewPhoto"))}: ${esc(r.customer_name)}"><img src="${esc(db.photoUrl(r.image_path))}" alt="${esc(t("reviewPhoto"))}: ${esc(r.customer_name)}" loading="lazy"></a>` : ""}<div class="hp-stars" aria-label="${r.rating}/5">${"★".repeat(r.rating)}${"☆".repeat(5 - r.rating)}</div>${(lang === "uk" ? r.text_uk : r.text_pl) || r.text_uk || r.text_pl ? `<p>${esc((lang === "uk" ? r.text_uk : r.text_pl) || r.text_uk || r.text_pl)}</p>` : ""}<b>${esc(r.customer_name)}</b>${r.purchased_model ? `<small class="hp-review-model">${t("purchasedModel")}: ${esc(r.purchased_model)}</small>` : ""}</article>`).join("")}</div></section>`;
+    if (!list.length) return view==='home'?feedbackLink(lang,icon,esc):"";
+    return `<section class="hp-home-section hm-shop-reviews" id="hm-shop-reviews" tabindex="-1"><div class="hp-section-title"><h2>${lang==="uk"?"Відгуки про магазин":"Opinie o sklepie"}</h2></div><div class="hp-review-grid">${list.map((r) => `<article class="hp-review">${r.image_path ? `<a class="hp-review-image" href="${esc(db.photoUrl(r.image_path))}" target="_blank" rel="noopener noreferrer" aria-label="${esc(t("reviewPhoto"))}: ${esc(r.customer_name)}"><img src="${esc(db.photoUrl(r.image_path))}" alt="${esc(t("reviewPhoto"))}: ${esc(r.customer_name)}" loading="lazy"></a>` : ""}<div class="hp-stars" aria-label="${r.rating}/5">${"★".repeat(r.rating)}${"☆".repeat(5 - r.rating)}</div>${(lang === "uk" ? r.text_uk : r.text_pl) || r.text_uk || r.text_pl ? `<p>${esc((lang === "uk" ? r.text_uk : r.text_pl) || r.text_uk || r.text_pl)}</p>` : ""}<b>${esc(r.customer_name)}</b>${r.purchased_model ? `<small class="hp-review-model">${t("purchasedModel")}: ${esc(r.purchased_model)}</small>` : ""}</article>`).join("")}</div>${feedbackLink(lang,icon,esc)}</section>`;
   }
   function renderCompareDock() {
     let dock = q("#hp-compare-dock");
@@ -2326,13 +2329,13 @@ import {
       purchased_model: "",
       text_uk: "",
       text_pl: "",
-      rating: 5,
-      is_published: true,
+      rating: "",
+      is_published: false,
       image_path: "",
     };
     reviewImage = reviewImage ?? r.image_path;
     q("#hp-content").innerHTML =
-      `<button type="button" class="hp-back" data-view="reviews">${icon("arrow-left")}${t("reviewsTab")}</button><form class="hp-form" id="hp-review-form"><h2>${editReviewId ? t("edit") : t("addReview")}</h2><div class="hp-form-grid">${field("customer_name", t("customerName"), r.customer_name, "text", true)}${field("purchased_model", t("purchasedModel"), r.purchased_model || "", "text")}<label class="hp-field">${t("rating")}<select name="rating">${[5, 4, 3, 2, 1].map((v) => option(v, `${v} ★`, r.rating)).join("")}</select></label><label class="hp-field">${t("published")}<select name="is_published">${option("true", t("yes"), String(r.is_published))}${option("false", t("no"), String(r.is_published))}</select></label><label class="hp-field hp-wide">${t("reviewPhoto")}<input type="file" id="hp-review-upload" accept="image/jpeg,image/png,image/webp"><div id="hp-review-preview">${reviewImage ? `<img src="${esc(pictureUrl(reviewImage))}" alt="${t("reviewPhoto")}"><button type="button" id="hp-remove-review-photo">${t("remove")}</button>` : ""}</div></label><label class="hp-field">${t("reviewUk")}<textarea name="text_uk" maxlength="1200">${esc(r.text_uk)}</textarea></label><label class="hp-field">${t("reviewPl")}<textarea name="text_pl" maxlength="1200">${esc(r.text_pl)}</textarea></label></div><div class="hp-form-actions"><button type="button" class="hp-button" data-view="reviews">${t("cancel")}</button><button type="submit" class="hp-button hp-primary">${t("save")}</button></div></form>`;
+      `<button type="button" class="hp-back" data-view="reviews">${icon("arrow-left")}${t("reviewsTab")}</button><form class="hp-form" id="hp-review-form"><h2>${editReviewId ? t("edit") : t("addReview")}</h2><p class="hp-muted">${lang==='uk'?'Вкажи оцінку покупця. Перед публікацією отримай згоду та приховай на фото контакти, адреси й номери замовлень.':'Wpisz ocenę klienta. Przed publikacją uzyskaj zgodę i zakryj na zdjęciu dane kontaktowe, adresy i numery zamówień.'}</p><div class="hp-form-grid">${field("customer_name", t("customerName"), r.customer_name, "text", true)}${field("purchased_model", t("purchasedModel"), r.purchased_model || "", "text")}<label class="hp-field">${t("rating")}<select name="rating" required>${option("",lang==='uk'?'Оцінка від покупця':'Ocena od kupującego',r.rating)}${[5, 4, 3, 2, 1].map((v) => option(v, `${v} ★`, r.rating)).join("")}</select></label><label class="hp-field">${t("published")}<select name="is_published">${option("true", t("yes"), String(r.is_published))}${option("false", t("no"), String(r.is_published))}</select></label><label class="hp-field hp-wide">${t("reviewPhoto")}<input type="file" id="hp-review-upload" accept="image/jpeg,image/png,image/webp"><div id="hp-review-preview">${reviewImage ? `<img src="${esc(pictureUrl(reviewImage))}" alt="${t("reviewPhoto")}"><button type="button" id="hp-remove-review-photo">${t("remove")}</button>` : ""}</div></label><label class="hp-field">${t("reviewUk")}<textarea name="text_uk" maxlength="1200">${esc(r.text_uk)}</textarea></label><label class="hp-field">${t("reviewPl")}<textarea name="text_pl" maxlength="1200">${esc(r.text_pl)}</textarea></label></div><div class="hp-form-actions"><button type="button" class="hp-button" data-view="reviews">${t("cancel")}</button><button type="submit" class="hp-button hp-primary">${t("save")}</button></div></form>`;
     refreshIcons();
   }
   function photo(p, {priority=false, full=false}={}) {
@@ -2524,7 +2527,7 @@ import {
         ].filter((x) => x[1]),
         qty = stockQty(p),
         purposeCodes = csv(p.purposes),
-        benefitCodes = csv(p.benefits).filter(code=>code!=='tested'||!Object.entries(p).some(([k,v])=>k.startsWith('test')&&v==='issue')),
+        benefitCodes = csv(p.benefits).filter(code=>!['tested','battery'].includes(code)&&!(code==='gradeA'&&Object.entries(p).some(([k,v])=>k.startsWith('test')&&v==='issue'))),
         description = plainDescription(p[lang === "uk" ? "descUk" : "descPl"]),
         similar = products
           .filter(
@@ -2536,23 +2539,19 @@ import {
           )
           .sort((a, b) => Math.abs(effectivePrice(a) - effectivePrice(p)) - Math.abs(effectivePrice(b) - effectivePrice(p)))
           .slice(0, 3);
-      const conditionIndex=commonChoices.condition.indexOf(p.condition);
       const batteryText=localizedValue(p.battery||'');
       const batteryMatch=batteryText.match(/^(\d{1,3})(?:\s*[-–]\s*(\d{1,3}))?\s*%$/);
       const batteryLevel=batteryMatch&&Number(batteryMatch[1])<=100&&(!batteryMatch[2]||Number(batteryMatch[2])<=100)?Number(batteryMatch[1]):null;
-      const conditionMeter=conditionIndex>=0?`<span class="hm-condition-meter" aria-hidden="true">${Array.from({length:6},(_,i)=>`<i class="${i<[6,6,6,5,4,2][conditionIndex]?'is-filled':''}"></i>`).join('')}</span>`:'';
       const batteryMeter=batteryLevel!==null?`<span class="hm-battery-meter" aria-hidden="true"><i style="width:${batteryLevel}%"></i></span>`:'';
-      const trustPanel=`<section class="hm-purchase-trust" aria-label="${t('trustDetails')}">${p.warranty?`<div>${icon('shield-check')}<span><b>${t('warranty')}</b><small>${esc(localizedValue(p.warranty))}</small></span></div>`:''}<div>${icon('truck')}<span><b>${t('deliveryBenefit')}</b><small>${t('deliveryBenefitSub')}</small></span></div><div>${icon('message-circle')}<span><b>${lang==='uk'?'Консультація':'Doradztwo'}</b><small>${lang==='uk'?'Допоможемо підібрати техніку':'Pomożemy dobrać sprzęt'}</small></span></div></section>`;
       const productDescription = description ? `<section class="hm-product-description" id="hm-description"><h2>${lang==='uk'?'Опис':'Opis'}</h2><p class="hp-description">${esc(description)}</p></section>` : '';
 
       const availabilityLabel=lang==='uk'?'Повідомити про наявність':'Powiadom o dostępności';
       const mediaReviewLabel=lang==='uk'?'Фото та відеоогляд у Telegram':'Zdjęcia i prezentacja w Telegramie';
-      const mediaReviewHint=lang==='uk'?'Посилання на огляд ще не додано':'Nie dodano jeszcze linku do prezentacji';
       const mediaReviewUrl=productMediaUrl(p.telegramPost);
       const mediaReviewContent=icon('play-circle')+'<span>'+mediaReviewLabel+'</span>'+icon('arrow-up-right');
       const mediaReviewAction=mediaReviewUrl
         ? '<a class="hp-button hp-channel-button" href="'+esc(mediaReviewUrl)+'" target="_blank" rel="noopener noreferrer">'+mediaReviewContent+'</a>'
-        : '<button type="button" class="hp-button hp-channel-button" disabled aria-disabled="true" title="'+esc(mediaReviewHint)+'">'+mediaReviewContent+'</button>';
+        : proofLink(p,lang,icon,esc,true);
       const productPageUrl=location.origin+productPath(p,lang);
       const stockNotificationLink=p.status===5?telegramLink(availabilityRequestText(p,lang,productPageUrl)):'';
       const primaryAvailabilityAction=p.status===5
@@ -2572,11 +2571,8 @@ import {
       const info=buyingInfo(p,{products,lang,esc,money,specs:specs.slice(1),listed:benefitCodes.map(code=>t(benefitKey(code))),warranty:localizedValue(p.warranty||''),base:!selectedConfig(p).lines.length});
       const otherBenefits=benefitCodes.filter(code=>!info.facts.includes(t(benefitKey(code))));
       const orderSummary=`<section class="hm-order-summary">${configurationDetails}${priceBlock(p, true)}${info.savings}<div class="hp-detail-actions hp-detail-primary-actions">${primaryAvailabilityAction}</div>${selectedConfig(p).total!==effectivePrice(p)?`<p class="hp-muted hp-small">${lang==='uk'?'Ціна враховує вибрані опції.':'Cena uwzględnia wybrane opcje.'}</p>`:""}<div class="hm-checkout-actions"><div class="hp-detail-secondary-actions"><button type="button" class="hp-button hp-choice-button" data-add="${p.id}" ${p.status !== 0 || qty < 1 ? "disabled" : ""}>${icon(updateChoice?"refresh-cw":cart.includes(p.id)?"check":"shopping-bag")}${choiceLabel}</button><button type="button" class="hp-button" data-compare="${p.id}">${icon(compare.includes(p.id) ? "check" : "columns-2")}${t("compare")}</button><button type="button" class="hp-button" id="hp-share" aria-label="${t("share")}">${icon("share-2")}</button></div><p class="hp-muted hp-small">${lang==='uk'?'Комплектація й сума потраплять у повідомлення Telegram.':'Konfiguracja i suma trafią do wiadomości w Telegramie.'}</p></div></section>`;
-      const mobileMediaAction=mediaReviewUrl
-        ? `<a href="${esc(mediaReviewUrl)}" target="_blank" rel="noopener noreferrer" data-track-target="telegram_product" data-track-placement="product_mobile" aria-label="${esc(mediaReviewLabel)}">${icon("play-circle")}<span>${lang==='uk'?'Фото':'Zdjęcia'}</span></a>`
-        : `<button type="button" class="hp-mobile-media" disabled aria-disabled="true" aria-label="${esc(mediaReviewLabel)}" title="${esc(mediaReviewHint)}">${icon("play-circle")}<span>${lang==='uk'?'Фото':'Zdjęcia'}</span></button>`;
       content.innerHTML = `<div class="hp-detail-page"><button type="button" class="hp-back hp-detail-back" data-view="catalog">${icon("arrow-left")}${t("back")}</button>
-<section class="hp-detail-hero hm-compact-detail" data-detail-product="${p.id}"><header class="hm-detail-heading"><div class="hp-kicker">${displayBrand(p.brand)?esc(displayBrand(p.brand))+' · ':''}HUGO MEDIA</div><h1>${esc(productTitle(p))}</h1><p class="hp-detail-config">${esc(storefront.specSummary(p))}</p></header><div class="hm-detail-media"><div class="hp-gallery-panel"><div class="hp-gallery-head">${shop.heart(p,lang)}<span>${icon("camera")}${p.photoKind === "actual" ? t("productPhoto") : p.photoKind === "model" ? (lang === "uk" ? "Ілюстрація моделі" : "Zdjęcie modelu") : (lang === "uk" ? "Зображення товару" : "Zdjęcia produktu")}</span><span>HMG-${p.id.toString().padStart(3, "0")}</span></div>${photo(p,{full:true})}${p.images.length?`<button type="button" class="hp-button hm-gallery-expand" data-gallery-open>${icon("maximize-2")}${lang==="uk"?"Збільшити":"Powiększ"}</button>`:""}${p.images.length > 1 ? `<div class="hp-toprow hp-thumbs">${p.images.map((src, i) => `<button type="button" class="hp-button" data-image="${i}" aria-pressed="${i===0}" aria-label="${lang==="uk"?"Фото":"Zdjęcie"} ${i+1}"><img src="${esc(pictureUrl(src,true))}" loading="lazy" decoding="async" alt="${i + 1}"></button>`).join("")}</div>` : ""}</div><section class="hm-product-review">${mediaReviewAction}</section><section id="hm-full-specs" class="hp-detail-info-card hm-spec-details" aria-labelledby="hm-specs-title"><h2 id="hm-specs-title">${t('specTitle')}</h2><div class="hp-detailspec">${specs.map(([k,v])=>`<div><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('')}</div></section></div><div class="hm-product-overview"><div class="hp-detail-badges"><span class="hp-demo-status ${p.status === 2 || p.status === 4 || p.status === 5 ? "hp-badge-out" : ""}">${t("statuses")[p.status]}</span>${p.newArrival === "true" ? `<span class="hp-badge-new">${t("newArrival")}</span>` : ""}${p.bestseller === "true" ? `<span class="hp-badge-best">${t("bestseller")}</span>` : ""}${discountPercent(p) ? `<span class="hp-badge-sale">${discountBadge(p)}</span>` : ""}</div><div class="hp-stock ${p.status === 2 || p.status === 4 || p.status === 5 ? "hp-stock-unavailable" : qty === 1 ? "hp-stock-low" : ""}">${p.status === 1 || p.status === 2 || p.status === 5 ? t("statuses")[p.status] : p.status === 4 || qty < 1 ? t("outOfStock") : qty === 1 ? t("onlyOne") : `${qty} ${t("unitsLeft")}`}</div><div class="hm-buy-facts">${p.condition ? `<span><small>${t("conditionShort")}</small><b>${esc(localizedValue(p.condition))}</b>${conditionMeter}</span>` : ""}${p.warranty ? `<span><small>${t("warrantyShort")}</small><b>${esc(localizedValue(p.warranty))}</b></span>` : ""}${p.battery&&(batteryLevel!==null||p.cat===0)&&!/^(?:уточнюється|do ustalenia|unknown|не вказано|nie podano)$/i.test(localizedValue(p.battery))?`<span><small>${t("battery")}</small><b>${esc(localizedValue(p.battery))}</b>${batteryMeter}</span>`:""}${p.charger?`<span><small>${t("charger")}</small><b>${esc(chargerLabel(p.charger))}</b></span>`:""}</div>${configurationDetails ? descriptionBlock : ""}${orderSummary}${watchControls(p,lang,icon,readLocal)}${info.reasons}${trustPanel}${passport(p,lang)}${info.alternative}${configurationDetails ? "" : descriptionBlock}${purposeCodes.length ? `<div class="hp-purpose-tags">${purposeCodes.map((code) => `<span>${t(purposeKey(code))}</span>`).join("")}</div>` : ""}${otherBenefits.length ? `<div class="hp-benefit-list">${otherBenefits.map(code=>`<span>${icon('check-circle-2')}${t(benefitKey(code))}</span>`).join('')}</div>`:''}</div>
+<section class="hp-detail-hero hm-compact-detail" data-detail-product="${p.id}"><header class="hm-detail-heading"><div class="hp-kicker">${displayBrand(p.brand)?esc(displayBrand(p.brand))+' · ':''}HUGO MEDIA</div><h1>${esc(productTitle(p))}</h1><p class="hp-detail-config">${esc(storefront.specSummary(p))}</p></header><div class="hm-detail-media"><div class="hp-gallery-panel"><div class="hp-gallery-head">${shop.heart(p,lang)}${p.images.length?'<span>'+icon('camera')+esc(photoCaption(p,lang))+'</span>':''}<span>HMG-${p.id.toString().padStart(3, "0")}</span></div>${photo(p,{full:true})}${p.images.length?`<button type="button" class="hp-button hm-gallery-expand" data-gallery-open>${icon("maximize-2")}${lang==="uk"?"Збільшити":"Powiększ"}</button>`:""}${p.images.length > 1 ? `<div class="hp-toprow hp-thumbs">${p.images.map((src, i) => `<button type="button" class="hp-button" data-image="${i}" aria-pressed="${i===0}" aria-label="${lang==="uk"?"Фото":"Zdjęcie"} ${i+1}"><img src="${esc(pictureUrl(src,true))}" loading="lazy" decoding="async" alt="${i + 1}"></button>`).join("")}</div>` : ""}</div><section class="hm-product-review">${mediaReviewAction}</section><section id="hm-full-specs" class="hp-detail-info-card hm-spec-details" aria-labelledby="hm-specs-title"><h2 id="hm-specs-title">${t('specTitle')}</h2><div class="hp-detailspec">${specs.map(([k,v])=>`<div><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('')}</div></section></div><div class="hm-product-overview"><div class="hp-detail-badges"><span class="hp-demo-status ${p.status === 2 || p.status === 4 || p.status === 5 ? "hp-badge-out" : ""}">${t("statuses")[p.status]}</span>${p.newArrival === "true" ? `<span class="hp-badge-new">${t("newArrival")}</span>` : ""}${p.bestseller === "true" ? `<span class="hp-badge-best">${t("bestseller")}</span>` : ""}${discountPercent(p) ? `<span class="hp-badge-sale">${discountBadge(p)}</span>` : ""}</div><div class="hp-stock ${p.status === 2 || p.status === 4 || p.status === 5 ? "hp-stock-unavailable" : qty === 1 ? "hp-stock-low" : ""}">${p.status === 1 || p.status === 2 || p.status === 5 ? t("statuses")[p.status] : p.status === 4 || qty < 1 ? t("outOfStock") : qty === 1 ? t("onlyOne") : `${qty} ${t("unitsLeft")}`}</div><div class="hm-buy-facts">${p.condition ? `<span><small>${t("conditionShort")}</small><b>${esc(localizedValue(p.condition))}</b></span>` : ""}${p.warranty ? `<span class="hm-warranty-fact"><button type="button" data-jump-warranty aria-controls="hm-trust-warranty"><small>${warrantyKind(p.warranty)==='maker'?(lang==='uk'?'Гарантія виробника':'Gwarancja producenta'):t("warrantyShort")}</small><b>${esc(localizedValue(p.warranty))}${icon('chevron-right')}</b></button></span>` : ""}${p.battery&&(batteryLevel!==null||p.cat===0)&&!/^(?:уточнюється|do ustalenia|unknown|не вказано|nie podano)$/i.test(localizedValue(p.battery))?`<span><small>${t("battery")}</small><b>${esc(localizedValue(p.battery))}</b>${batteryMeter}</span>`:""}${p.charger?`<span><small>${t("charger")}</small><b>${esc(chargerLabel(p.charger))}</b></span>`:""}</div>${deviceEvidence(p,lang,icon,esc,!!mediaReviewUrl)}${configurationDetails ? descriptionBlock : ""}${orderSummary}${watchControls(p,lang,icon,readLocal)}<div id="hm-purchase-guide"></div>${info.reasons}${info.alternative}${configurationDetails ? "" : descriptionBlock}${purposeCodes.length ? `<div class="hp-purpose-tags">${purposeCodes.map((code) => `<span>${t(purposeKey(code))}</span>`).join("")}</div>` : ""}${otherBenefits.length ? `<div class="hp-benefit-list">${otherBenefits.map(code=>`<span>${icon('check-circle-2')}${t(benefitKey(code))}</span>`).join('')}</div>`:''}</div>
 
 
 </section>${reviewsBlock(3)}${similar.length ? `<section class="hp-home-section hp-similar-section"><div class="hp-section-title"><h2>${t("similar")}</h2></div><div class="hp-grid">${similar.map(productCard).join("")}</div></section>` : ""}</div>`;
@@ -2667,7 +2663,7 @@ import {
           ? `<div class="hp-cart-layout"><div>${items
               .map(
                 (p) =>
-                  `<div class="hp-cart-item">${photo(p)}<div class="hp-cart-text"><b>${esc(p.name)}</b><div class="hp-muted hp-small">HMG-${String(p.id).padStart(3, "0")}</div><strong>${money(effectivePrice(p) + bundleExtra(p.id))} zł${discountPercent(p) ? ` · ${discountBadge(p)}` : ""}</strong>${
+                  `<div class="hp-cart-item">${photo(p)}<div class="hp-cart-text"><b>${esc(p.name)}</b>${conditionNotice(p,lang)?`<button type="button" class="hm-condition-note" data-detail="${p.id}">${esc(conditionNotice(p,lang))} ↗︎</button>`:''}<div class="hp-muted hp-small">HMG-${String(p.id).padStart(3, "0")}</div><strong>${money(effectivePrice(p) + bundleExtra(p.id))} zł${discountPercent(p) ? ` · ${discountBadge(p)}` : ""}</strong>${
                     `<small>${selectedConfig(p).lines.map(l=>esc(l.label)+(l.pending?'':` +${money(l.price)} zł`)).join(' · ')}</small><button type="button" class="hp-button" data-detail="${p.id}">${lang==='uk'?'Змінити комплектацію':'Zmień konfigurację'}</button>`
                   }</div><button type="button" data-remove="${p.id}" aria-label="${t("remove")}: ${esc(p.name)}">${icon("x")}</button></div>`,
               )
@@ -2773,7 +2769,7 @@ import {
       telegramPost: "",
       quantity: "1",
       purposes: "",
-      benefits: "tested",
+      benefits: "",
       bundles: "",
     };
     const shareButtons = editId
@@ -2923,6 +2919,21 @@ import {
   }, true);
   root.addEventListener("click", async (e) => {
     if(root.classList.contains('hp-storefront')&&mobile.handle(e))return;
+    if(e.target.closest('[data-jump-warranty]')){
+      const terms=q('#hm-trust-warranty');
+      if(terms){
+        terms.open=true;
+        terms.querySelector('summary').focus({preventScroll:true});
+        terms.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+      }
+      return;
+    }
+    if(e.target.closest('[data-shop-reviews]')){
+      const target=q('#hm-shop-reviews');
+      target?.focus({preventScroll:true});
+      target?.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+      return;
+    }
     if(e.target.closest('[data-jump-config]')){const details=q('#hm-configuration-details');if(details)details.open=true;const panel=q('#hm-product-checkout');panel?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});panel?.focus({preventScroll:true});return;}
     const link = e.target.closest("a");
     if (link?.href?.includes("t.me"))
@@ -3268,6 +3279,8 @@ import {
           const p = products.find((p) => p.id === Number(b.dataset.duplicate));
           const clone={ ...p, id:null, status:3 };
           for(const k of [...evidenceKeys,...Object.keys(inspections)])delete clone[k];
+          clone.telegramPost='';
+          if(clone.photoKind!=='model')clone.photoKind='';
           clone.benefits=csv(p.benefits).filter(k=>k!=='tested').join(',');
           await db.saveProduct(clone,p.images);
           await refresh();

@@ -82,7 +82,7 @@ export function productIssues(p, now=Date.now()) {
  const issues=[...consistencyIssues(p),...productContentIssues(p)];
  if (!p.images?.length) issues.push('photos');
  else if(p.images.length===1)issues.push('singlePhoto');
- if(Number(p.cat)===0&&!String(p.battery||'').trim())issues.push('batteryMissing');
+ if(Number(p.cat)===0&&!String(p.battery||'').trim()&&!String(p.batteryHealth??'').trim())issues.push('batteryMissing');
  if(/уточню|do ustalenia|не вказано|nie podano/i.test(p.condition||''))issues.push('conditionUnknown');
  if (!/^https:\/\/t\.me\/h_m_g_pl\/\d+$/.test(p.telegramPost||'')) issues.push('post');
  if (!p.warranty) issues.push('warranty');

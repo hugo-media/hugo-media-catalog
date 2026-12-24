@@ -15,7 +15,7 @@ export const inspections = {
   testBattery:['Акумулятор','Akumulator']
 };
 
-export function passport(product,lang,editor=false,escape=s=>String(s).replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;')){
+export function passport(product,lang,editor=false,escape=s=>String(s).replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;'),inline=false){
   const pl=lang==='pl';
   const states={pass:pl?'Sprawne':'Справно',issue:pl?'Wykryto problem':'Виявлено проблему'};
   const rows=Object.entries(inspections).map(([field,names])=>{
@@ -43,12 +43,14 @@ export function passport(product,lang,editor=false,escape=s=>String(s).replaceAl
   if(!editor){
     if(!rows&&!measured)return '';
     const checked=validDay(product.checkedOn)&&product.checkedOn<=today?'<p>'+(pl?'Data kontroli':'Дата перевірки')+' · '+product.checkedOn+'</p>':'';
-    return '<section class="hm-passport"><h2>'+title+'</h2>'+checked+'<div class="hp-detailspec">'+measured+rows+'</div></section>';
+    return '<section class="hm-passport">'+(inline?'':'<h2>'+title+'</h2>'+checked)+'<div class="hp-detailspec">'+measured+rows+'</div></section>';
   }
   const input=(key,label,type,attrs='')=>'<label class="hp-field">'+label+'<input name="'+key+'" type="'+type+'" '+attrs+' value="'+escape(product[key]||'')+'"></label>';
   const date='max="'+today+'"';
   const market=pl?'Porównanie cen':'Порівняння цін';
-  return `<details class="hp-form-section hp-wide"><summary>${title}</summary>
+  return `<details class="hp-form-section hp-wide hm-proof-editor"><summary>${title}</summary>
+    <p>${pl?'Opisz ślady użytkowania, naprawy i ewentualne wady. Nie dodawaj danych klientów ani numerów seryjnych.':'Опиши сліди використання, ремонти та недоліки. Не додавай дані клієнтів чи серійні номери.'}</p>
+    <div class="hp-form-grid">${['wearUk','wearPl'].map((key,i)=>'<label class="hp-field">'+(pl?'Stan egzemplarza':'Особливості стану')+(i?' · PL':' · UA')+'<textarea name="'+key+'" maxlength="500" rows="3">'+escape(product[key]||'')+'</textarea></label>').join('')}</div>
     <p>${pl?'Wpisz tylko wyniki pomiarów. Puste pola pozostaną ukryte.':'Зазначай тільки результати діагностики. Порожні поля не видно покупцям.'}</p>
     <div class="hp-form-grid">${input('checkedOn',pl?'Data kontroli':'Дата перевірки','date',date)}${measured}${rows}</div>
     </details><details class="hp-form-section hp-wide"><summary>${market}</summary>
@@ -140,12 +142,13 @@ export function productSignals(events,products,lang,escape){
   for(const event of events){
     const id=Number(event.product_id);
     if(!id)continue;
-    if(!rows.has(id))rows.set(id,{views:0,likes:0,orders:0,media:0});
+    if(!rows.has(id))rows.set(id,{views:0,likes:0,orders:0,media:0,proof:0});
     const row=rows.get(id);
     if(event.event_type==='product_view')row.views++;
     if(event.event_type==='favorite_add')row.likes++;
     if(event.event_type==='telegram_click'&&event.destination==='telegram_order')row.orders++;
     if(event.event_type==='telegram_click'&&event.destination==='telegram_product')row.media++;
+    if(event.event_type==='telegram_click'&&event.destination==='telegram_proof')row.proof++;
     if(event.event_type==='compare_add'&&/^pair-\d+(-\d+)?$/.test(event.destination)){
       for(const other of event.destination.slice(5).split('-')){
         const pair=[id,Number(other)].sort((a,b)=>a-b).join('/');
@@ -155,12 +158,12 @@ export function productSignals(events,products,lang,escape){
   }
   const names=new Map(products.map(p=>[p.id,p.name]));
   const name=id=>escape(names.get(Number(id))||'HMG-'+id);
-  const items=[...rows].filter(([,r])=>r.views+r.likes+r.media+r.orders)
+  const items=[...rows].filter(([,r])=>r.views+r.likes+r.media+r.orders+r.proof)
     .sort((a,b)=>Number(!!a[1].orders)-Number(!!b[1].orders)||b[1].views-a[1].views);
   return `<section class="hp-stat-panel"><h3>${L('Інтерес до товарів','Zainteresowanie produktami')}</h3>
     <p>${L('Спочатку товари без переходів до замовлення. Огляд і замовлення рахуються за кліками в Telegram.','Najpierw produkty bez kliknięć zamówienia. Prezentacje i zamówienia według kliknięć w Telegramie.')}</p>
-    <div class="hp-table-scroll"><table><thead><tr>${[L('Товар','Produkt'),L('Перегляди','Odsłony'),L('Додали в обране','Dodania do ulubionych'),L('Огляд','Prezentacja'),L('До замовлення','Do zamówienia')].map(text=>'<th>'+text+'</th>').join('')}</tr></thead>
-    <tbody>${items.map(([id,r])=>`<tr><th>${name(id)}</th><td>${r.views}</td><td>${r.likes}</td><td>${r.media}</td><td>${r.orders}</td></tr>`).join('')}</tbody></table></div>
+    <div class="hp-table-scroll"><table><thead><tr>${[L('Товар','Produkt'),L('Перегляди','Odsłony'),L('Додали в обране','Dodania do ulubionych'),L('Огляд','Prezentacja'),L('Запит фото · кліки','Prośba o zdjęcia · kliknięcia'),L('До замовлення','Do zamówienia')].map(text=>'<th>'+text+'</th>').join('')}</tr></thead>
+    <tbody>${items.map(([id,r])=>`<tr><th>${name(id)}</th><td>${r.views}</td><td>${r.likes}</td><td>${r.media}</td><td>${r.proof}</td><td>${r.orders}</td></tr>`).join('')}</tbody></table></div>
     <h3>${L('Що порівнюють разом','Porównywane razem')}</h3>
     ${[...pairs].sort((a,b)=>b[1]-a[1]).slice(0,10).map(([pair,n])=>`<p>${pair.split('/').map(name).join(' ↔ ')} · ${n}</p>`).join('')||'—'}</section>`;
 }
