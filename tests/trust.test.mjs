@@ -4,21 +4,23 @@ import {fromRow,toRow,warsawDate} from '../src/core.js';
 import {productIssues} from '../src/enhancement-core.js';
 import {productSignals,passport} from '../src/shop-tools.js';
 import {eventRows} from '../src/sales-trial.js';
-import {photoCaption,photoRequest,proofLink,deviceEvidence,checkSummary,conditionNotice,proofQueue,purchaseGuide,feedbackLink,inviteReview} from '../src/trust.js';
+import {productMediaAction} from '../src/storefront.js';
+import {photoCaption,deviceEvidence,checkSummary,conditionNotice,proofQueue,purchaseGuide,feedbackLink,inviteReview} from '../src/trust.js';
 const p={id:82,brand:'HP',name:'HP test',price:1649,cat:0,status:0,quantity:'1',images:['photo.webp']};
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
 const noIcon=()=>'', c={lang:'uk',esc,icon:noIcon,localizedValue:s=>s,t:s=>s};
 const terms={payment:'Оплата <b>',inspection:'Перевірка',delivery:'InPost',returns:'Повернення',warranty:'Store terms'};
-test('requests use the correct device and locale, without creating an order',()=>{
+test('the only product media action opens its post, with no request or fallback for missing reviews',()=>{
  for(const lang of ['uk','pl']){
-  const url=new URL(photoRequest({...p,name:'HP & Foo #1'},lang));
-  assert.equal(url.origin+url.pathname,'https://t.me/HGM_Manager');
-  assert.match(url.searchParams.get('text'),/HP & Foo #1 · HMG-082/);
-  assert.ok(url.searchParams.get('text').includes('/'+lang+'/product/82-'));
-  assert.ok(url.searchParams.get('text').includes('SSD'));
-  assert.doesNotMatch(new URL(photoRequest({...p,cat:1},lang)).searchParams.get('text'),/SSD/);
-  const a=proofLink(p,lang,noIcon,esc,true);
-  assert.match(a,/telegram_proof/);assert.doesNotMatch(a,/disabled|telegram_order/);
+  for(const url of ['',null,'https://t.me/h_m_g_pl','https://t.me/other/34']){
+   assert.equal(productMediaAction(url,lang,noIcon,esc),'');
+  }
+  const action=productMediaAction('https://t.me/h_m_g_pl/1875?single',lang,noIcon,esc);
+  assert.ok(action.includes('href="https://t.me/h_m_g_pl/1875"'));
+  assert.ok(action.includes(lang==='uk'?'Фото та відеоогляд у Telegram':'Zdjęcia i prezentacja w Telegramie'));
+  assert.match(action,/data-track-target="telegram_product"/);
+  assert.doesNotMatch(action,/HGM_Manager|telegram_proof|disabled/);
+  assert.equal(deviceEvidence({...p,telegramPost:'https://t.me/h_m_g_pl/1875'},lang,noIcon,esc),'');
  }
 });
 test('photo origin is never inferred from a URL or the number of images',()=>{
@@ -29,16 +31,16 @@ test('photo origin is never inferred from a URL or the number of images',()=>{
  assert.equal(photoCaption({...p,photoKind:'actual',images:[]},'uk'),'');
 });
 test('empty diagnostic fields never produce a test report',()=>{
- assert.equal(deviceEvidence({...p,benefits:'tested',checkedOn:warsawDate()},'uk',noIcon,esc,false),'');
- assert.equal(deviceEvidence({...p,ssdHealth:'101',testPower:'no'},'pl',noIcon,esc,false),'');
- assert.doesNotMatch(deviceEvidence({...p,status:2},'uk',noIcon,esc,true),/telegram_proof/);
+ assert.equal(deviceEvidence({...p,benefits:'tested',checkedOn:warsawDate()},'uk',noIcon,esc),'');
+ assert.equal(deviceEvidence({...p,ssdHealth:'101',testPower:'no'},'pl',noIcon,esc),'');
+ assert.doesNotMatch(deviceEvidence({...p,status:2},'uk',noIcon,esc),/telegram_proof/);
 });
 test('issues remain visible with a closed report and bilingual notes round trip safely',()=>{
  const built=fromRow(toRow({...p,wearUk:'Є слід <script>',wearPl:'Rysa',testAudio:'issue',testWifi:'pass',caseScore:7,checkedOn:warsawDate()}));
- const uk=deviceEvidence(built,'uk',noIcon,esc,true);
+ const uk=deviceEvidence(built,'uk',noIcon,esc);
  assert.match(uk,/hm-caution.*Звук.*<details.* open>/s);
  assert.match(uk,/&lt;script>/);assert.doesNotMatch(uk,/<script>|Rysa/);
- const pl=deviceEvidence(built,'pl',noIcon,esc,true);
+ const pl=deviceEvidence(built,'pl',noIcon,esc);
  assert.match(pl,/Rysa/);assert.match(pl,/Dźwięk/);
  assert.ok(conditionNotice(built,'pl').includes('Dźwięk'));
  assert.ok(passport(built,'uk',true).includes('&lt;script>'));

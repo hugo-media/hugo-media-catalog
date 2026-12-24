@@ -87,6 +87,12 @@ export function productMediaUrl(value) {
   const normalized=normalizeTelegramPost(value);
   return /^https:\/\/t\.me\/h_m_g_pl\/\d+$/.test(normalized||'') ? normalized : null;
 }
+export function productMediaAction(value,lang,icon,esc) {
+  const url=productMediaUrl(value);
+  if(!url)return '';
+  const label=lang==='pl'?'Zdjęcia i prezentacja w Telegramie':'Фото та відеоогляд у Telegram';
+  return `<div class="hm-product-review"><a class="hp-button hp-channel-button" href="${esc(url)}" target="_blank" rel="noopener noreferrer" data-track-target="telegram_product" data-track-placement="product">${icon('play-circle')}<span>${label}</span>${icon('arrow-up-right')}</a></div>`;
+}
 export function displayBrand(value) {
   const text=String(value??'').trim();
   return text && !text.split(/\s*\/\s*/).every(part=>/^(?:не вказано|не указано|nie podano|unknown|not specified|—|-)$/i.test(part.trim())) ? text : '';

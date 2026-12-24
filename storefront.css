@@ -1991,9 +1991,8 @@ a.hp-category[aria-current="page"]{background:#eee8ff;color:#6545ad}
 @media(max-width:760px){
  #hugo-preview.hp-storefront.hp-detail-mode .hm-compact-detail{grid-template-columns:minmax(0,1fr);grid-template-areas:"media" "heading" "overview";grid-template-rows:auto;gap:20px}
  #hugo-preview.hp-storefront.hp-detail-mode .hm-detail-media{display:contents}
- #hugo-preview.hp-storefront.hp-detail-mode .hm-compact-detail{grid-template-areas:"gallery" "review" "heading" "overview" "specs"}
+ #hugo-preview.hp-storefront.hp-detail-mode .hm-compact-detail{grid-template-areas:"gallery" "heading" "overview" "specs"}
  #hugo-preview.hp-storefront.hp-detail-mode .hm-detail-media>.hp-gallery-panel{grid-area:gallery;padding:14px;border-radius:22px}
- #hugo-preview.hp-storefront.hp-detail-mode .hm-detail-media>.hm-product-review{grid-area:review;margin:-10px 0 0}
  #hugo-preview.hp-storefront.hp-detail-mode .hm-detail-media>.hm-spec-details{grid-area:specs;margin:4px 0 0}
  #hugo-preview.hp-storefront.hp-detail-mode .hm-compact-detail .hp-gallery-panel .hp-photo{height:280px;padding:12px}
  #hugo-preview.hp-storefront.hp-detail-mode .hm-compact-detail .hm-detail-heading h1{font-size:32px;margin:8px 0 12px}
@@ -2168,7 +2167,6 @@ a.hp-category[aria-current="page"]{background:#eee8ff;color:#6545ad}
  #hugo-preview.hp-storefront.hp-detail-mode .hm-product-overview{order:2}
  #hugo-preview.hp-storefront.hp-detail-mode .hm-detail-media>.hp-gallery-panel{display:block!important;width:100%;min-width:0}
  #hugo-preview.hp-storefront.hp-detail-mode .hm-compact-detail .hp-gallery-panel .hp-photo{display:flex!important;align-items:center;justify-content:center;height:280px!important;min-height:240px;width:100%;overflow:hidden}
- #hugo-preview.hp-storefront.hp-detail-mode .hm-detail-media>.hm-product-review{margin:12px 0 0}
 }
 
 /* Restore Telegram brand color and prioritize the store entry. */
@@ -2422,12 +2420,11 @@ a.hp-category[aria-current="page"]{background:#eee8ff;color:#6545ad}
  #hugo-preview.hp-storefront:not(.hp-start-mode) .hm-catalog-about{margin:0}
  #hugo-preview.hp-storefront .hp-quiz .hp-form-actions{background:transparent;box-shadow:none}
  #hugo-preview.hp-storefront .hp-quiz .hp-form-actions .hp-button{margin:0}
- #hugo-preview.hp-storefront.hp-detail-mode .hm-compact-detail{display:grid!important;grid-template-areas:"heading" "gallery" "review" "overview" "specs";grid-template-columns:minmax(0,1fr);gap:14px}
+ #hugo-preview.hp-storefront.hp-detail-mode .hm-compact-detail{display:grid!important;grid-template-areas:"heading" "gallery" "overview" "specs";grid-template-columns:minmax(0,1fr);gap:14px}
  #hugo-preview.hp-storefront.hp-detail-mode .hm-compact-detail .hm-detail-media{display:contents!important}
  #hugo-preview.hp-storefront.hp-detail-mode .hm-compact-detail .hm-detail-heading{grid-area:heading}
  #hugo-preview.hp-storefront.hp-detail-mode .hm-compact-detail .hm-detail-heading h1{font-size:26px;margin:4px 0 7px}
  #hugo-preview.hp-storefront.hp-detail-mode .hm-compact-detail .hp-gallery-panel .hp-photo{height:clamp(185px,57vw,295px)!important}
- #hugo-preview.hp-storefront.hp-detail-mode .hm-compact-detail .hm-product-review{margin:0}
  #hugo-preview.hp-storefront.hp-detail-mode .hp-detail-back{padding:0;min-height:38px}
 }
 @media(prefers-reduced-motion:reduce){

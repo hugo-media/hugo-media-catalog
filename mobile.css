@@ -458,7 +458,7 @@ html.hm-sheet-open,html.hm-sheet-open body{overflow:hidden;overscroll-behavior:n
 #hugo-preview .hp-field[hidden]{display:none!important}
 
 /* Device evidence and purchase terms */
-#hugo-preview.hp-storefront :is(.hm-guide,.hm-evidence,.hm-wear,.hm-caution,.hm-lot,.hm-proof-link,.hm-shop-reviews,.hm-feedback){
+#hugo-preview.hp-storefront :is(.hm-guide,.hm-evidence,.hm-wear,.hm-caution,.hm-lot,.hm-shop-reviews,.hm-feedback){
   min-width:0;max-width:100%;overflow-wrap:anywhere;letter-spacing:normal;text-align:start
 }
 #hugo-preview.hp-storefront .hm-guide{margin:24px 0 16px;color:#f5f5f7;width:100%}
@@ -474,7 +474,7 @@ html.hm-sheet-open,html.hm-sheet-open body{overflow:hidden;overscroll-behavior:n
 #hugo-preview.hp-storefront :is(.hm-guide-list,.hm-evidence) :is(b,small){display:block;font:inherit;white-space:normal}
 #hugo-preview.hp-storefront :is(.hm-guide-list,.hm-evidence) small{font-weight:400;font-size:14px;color:#babac5;margin:3px 0 0}
 #hugo-preview.hp-storefront :is(.hm-guide-list,.hm-evidence) summary::-webkit-details-marker{display:none}
-#hugo-preview.hp-storefront :is(.hm-guide-list,.hm-evidence,.hm-proof-link,.hm-feedback,.hm-caution) svg{height:20px;width:20px;color:#c7afff;flex:none}
+#hugo-preview.hp-storefront :is(.hm-guide-list,.hm-evidence,.hm-feedback,.hm-caution) svg{height:20px;width:20px;color:#c7afff;flex:none}
 #hugo-preview.hp-storefront :is(.hm-guide-list,.hm-evidence) svg:last-child{width:18px;height:18px;color:#aaa9b4}
 #hugo-preview.hp-storefront :is(.hm-guide-list details,.hm-evidence)[open]>summary svg:last-child{transform:rotate(180deg)}
 #hugo-preview.hp-storefront .hm-guide .hm-manager{grid-template-columns:38px minmax(0,1fr) 18px;padding:17px 0}
@@ -489,8 +489,8 @@ html.hm-sheet-open,html.hm-sheet-open body{overflow:hidden;overscroll-behavior:n
 #hugo-preview.hp-storefront .hm-wear p{white-space:pre-line;font-size:16px;line-height:1.5;margin:5px 0 0;color:#d1d1db}
 #hugo-preview.hp-storefront .hm-caution{display:flex;align-items:center;gap:10px;background:#3d2223;color:#ffbbb8}
 #hugo-preview.hp-storefront .hm-caution svg{color:#ffaaa5}
-#hugo-preview.hp-storefront :is(.hm-proof-link,.hm-feedback){min-height:48px;display:inline-flex;align-items:center;gap:9px;color:#cfbaff;font-size:15px;text-decoration:none;font-weight:550;line-height:1.4;padding:10px 0;margin-top:5px}
-#hugo-preview.hp-storefront :is(.hm-proof-link,.hm-feedback) svg:last-child{width:16px;height:16px}
+#hugo-preview.hp-storefront .hm-feedback{min-height:48px;display:inline-flex;align-items:center;gap:9px;color:#cfbaff;font-size:15px;text-decoration:none;font-weight:550;line-height:1.4;padding:10px 0;margin-top:5px}
+#hugo-preview.hp-storefront .hm-feedback svg:last-child{width:16px;height:16px}
 #hugo-preview.hp-storefront :is(.hm-shop-reviews,.hm-guide-list details,.hm-evidence){scroll-margin-top:106px;scroll-margin-bottom:112px}
 #hugo-preview.hp-storefront .hm-shop-reviews .hp-review{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;min-width:0;overflow-wrap:anywhere}
 #hugo-preview.hp-storefront .hm-shop-reviews .hp-review p{color:#e0e0e8;font-size:16px;line-height:1.5;white-space:pre-line}
@@ -498,7 +498,7 @@ html.hm-sheet-open,html.hm-sheet-open body{overflow:hidden;overscroll-behavior:n
 #hugo-preview.hp-storefront .hm-shop-reviews .hp-review-image{width:100%;margin:0;border-radius:14px;background:#24242a}
 #hugo-preview.hp-storefront .hm-shop-reviews .hp-review-image img{object-fit:contain}
 #hugo-preview.hp-storefront :is(.hm-guide,.hm-evidence) :is(summary,a,button):focus-visible,
-#hugo-preview.hp-storefront :is(.hm-proof-link,.hm-feedback):focus-visible{outline:2px solid #c7afff;outline-offset:2px}
+#hugo-preview.hp-storefront .hm-feedback:focus-visible{outline:2px solid #c7afff;outline-offset:2px}
 @media(min-width:800px){
  #hugo-preview.hp-storefront #hm-home-terms .hm-guide{max-width:810px;margin:40px auto}
  #hugo-preview.hp-storefront .hm-shop-reviews .hp-review-grid:has(>.hp-review:only-child){grid-template-columns:minmax(0,780px)}

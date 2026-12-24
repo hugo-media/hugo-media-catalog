@@ -23,24 +23,6 @@ export function photoCaption(p,lang){
   if(p.photoKind==='model')return L('Ілюстрація моделі','Zdjęcie poglądowe');
   return L('Зображення товару','Zdjęcie produktu');
 }
-export function photoRequest(p,lang){
-  const L=locale(lang);
-  const message=[
-    L('Вітаю! Цікавить','Dzień dobry! Interesuje mnie')+' '+p.name+' · '+number(p)+'.',
-    L('Можна побачити фото саме того пристрою, який ви відправите? Покажіть, будь ласка, сліди використання, якщо вони є, і що входить у комплект.',
-      'Czy mogę zobaczyć zdjęcia egzemplarza, który Państwo wyślą? Proszę również pokazać ewentualne ślady użytkowania i zawartość zestawu.'),
-    p.cat===0?L('Якщо є результати перевірки екрана, батареї та SSD, надішліть їх, будь ласка.','Jeśli są dostępne, proszę o wyniki kontroli ekranu, baterii i SSD.'):
-      L('Чи є результати перевірки?','Czy są dostępne wyniki kontroli?'),
-    'https://www.hugomedia.pl'+productPath(p,lang)
-  ].join('\n');
-  return telegramLink(message);
-}
-export function proofLink(p,lang,icon,esc,asMain=false){
-  const L=locale(lang);
-  const title=asMain?L('Запросити фото в Telegram','Poproś o zdjęcia na Telegramie'):
-    L('Запросити фото й результати перевірки','Poproś o zdjęcia i wyniki kontroli');
-  return '<a class="'+(asMain?'hp-button hp-channel-button':'hm-proof-link')+'" href="'+esc(photoRequest(p,lang))+'" target="_blank" rel="noopener noreferrer" data-track-target="telegram_proof" data-track-placement="product">'+icon('camera')+'<span>'+title+'</span>'+icon('arrow-up-right')+'</a>';
-}
 export function conditionNotice(p,lang){
   const L=locale(lang);
   const names=Object.keys(inspections).filter(k=>p[k]==='issue').map(k=>inspections[k][lang==='pl'?1:0]);
@@ -54,7 +36,7 @@ export function checkSummary(p){
   const dated=validDay(p.checkedOn)&&p.checkedOn<=warsawDate();
   return {issues,metrics,tests,dated};
 }
-export function deviceEvidence(p,lang,icon,esc,hasPost){
+export function deviceEvidence(p,lang,icon,esc){
   const L=locale(lang);
   const note=String((lang==='pl'?p.wearPl:p.wearUk)||p.wearUk||p.wearPl||'').trim();
   const {issues,tests,metrics,dated}=checkSummary(p);
@@ -65,9 +47,8 @@ export function deviceEvidence(p,lang,icon,esc,hasPost){
   const multiple=multipleUnits(p)&&(note||report||p.photoKind==='actual'||p.photoKind==='mixed');
   return (note?'<div class="hm-wear"><b>'+L('Особливості стану','Stan egzemplarza')+'</b><p>'+esc(note)+'</p></div>':'')
     +(warning?'<p class="hm-caution">'+icon('circle-alert')+'<span><b>'+L('Виявлено проблему','Wykryto problem')+'</b> · '+esc(warning)+'</span></p>':'')
-    +(multiple?'<p class="hm-lot">'+L('У наявності кілька пристроїв. Уточни стан і попроси фото свого екземпляра.','Dostępnych jest kilka sztuk. Zapytaj o stan i zdjęcia swojego egzemplarza.')+'</p>':'')
-    +(report?'<details id="hm-device-report" class="hm-evidence"'+(warning?' open':'')+'><summary>'+icon('clipboard-list')+'<span><b>'+L('Паспорт перевірки HUGO','Kontrola HUGO')+'</b><small>'+info+(dated?' · '+esc(p.checkedOn):'')+'</small></span>'+icon('chevron-down')+'</summary>'+report+'</details>':'')
-    +(hasPost&&availableProduct(p)?proofLink(p,lang,icon,esc):'');
+    +(multiple?'<p class="hm-lot">'+L('У наявності кілька пристроїв. Уточни стан свого екземпляра.','Dostępnych jest kilka sztuk. Zapytaj o stan swojego egzemplarza.')+'</p>':'')
+    +(report?'<details id="hm-device-report" class="hm-evidence"'+(warning?' open':'')+'><summary>'+icon('clipboard-list')+'<span><b>'+L('Паспорт перевірки HUGO','Kontrola HUGO')+'</b><small>'+info+(dated?' · '+esc(p.checkedOn):'')+'</small></span>'+icon('chevron-down')+'</summary>'+report+'</details>':'');
 }
 
 export function sellerCard(p,lang,icon,esc){
