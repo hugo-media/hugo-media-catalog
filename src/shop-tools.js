@@ -1,3 +1,5 @@
+import {warsawDate} from './core.js';
+import {validDay} from './value.js';
 import {renderTabs,glyph} from './mobile-shop.js';
 
 export const inspections = {
@@ -8,10 +10,12 @@ export const inspections = {
   testStorage:['Накопичувач','Dysk'],
   testAudio:['Звук','Dźwięk'],
   testPower:['Заряджання','Ładowanie'],
+  testPorts:['Порти','Porty'],
+  testCooling:['Охолодження','Chłodzenie'],
   testBattery:['Акумулятор','Akumulator']
 };
 
-export function passport(product,lang,editor=false){
+export function passport(product,lang,editor=false,escape=s=>String(s).replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;')){
   const pl=lang==='pl';
   const states={pass:pl?'Sprawne':'Справно',issue:pl?'Wykryto problem':'Виявлено проблему'};
   const rows=Object.entries(inspections).map(([field,names])=>{
@@ -24,10 +28,37 @@ export function passport(product,lang,editor=false){
     }
     return Object.hasOwn(states,result)?`<div><span>${name}</span><b class="hm-test-${result}">${states[result]}</b></div>`:'';
   }).join('');
-  if(!rows)return '';
+  const metrics=[
+    ['caseScore',pl?'Stan obudowy':'Стан корпусу',10],
+    ['batteryHealth',pl?'Kondycja baterii':'Здоров’я батареї',100],
+    ['ssdHealth',pl?'Kondycja SSD':'Здоров’я SSD',100]
+  ];
+  const today=warsawDate();
+  const measured=metrics.map(([key,label,max])=>{
+    const v=String(product[key]??'').trim(),unit=max===10?'/10':'%';
+    if(editor)return '<label class="hp-field">'+label+' '+unit+'<input type="number" step="1" min="0" max="'+max+'" name="'+key+'" value="'+escape(v)+'"></label>';
+    return /^\d{1,3}$/.test(v)&&Number(v)<=max?'<div class="hm-health"><span>'+label+'</span><b>'+Number(v)+unit+'</b><meter min="0" max="'+max+'" value="'+Number(v)+'" aria-label="'+label+'"></meter></div>':'';
+  }).join('');
   const title=pl?'Kontrola HUGO':'Паспорт перевірки HUGO';
-  return editor?`<details class="hp-form-section hp-wide"><summary>${title}</summary><div class="hp-form-grid">${rows}</div></details>`
-    :`<section class="hm-passport"><h2>${title}</h2><div class="hp-detailspec">${rows}</div></section>`;
+  if(!editor){
+    if(!rows&&!measured)return '';
+    const checked=validDay(product.checkedOn)&&product.checkedOn<=today?'<p>'+(pl?'Data kontroli':'Дата перевірки')+' · '+product.checkedOn+'</p>':'';
+    return '<section class="hm-passport"><h2>'+title+'</h2>'+checked+'<div class="hp-detailspec">'+measured+rows+'</div></section>';
+  }
+  const input=(key,label,type,attrs='')=>'<label class="hp-field">'+label+'<input name="'+key+'" type="'+type+'" '+attrs+' value="'+escape(product[key]||'')+'"></label>';
+  const date='max="'+today+'"';
+  const market=pl?'Porównanie cen':'Порівняння цін';
+  return `<details class="hp-form-section hp-wide"><summary>${title}</summary>
+    <p>${pl?'Wpisz tylko wyniki pomiarów. Puste pola pozostaną ukryte.':'Зазначай тільки результати діагностики. Порожні поля не видно покупцям.'}</p>
+    <div class="hp-form-grid">${input('checkedOn',pl?'Data kontroli':'Дата перевірки','date',date)}${measured}${rows}</div>
+    </details><details class="hp-form-section hp-wide"><summary>${market}</summary>
+    <p>${pl?'Porównaj tę samą wersję i stan. Oszczędność pokażemy przez 7 dni od weryfikacji.':'Порівнюй однакову комплектацію і стан. Економію показуємо протягом 7 днів із дати перевірки.'}</p>
+    <div class="hp-form-grid">
+    ${input('marketPrice',pl?'Cena oferty, zł':'Ціна пропозиції, zł','number','min="0.01" max="10000000" step="0.01"')}
+    ${input('marketDate',pl?'Data weryfikacji':'Дата звірки','date',date)}
+    ${input('marketSource',pl?'Publiczny adres oferty':'Публічне посилання на пропозицію','url','maxlength="500" placeholder="https://"')}
+    <label class="hp-field">${pl?'Status':'Статус'}<select name="marketMatched"><option value="">${pl?'Ukryte':'Приховано'}</option>
+    <option value="true" ${product.marketMatched==='true'?'selected':''}>${pl?'Ta sama konfiguracja i stan, sprawdzono':'Звірено комплектацію та стан'}</option></select></label></div></details>`;
 }
 
 export function setupShop({root,readLocal,writeLocal,icon,recordEvent,pictureUrl,getProduct}){

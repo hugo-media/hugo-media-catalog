@@ -1,10 +1,11 @@
+import {evidenceKeys,validateEvidence} from './value.js';
 import {DEVICE_SPEC_KEYS,deviceTypeChoices,parseCustomSpecs,resolveDeviceType} from './device-fields.js';
 export const UPGRADES = {ram16:{group:'ram',target:16},ram32:{group:'ram',target:32},ssd512:{group:'ssd',target:512},ssd1024:{group:'ssd',target:1024}};
 export const TABLE = 'hmg_catalog_products';
 export const BUCKET = 'hmg-catalog-photos';
 export const MAX_IMAGES = 8;
 export const PROMOTION_KEYS = ['promoStartAt','promoEndAt','promoHome','promoTitleUk','promoTitlePl','promoBundle'];
-export const SPEC_KEYS = [...DEVICE_SPEC_KEYS,'cpu','generation','ram','ssd','extraStorageType','extraStorageCapacity','extraStorageUnit','gpu','screen','battery','os','type','resolution','hz','sim','gps','lte','compatibility','noise','bluetooth','weight','dimensions','newArrival','bestseller','discount','salePrice','telegramPost','quantity','seoTitleUk','seoTitlePl','seoDescriptionUk','seoDescriptionPl','purposes','benefits','bundles','charger','photoKind','testDisplay','testInput','testCamera','testWifi','testStorage','testAudio','testPower','testBattery',...PROMOTION_KEYS,...Object.keys(UPGRADES).flatMap(k=>[k+'Enabled',k+'Price'])];
+export const SPEC_KEYS = [...DEVICE_SPEC_KEYS,'cpu','generation','ram','ssd','extraStorageType','extraStorageCapacity','extraStorageUnit','gpu','screen','battery','os','type','resolution','hz','sim','gps','lte','compatibility','noise','bluetooth','weight','dimensions','newArrival','bestseller','discount','salePrice','telegramPost','quantity','seoTitleUk','seoTitlePl','seoDescriptionUk','seoDescriptionPl','purposes','benefits','bundles','charger','photoKind','testDisplay','testInput','testCamera','testWifi','testStorage','testAudio','testPower','testBattery','bagPrice',...evidenceKeys,...PROMOTION_KEYS,...Object.keys(UPGRADES).flatMap(k=>[k+'Enabled',k+'Price'])];
 export const MAX_DISCOUNT_PERCENT = 99;
 export const TELEGRAM_CHANNEL = 'https://t.me/h_m_g_pl';
 export const PURPOSES = ['study','office','programming','editing','gaming','travel'];
@@ -102,6 +103,7 @@ export function validTelegramPost(value=''){return normalizeTelegramPost(value)!
 export function telegramPostUrl(value=''){return normalizeTelegramPost(value)||TELEGRAM_CHANNEL;}
 export function validateProduct(p){
  const invalid=(field)=>{const error=Error('validation');error.field=field;throw error;};
+ validateEvidence(p,warsawDate(),invalid);
  if(!String(p.name||'').trim()||String(p.name).length>180)invalid('name');
  if(!String(p.brand||'').trim()||String(p.brand).length>80)invalid('brand');
  if(!Number.isFinite(Number(p.price))||Number(p.price)<0||Number(p.price)>10000000)invalid('price');
@@ -142,14 +144,15 @@ export function validateProduct(p){
  const quantity=p.quantity===''||p.quantity==null?1:Number(p.quantity);if(!Number.isInteger(quantity)||quantity<0||quantity>99)invalid('quantity');
  if(csv(p.purposes).some(v=>!PURPOSES.includes(v)))invalid('purposes');
  if(csv(p.benefits).some(v=>!BENEFITS.includes(v)))invalid('benefits');
- if(csv(p.bundles).some(v=>!(v in BUNDLES)))invalid('bundles');
+ if(csv(p.bundles).some(v=>!Object.hasOwn(BUNDLES,v)))invalid('bundles');
+ if(String(p.bagPrice??'').trim()&&!bagPrice(p.bagPrice))invalid('bagPrice');
  for(const key of Object.keys(UPGRADES)){if(!['','true'].includes(String(p[key+'Enabled']||'')))invalid(key+'Enabled');if(p[key+'Enabled']==='true'&&(Number(p.cat)!==0||!upgradeOptions(p).some(o=>o.key===key)))invalid(key+'Enabled');}
  if((p.images||[]).length>MAX_IMAGES)invalid('images');
  for(const k of ['descUk','descPl'])if(String(p[k]||'').length>10000)invalid(k);
  for(const k of ['seoTitleUk','seoTitlePl'])if(String(p[k]||'').length>80)invalid(k);
  for(const k of ['seoDescriptionUk','seoDescriptionPl'])if(String(p[k]||'').length>300)invalid(k);
 }
-export function toRow(p){validateProduct(p);return {name:p.name.trim(),brand:p.brand.trim(),cat:Number(p.cat),status:Number(p.status),price:Math.round(Number(p.price)*100)/100,condition:String(p.condition||''),warranty:String(p.warranty||''),desc_uk:String(p.descUk||''),desc_pl:String(p.descPl||''),images:p.images||[],specs:Object.fromEntries(SPEC_KEYS.map(k=>[k,k==='customSpecs'?parseCustomSpecs(p[k]):k==='telegramPost'?normalizeTelegramPost(p[k]):k==='discount'&&fixedSalePrice(p)!==null?String(configuredDiscountPercent(p)):String(p[k]||'').trim()]))};}
+export function toRow(p){validateProduct(p);return {name:p.name.trim(),brand:p.brand.trim(),cat:Number(p.cat),status:Number(p.status),price:Math.round(Number(p.price)*100)/100,condition:String(p.condition||''),warranty:String(p.warranty||''),desc_uk:String(p.descUk||''),desc_pl:String(p.descPl||''),images:p.images||[],specs:Object.fromEntries(SPEC_KEYS.map(k=>[k,k==='customSpecs'?parseCustomSpecs(p[k]):k==='telegramPost'?normalizeTelegramPost(p[k]):k==='discount'&&fixedSalePrice(p)!==null?String(configuredDiscountPercent(p)):String(p[k]??'').trim()]))};}
 export function fromRow(r){const p={...r,...r.specs,price:Number(r.price),descUk:r.desc_uk||'',descPl:r.desc_pl||'',images:Array.isArray(r.images)?r.images:[]};return {...p,deviceType:resolveDeviceType(p)};}
 export function extraStorageLabel(p={}){
  if(Number(p?.cat)!==0)return '';
@@ -171,12 +174,21 @@ export function upgradeOptions(p){
  if(Number(p.cat)!==0)return [];
  return Object.entries(UPGRADES).flatMap(([key,o])=>{const raw=p[key+'Price'];const price=Number(raw);return (o.group!=='ram'||ramUpgradesSupported(p))&&p[key+'Enabled']==='true'&&raw!==''&&raw!=null&&Number.isFinite(price)&&price>=0&&price<=10000&&o.target>capacityGB(p[o.group])?[{key,...o,price}]:[];});
 }
+function bagPrice(raw){
+ const value=Number(raw);
+ return value>0&&value<=10000&&Number(value.toFixed(2))===value?value:null;
+}
+export function extrasFor(p){
+ const extras=Object.fromEntries(csv(p.bundles).filter(k=>Object.hasOwn(BUNDLES,k)).map(k=>[k,BUNDLES[k]]));
+ if(Number(p.cat)===0&&bagPrice(p.bagPrice))extras.bag=bagPrice(p.bagPrice);
+ return extras;
+}
 export function configuration(p,bundleSelection='',upgradeSelection={},lang='uk',now=Date.now()){
- const allowed=csv(p.bundles).filter(k=>Object.hasOwn(BUNDLES,k));
+ const extras=extrasFor(p);
  const opts=upgradeOptions(p),upgrades={},lines=[];
  for(const group of ['ram','ssd']){const o=opts.find(o=>o.group===group&&o.key===upgradeSelection?.[group]);if(o){upgrades[group]=o.key;lines.push({label:(group==='ram'?'RAM': 'SSD')+' → '+(o.target===1024?'1 TB':o.target+' GB'),price:o.price,pending:false});}}
- const bundles=csv(bundleSelection).filter(k=>allowed.includes(k)&&!(k==='upgrade'&&opts.length));
- for(const key of bundles)lines.push({label:bundleLabel(key,lang),price:BUNDLES[key],pending:['software','upgrade'].includes(key)});
+ const bundles=[...new Set(csv(bundleSelection))].filter(k=>Object.hasOwn(extras,k)&&!(k==='upgrade'&&opts.length));
+ for(const key of bundles)lines.push({label:bundleLabel(key,lang),price:extras[key],pending:['software','upgrade'].includes(key)});
  const cents=Math.round(effectivePrice(p,now)*100)+lines.reduce((sum,l)=>sum+Math.round(l.price*100),0);
  return {upgrades,bundles,lines,total:cents/100,pending:lines.some(l=>l.pending)};
 }
@@ -191,7 +203,7 @@ export function orderText(items,lang='uk',origin='',bundleSelections={},upgradeS
  if(pending)lines.push(lang==='pl'?'Usługi na zapytanie nie są wliczone w sumę.':'Послуги за запитом не включені в суму.');
  lines.push(lang==='pl'?'Proszę o potwierdzenie konfiguracji i dostępności.':'Прошу підтвердити конфігурацію та наявність.');return lines.join('\n');
 }
-export function bundleLabel(key,lang='uk'){const labels={uk:{mouse:'Мишка',office:'Встановлення Microsoft Office',photoshop:'Встановлення Adobe Photoshop',software:'Інші програми — за запитом',setup:'Налаштування Windows',upgrade:'Апгрейд RAM/SSD — узгодити'},pl:{mouse:'Mysz',office:'Instalacja Microsoft Office',photoshop:'Instalacja Adobe Photoshop',software:'Inne programy — na zapytanie',setup:'Konfiguracja Windows',upgrade:'Rozbudowa RAM/SSD — do ustalenia'}};return labels[lang]?.[key]||key;}
+export function bundleLabel(key,lang='uk'){const labels={uk:{bag:'Сумка для ноутбука',mouse:'Мишка',office:'Встановлення Microsoft Office',photoshop:'Встановлення Adobe Photoshop',software:'Інші програми — за запитом',setup:'Налаштування Windows',upgrade:'Апгрейд RAM/SSD — узгодити'},pl:{bag:'Torba na laptopa',mouse:'Mysz',office:'Instalacja Microsoft Office',photoshop:'Instalacja Adobe Photoshop',software:'Inne programy — na zapytanie',setup:'Konfiguracja Windows',upgrade:'Rozbudowa RAM/SSD — do ustalenia'}};return labels[lang]?.[key]||key;}
 export function telegramLink(text){return `https://t.me/HGM_Manager?text=${encodeURIComponent(text)}`;}
 export function availabilityRequestText(p,lang='uk',productUrl=''){
  const name=String(p?.name||'').replace(/\s+/g,' ').trim();

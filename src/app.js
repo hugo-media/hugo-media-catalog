@@ -1,6 +1,9 @@
+import {buyingInfo,watchControls,showDrops,toggleWatch} from './buying.js';
+import {zoomPhoto,priceFeedback,imageLoading} from './gestures.js';
 import {mobileInterface,tabMemory,glyph} from './mobile-shop.js';
 import {makeReference,mountSales} from "./sales-trial.js";
-import {setupShop,passport} from './shop-tools.js';
+import {evidenceKeys} from './value.js';
+import {setupShop,passport,inspections} from './shop-tools.js';
 import { matchesProductSearch, plainDescription } from './catalog-content.js';
 import {renderDeviceSelector,renderDeviceFields,deviceSpecRows,localizedSpecValue,resolveDeviceType,deviceFieldSnapshot,switchDeviceValues,deviceProfile,deviceFieldLabel,deviceTypeLabel,CONSOLE_BRANDS,CONSOLE_CHOICES} from './device-fields.js';
 import { productPath, catalogPath, pagePath, categories, labels, APPLE_CATEGORY, catalogNavIds, matchesCatalogCategory, catalogSeoPage, visibleSeoContent } from './seo-core.js';
@@ -1044,13 +1047,16 @@ import {
         q("#hp-form .hp-inline-error")?.remove();
         const field = error.field ? q(`#hp-form [name="${error.field}"]`) : null;
         const label = field?.closest(".hp-field")?.firstChild?.textContent?.trim() || error.field || "";
-        const detail = error.field === "telegramPost"
+        const detail = error.field === 'marketSource'
+          ? (lang==='pl'?'Podaj cenę, datę i publiczny adres HTTPS sprawdzonej oferty.':'Для звіреної пропозиції вкажи ціну, дату й публічне HTTPS-посилання.')
+          : error.field === "telegramPost"
           ? (lang === "pl" ? "Wklej link do wpisu w kanale t.me/h_m_g_pl." : "Встав посилання на допис із каналу t.me/h_m_g_pl.")
           : error.field?.endsWith("Enabled")
             ? (lang === "pl" ? "Sprawdź zgodność rozbudowy z obecną pamięcią RAM lub dyskiem SSD." : "Перевір, чи апгрейд більший за поточну RAM або SSD.")
             : error.field ? `${message} ${label}` : message;
         formError.textContent = detail;
         if (field) {
+          const group=field.closest('details');if(group)group.open=true;
           const inline = document.createElement("span");
           inline.className = "hp-inline-error hp-alert";
           inline.textContent = detail;
@@ -1123,7 +1129,7 @@ import {
     }
     settings.textContent = t("privacySettings");
     panel.hidden = !consentOpen || admin;
-    panel.innerHTML = panel.hidden ? "" : `<div><strong>${t("privacyTitle")}</strong><p>${lang==='uk'?'Дозволиш статистику переглядів і натискань, щоб ми покращували каталог?':'Czy pozwolisz na statystyki wyświetleń i kliknięć, abyśmy mogli ulepszać katalog?'}</p><details class="hp-privacy-details"><summary>${lang==='uk'?'Які дані збираємо':'Jakie dane zbieramy'}</summary><p>${t("privacyDescription")} ${lang==="uk"?"Для аналізу продажів зберігаємо номер переходу в Telegram і суму вибраних товарів.":"Do analizy sprzedaży zapisujemy identyfikator przejścia do Telegrama i kwotę wybranych produktów."}</p></details></div><div class="hp-privacy-actions"><button type="button" class="hp-button" id="hp-privacy-decline">${t("privacyDecline")}</button><button type="button" class="hp-button hp-primary" id="hp-privacy-accept">${t("privacyAccept")}</button></div>`;
+    panel.innerHTML = panel.hidden ? "" : `<div><strong>${t("privacyTitle")}</strong><p>${lang==='uk'?'Дозволиш статистику переглядів і натискань, щоб ми покращували каталог?':'Czy pozwolisz na statystyki wyświetleń i kliknięć, abyśmy mogli ulepszać katalog?'}</p><details class="hp-privacy-details"><summary>${lang==='uk'?'Які дані збираємо':'Jakie dane zbieramy'}</summary><p>${t("privacyDescription")} ${lang==="uk"?"Для аналізу продажів зберігаємо кампанію, номер переходу в Telegram, вибрані товари, опції й суми.":"Do analizy sprzedaży zapisujemy kampanię, identyfikator przejścia do Telegrama, wybrane produkty, opcje i kwoty."}</p></details></div><div class="hp-privacy-actions"><button type="button" class="hp-button" id="hp-privacy-decline">${t("privacyDecline")}</button><button type="button" class="hp-button hp-primary" id="hp-privacy-accept">${t("privacyAccept")}</button></div>`;
   }
   let entryReferrer = "",
     trafficSource =
@@ -1151,7 +1157,8 @@ import {
       lastSearchAnalytics=key;recordEvent("search_no_results",null,term,cat>=0||Object.values(filters).some(Boolean)?"filtered":"all");
     },1200);
   }
-  function recordEvent(event_type, product_id = null, destination = "", placement = "") {
+  const campaign=(new URLSearchParams(location.search).get('utm_campaign')||'').trim();
+  function recordEvent(event_type, product_id = null, destination = "", placement = "", order_items=null) {
     if (navigator.webdriver || /bot\b|crawler|spider|headlesschrome|facebookexternalhit|lighthouse/i.test(navigator.userAgent) || document.prerendering) return Promise.resolve();
     if (admin || !db.ready || analyticsConsent !== true) return Promise.resolve();
     return db.trackEvent({
@@ -1159,7 +1166,9 @@ import {
       session_id: analyticsId(sessionStorage, "hmg-session-id"),
       event_type,
       product_id,
-      path: (location.pathname + location.search).slice(0, 256),
+      path: location.pathname.slice(0,256),
+      ...(/^[\p{L}\p{N}_. -]{1,64}$/u.test(campaign)?{campaign}:{}),
+      ...(order_items?.length?{order_items}:{}),
       referrer_host: entryReferrer,
       traffic_source: trafficSource,
       device_type: deviceType(),
@@ -1168,21 +1177,26 @@ import {
       placement: String(placement || "").slice(0,40),
     }).catch(() => {});
   }
-  async function startTelegramOrder(items, cartOrder=false) {
+  async function startTelegramOrder(items, cartOrder=false, reserve=false) {
     const now=Date.now();
     const {bundles,upgrades}=orderChoices(cartOrder,savedOptions,productOptions,items[0].id);
-    const text=orderText(items,lang,location.origin,bundles,upgrades,now);
+    const text=(reserve?(lang==='pl'?'Proszę o rezerwację i potwierdzenie terminu.':'Прошу забронювати й підтвердити термін бронювання.')+'\n':'')+orderText(items,lang,location.origin,bundles,upgrades,now);
     let code="";
     if(!admin && db.ready && analyticsConsent===true && !navigator.webdriver && !document.prerendering && !/bot\b|crawler|spider|headlesschrome|facebookexternalhit|lighthouse/i.test(navigator.userAgent)){
       code=makeReference();
     }
-    const cents=items.reduce((sum,p)=>sum+Math.round(configuration(p,bundles[p.id],upgrades[p.id],lang,now).total*100),0);
-    await recordBeforeNavigation("telegram_click",cartOrder?null:items[0].id,cartOrder?"telegram_cart_order":"telegram_order",code?code+":"+cents:"");
+    const lines=items.map(p=>{
+      const c=configuration(p,bundles[p.id],upgrades[p.id],lang,now);
+      return {id:p.id,amount:Math.round(c.total*100),options:[...Object.values(c.upgrades),...c.bundles]};
+    });
+    const cents=lines.reduce((sum,l)=>sum+l.amount,0);
+    const kind=reserve?'telegram_reserve':cartOrder?'telegram_cart_order':'telegram_order';
+    await recordBeforeNavigation("telegram_click",cartOrder?null:items[0].id,kind,code?code+":"+cents:"",lines.length<=100?lines:null);
     location.href=telegramLink(code?(lang==="pl"?"Nr zgłoszenia":"Номер звернення")+" #"+code+"\n"+text:text);
   }
-  function recordBeforeNavigation(event_type, product_id, destination, placement="") {
+  function recordBeforeNavigation(event_type, product_id, destination, placement="", lines=null) {
     return Promise.race([
-      recordEvent(event_type, product_id, destination,placement),
+      recordEvent(event_type, product_id, destination,placement,lines),
       new Promise((resolve) => setTimeout(resolve, 600)),
     ]);
   }
@@ -1371,6 +1385,8 @@ import {
         catalog: t("destCatalog"),
         telegram_contact: t("destContact"),
         telegram_product: t("destProduct"),
+        telegram_price_watch: lang==="uk"?"Стеження за ціною":"Obserwacja ceny",
+        telegram_reserve: lang==="uk"?"Бронювання":"Rezerwacja",
         telegram_order: t("destOrder"),
         telegram_cart_order: t("destCartOrder"),
       })[value] || t("destOther");
@@ -1626,12 +1642,13 @@ import {
               )}<section class="hp-stat-panel hp-stat-recent"><h3>${t("recentTransitions")}</h3><p class="hp-stat-panel-desc">${t("recentTransitionsDesc")}</p>${journeys}</section></div>${chartModal()}`
       }`;
     (q(".hp-analytics-overview") || q(".hp-stats-date-panel")).insertAdjacentHTML("afterend", `<section class="hp-tracking-links"><strong>${t("trackingLinks")}</strong><p>${t("trackingLinksHint")}</p><div>${["tiktok", "facebook", "telegram"].map((source) => `<button type="button" class="hp-button" data-landing-social="${source}">${icon("copy")}${t("share" + source[0].toUpperCase() + source.slice(1))}</button>`).join("")}</div></section>`);
+    q(".hp-tracking-links p")?.insertAdjacentHTML("afterend",`<label class="hp-field">${lang==='uk'?'Мітка кампанії, наприклад winter_26':'Nazwa kampanii, np. winter_26'}<input type="text" id="hm-campaign" maxlength="64" placeholder="utm_campaign"></label>`);
     if(owner && admin && !statsLoading && !statsError && db.currentUserId){
       const journal=document.createElement("details");
       journal.className="hp-form-section";
       journal.style.cssText="margin:14px 0;padding:14px;border:1px solid #8885;border-radius:16px;min-width:0";
       q(".hp-stats-date-panel").after(journal);
-      mountSales(journal,events,products,statsDates,lang,db.currentUserId);
+      mountSales(journal,events,products,statsDates,lang,db.currentUserId,db);
     }
     if (!statsLoading && !statsError) q("#hp-content").insertAdjacentHTML("beforeend", `<section class="hp-interest"><button type="button" class="hp-interest-title" data-stat-metric="productInterest"><span><strong>${t("productInterest")}</strong><small>${t("productInterestDesc")}</small></span>${icon("chart-no-axes-column-increasing")}</button><div class="hp-interest-scroll"><table><thead><tr><th>${t("name")}</th><th>${t("interestViews")}</th><th>${t("interestOrders")}</th><th>${t("interestChannel")}</th><th title="${esc(t("interestNoContactDesc"))}">${t("interestNoContact")}</th><th>${t("interestRate")}</th><th>${t("sourceBreakdown")}</th></tr></thead><tbody>${interest.length ? interest.map(({ id, views, orders, media, noContact, rate, sourceCounts }) => `<tr><th><button type="button" class="hp-interest-product" data-stat-metric="product:${id}">${esc(productTitle(products.find((p) => p.id === id) || { name: `HMG-${id}` }))}${icon("chart-no-axes-column-increasing")}</button></th><td>${views}</td><td>${orders}</td><td>${media}</td><td>${noContact}</td><td>${rate}%</td><td>${[...sourceCounts].map(([source, count]) => `${esc(source)} ${count}`).join(" · ") || "—"}</td></tr>`).join("") : `<tr><td colspan="7">${t("noAnalytics")}</td></tr>`}</tbody></table></div></section>`);
     refreshIcons();
@@ -2507,7 +2524,7 @@ import {
         ].filter((x) => x[1]),
         qty = stockQty(p),
         purposeCodes = csv(p.purposes),
-        benefitCodes = csv(p.benefits),
+        benefitCodes = csv(p.benefits).filter(code=>code!=='tested'||!Object.entries(p).some(([k,v])=>k.startsWith('test')&&v==='issue')),
         description = plainDescription(p[lang === "uk" ? "descUk" : "descPl"]),
         similar = products
           .filter(
@@ -2552,12 +2569,14 @@ import {
         : "";
       const updateChoice=needsCartUpdate(p);
       const choiceLabel=updateChoice?(lang==='uk'?'Оновити вибір':'Aktualizuj wybór'):cart.includes(p.id)?t("added"):t("add");
-      const orderSummary=`<section class="hm-order-summary">${configurationDetails}${priceBlock(p, true)}<div class="hp-detail-actions hp-detail-primary-actions">${primaryAvailabilityAction}</div>${selectedConfig(p).total!==effectivePrice(p)?`<p class="hp-muted hp-small">${lang==='uk'?'Ціна враховує вибрані опції.':'Cena uwzględnia wybrane opcje.'}</p>`:""}<div class="hm-checkout-actions"><div class="hp-detail-secondary-actions"><button type="button" class="hp-button hp-choice-button" data-add="${p.id}" ${p.status !== 0 || qty < 1 ? "disabled" : ""}>${icon(updateChoice?"refresh-cw":cart.includes(p.id)?"check":"shopping-bag")}${choiceLabel}</button><button type="button" class="hp-button" data-compare="${p.id}">${icon(compare.includes(p.id) ? "check" : "columns-2")}${t("compare")}</button><button type="button" class="hp-button" id="hp-share" aria-label="${t("share")}">${icon("share-2")}</button></div><p class="hp-muted hp-small">${lang==='uk'?'Комплектація й сума потраплять у повідомлення Telegram.':'Konfiguracja i suma trafią do wiadomości w Telegramie.'}</p></div></section>`;
+      const info=buyingInfo(p,{products,lang,esc,money,specs:specs.slice(1),listed:benefitCodes.map(code=>t(benefitKey(code))),warranty:localizedValue(p.warranty||''),base:!selectedConfig(p).lines.length});
+      const otherBenefits=benefitCodes.filter(code=>!info.facts.includes(t(benefitKey(code))));
+      const orderSummary=`<section class="hm-order-summary">${configurationDetails}${priceBlock(p, true)}${info.savings}<div class="hp-detail-actions hp-detail-primary-actions">${primaryAvailabilityAction}</div>${selectedConfig(p).total!==effectivePrice(p)?`<p class="hp-muted hp-small">${lang==='uk'?'Ціна враховує вибрані опції.':'Cena uwzględnia wybrane opcje.'}</p>`:""}<div class="hm-checkout-actions"><div class="hp-detail-secondary-actions"><button type="button" class="hp-button hp-choice-button" data-add="${p.id}" ${p.status !== 0 || qty < 1 ? "disabled" : ""}>${icon(updateChoice?"refresh-cw":cart.includes(p.id)?"check":"shopping-bag")}${choiceLabel}</button><button type="button" class="hp-button" data-compare="${p.id}">${icon(compare.includes(p.id) ? "check" : "columns-2")}${t("compare")}</button><button type="button" class="hp-button" id="hp-share" aria-label="${t("share")}">${icon("share-2")}</button></div><p class="hp-muted hp-small">${lang==='uk'?'Комплектація й сума потраплять у повідомлення Telegram.':'Konfiguracja i suma trafią do wiadomości w Telegramie.'}</p></div></section>`;
       const mobileMediaAction=mediaReviewUrl
         ? `<a href="${esc(mediaReviewUrl)}" target="_blank" rel="noopener noreferrer" data-track-target="telegram_product" data-track-placement="product_mobile" aria-label="${esc(mediaReviewLabel)}">${icon("play-circle")}<span>${lang==='uk'?'Фото':'Zdjęcia'}</span></a>`
         : `<button type="button" class="hp-mobile-media" disabled aria-disabled="true" aria-label="${esc(mediaReviewLabel)}" title="${esc(mediaReviewHint)}">${icon("play-circle")}<span>${lang==='uk'?'Фото':'Zdjęcia'}</span></button>`;
       content.innerHTML = `<div class="hp-detail-page"><button type="button" class="hp-back hp-detail-back" data-view="catalog">${icon("arrow-left")}${t("back")}</button>
-<section class="hp-detail-hero hm-compact-detail" data-detail-product="${p.id}"><header class="hm-detail-heading"><div class="hp-kicker">${displayBrand(p.brand)?esc(displayBrand(p.brand))+' · ':''}HUGO MEDIA</div><h1>${esc(productTitle(p))}</h1><p class="hp-detail-config">${esc(storefront.specSummary(p))}</p></header><div class="hm-detail-media"><div class="hp-gallery-panel"><div class="hp-gallery-head">${shop.heart(p,lang)}<span>${icon("camera")}${p.photoKind === "actual" ? t("productPhoto") : p.photoKind === "model" ? (lang === "uk" ? "Ілюстрація моделі" : "Zdjęcie modelu") : (lang === "uk" ? "Зображення товару" : "Zdjęcia produktu")}</span><span>HMG-${p.id.toString().padStart(3, "0")}</span></div>${photo(p,{full:true})}${p.images.length?`<button type="button" class="hp-button hm-gallery-expand" data-gallery-open>${icon("maximize-2")}${lang==="uk"?"Збільшити":"Powiększ"}</button>`:""}${p.images.length > 1 ? `<div class="hp-toprow hp-thumbs">${p.images.map((src, i) => `<button type="button" class="hp-button" data-image="${i}" aria-pressed="${i===0}" aria-label="${lang==="uk"?"Фото":"Zdjęcie"} ${i+1}"><img src="${esc(pictureUrl(src,true))}" loading="lazy" decoding="async" alt="${i + 1}"></button>`).join("")}</div>` : ""}</div><section class="hm-product-review">${mediaReviewAction}</section><section id="hm-full-specs" class="hp-detail-info-card hm-spec-details" aria-labelledby="hm-specs-title"><h2 id="hm-specs-title">${t('specTitle')}</h2><div class="hp-detailspec">${specs.map(([k,v])=>`<div><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('')}</div></section></div><div class="hm-product-overview"><div class="hp-detail-badges"><span class="hp-demo-status ${p.status === 2 || p.status === 4 || p.status === 5 ? "hp-badge-out" : ""}">${t("statuses")[p.status]}</span>${p.newArrival === "true" ? `<span class="hp-badge-new">${t("newArrival")}</span>` : ""}${p.bestseller === "true" ? `<span class="hp-badge-best">${t("bestseller")}</span>` : ""}${discountPercent(p) ? `<span class="hp-badge-sale">${discountBadge(p)}</span>` : ""}</div><div class="hp-stock ${p.status === 2 || p.status === 4 || p.status === 5 ? "hp-stock-unavailable" : qty === 1 ? "hp-stock-low" : ""}">${p.status === 1 || p.status === 2 || p.status === 5 ? t("statuses")[p.status] : p.status === 4 || qty < 1 ? t("outOfStock") : qty === 1 ? t("onlyOne") : `${qty} ${t("unitsLeft")}`}</div><div class="hm-buy-facts">${p.condition ? `<span><small>${t("conditionShort")}</small><b>${esc(localizedValue(p.condition))}</b>${conditionMeter}</span>` : ""}${p.warranty ? `<span><small>${t("warrantyShort")}</small><b>${esc(localizedValue(p.warranty))}</b></span>` : ""}${p.battery&&(batteryLevel!==null||p.cat===0)&&!/^(?:уточнюється|do ustalenia|unknown|не вказано|nie podano)$/i.test(localizedValue(p.battery))?`<span><small>${t("battery")}</small><b>${esc(localizedValue(p.battery))}</b>${batteryMeter}</span>`:""}${p.charger?`<span><small>${t("charger")}</small><b>${esc(chargerLabel(p.charger))}</b></span>`:""}</div>${configurationDetails ? descriptionBlock : ""}${orderSummary}${trustPanel}${passport(p,lang)}${configurationDetails ? "" : descriptionBlock}${purposeCodes.length ? `<div class="hp-purpose-tags">${purposeCodes.map((code) => `<span>${t(purposeKey(code))}</span>`).join("")}</div>` : ""}${benefitCodes.length ? `<div class="hp-benefit-list">${benefitCodes.map(code=>`<span>${icon('check-circle-2')}${t(benefitKey(code))}</span>`).join('')}</div>`:''}</div>
+<section class="hp-detail-hero hm-compact-detail" data-detail-product="${p.id}"><header class="hm-detail-heading"><div class="hp-kicker">${displayBrand(p.brand)?esc(displayBrand(p.brand))+' · ':''}HUGO MEDIA</div><h1>${esc(productTitle(p))}</h1><p class="hp-detail-config">${esc(storefront.specSummary(p))}</p></header><div class="hm-detail-media"><div class="hp-gallery-panel"><div class="hp-gallery-head">${shop.heart(p,lang)}<span>${icon("camera")}${p.photoKind === "actual" ? t("productPhoto") : p.photoKind === "model" ? (lang === "uk" ? "Ілюстрація моделі" : "Zdjęcie modelu") : (lang === "uk" ? "Зображення товару" : "Zdjęcia produktu")}</span><span>HMG-${p.id.toString().padStart(3, "0")}</span></div>${photo(p,{full:true})}${p.images.length?`<button type="button" class="hp-button hm-gallery-expand" data-gallery-open>${icon("maximize-2")}${lang==="uk"?"Збільшити":"Powiększ"}</button>`:""}${p.images.length > 1 ? `<div class="hp-toprow hp-thumbs">${p.images.map((src, i) => `<button type="button" class="hp-button" data-image="${i}" aria-pressed="${i===0}" aria-label="${lang==="uk"?"Фото":"Zdjęcie"} ${i+1}"><img src="${esc(pictureUrl(src,true))}" loading="lazy" decoding="async" alt="${i + 1}"></button>`).join("")}</div>` : ""}</div><section class="hm-product-review">${mediaReviewAction}</section><section id="hm-full-specs" class="hp-detail-info-card hm-spec-details" aria-labelledby="hm-specs-title"><h2 id="hm-specs-title">${t('specTitle')}</h2><div class="hp-detailspec">${specs.map(([k,v])=>`<div><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('')}</div></section></div><div class="hm-product-overview"><div class="hp-detail-badges"><span class="hp-demo-status ${p.status === 2 || p.status === 4 || p.status === 5 ? "hp-badge-out" : ""}">${t("statuses")[p.status]}</span>${p.newArrival === "true" ? `<span class="hp-badge-new">${t("newArrival")}</span>` : ""}${p.bestseller === "true" ? `<span class="hp-badge-best">${t("bestseller")}</span>` : ""}${discountPercent(p) ? `<span class="hp-badge-sale">${discountBadge(p)}</span>` : ""}</div><div class="hp-stock ${p.status === 2 || p.status === 4 || p.status === 5 ? "hp-stock-unavailable" : qty === 1 ? "hp-stock-low" : ""}">${p.status === 1 || p.status === 2 || p.status === 5 ? t("statuses")[p.status] : p.status === 4 || qty < 1 ? t("outOfStock") : qty === 1 ? t("onlyOne") : `${qty} ${t("unitsLeft")}`}</div><div class="hm-buy-facts">${p.condition ? `<span><small>${t("conditionShort")}</small><b>${esc(localizedValue(p.condition))}</b>${conditionMeter}</span>` : ""}${p.warranty ? `<span><small>${t("warrantyShort")}</small><b>${esc(localizedValue(p.warranty))}</b></span>` : ""}${p.battery&&(batteryLevel!==null||p.cat===0)&&!/^(?:уточнюється|do ustalenia|unknown|не вказано|nie podano)$/i.test(localizedValue(p.battery))?`<span><small>${t("battery")}</small><b>${esc(localizedValue(p.battery))}</b>${batteryMeter}</span>`:""}${p.charger?`<span><small>${t("charger")}</small><b>${esc(chargerLabel(p.charger))}</b></span>`:""}</div>${configurationDetails ? descriptionBlock : ""}${orderSummary}${watchControls(p,lang,icon,readLocal)}${info.reasons}${trustPanel}${passport(p,lang)}${info.alternative}${configurationDetails ? "" : descriptionBlock}${purposeCodes.length ? `<div class="hp-purpose-tags">${purposeCodes.map((code) => `<span>${t(purposeKey(code))}</span>`).join("")}</div>` : ""}${otherBenefits.length ? `<div class="hp-benefit-list">${otherBenefits.map(code=>`<span>${icon('check-circle-2')}${t(benefitKey(code))}</span>`).join('')}</div>`:''}</div>
 
 
 </section>${reviewsBlock(3)}${similar.length ? `<section class="hp-home-section hp-similar-section"><div class="hp-section-title"><h2>${t("similar")}</h2></div><div class="hp-grid">${similar.map(productCard).join("")}</div></section>` : ""}</div>`;
@@ -2603,8 +2622,8 @@ import {
       if(gallery&&p.images.length){
         let index=0, startPoint=null;
         const showImage=(n)=>{index=(n+p.images.length)%p.images.length;const img=gallery.querySelector('.hp-photo img');if(img)img.src=pictureUrl(p.images[index]);gallery.querySelectorAll('[data-image]').forEach((el,i)=>el.setAttribute('aria-pressed',String(i===index)));};
-        gallery.addEventListener('click',event=>{const thumb=event.target.closest('[data-image]');if(thumb)showImage(Number(thumb.dataset.image));if(!event.target.closest('[data-gallery-open],.hp-photo img'))return;const dialog=document.createElement('dialog');dialog.className='hm-gallery-dialog';const label=lang==='uk'?'Закрити':'Zamknij';dialog.setAttribute('aria-label',productTitle(p));dialog.innerHTML=`<button type="button" class="hm-gallery-close" aria-label="${label}">×</button><button type="button" class="hm-gallery-prev" aria-label="${lang==='uk'?'Попереднє фото':'Poprzednie zdjęcie'}">‹</button><img alt="${esc(productTitle(p))}"><button type="button" class="hm-gallery-next" aria-label="${lang==='uk'?'Наступне фото':'Następne zdjęcie'}">›</button><output></output>`;const update=()=>{dialog.querySelector('img').src=pictureUrl(p.images[index]);dialog.querySelector('output').textContent=(index+1)+' / '+p.images.length;};const move=n=>{showImage(index+n);update();};dialog.querySelector('.hm-gallery-close').onclick=()=>dialog.close();dialog.querySelector('.hm-gallery-prev').onclick=()=>move(-1);dialog.querySelector('.hm-gallery-next').onclick=()=>move(1);if(p.images.length===1){dialog.querySelector('.hm-gallery-prev').hidden=true;dialog.querySelector('.hm-gallery-next').hidden=true;}dialog.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')move(-1);if(e.key==='ArrowRight')move(1);});let touch;
-        dialog.addEventListener('touchstart',e=>{touch=e.touches.length===1?e.touches[0]:null},{passive:true});
+        gallery.addEventListener('click',event=>{const thumb=event.target.closest('[data-image]');if(thumb)showImage(Number(thumb.dataset.image));if(!event.target.closest('[data-gallery-open],.hp-photo img'))return;const dialog=document.createElement('dialog');dialog.className='hm-gallery-dialog';const label=lang==='uk'?'Закрити':'Zamknij';dialog.setAttribute('aria-label',productTitle(p));dialog.innerHTML=`<button type="button" class="hm-gallery-close" aria-label="${label}">×</button><button type="button" class="hm-gallery-prev" aria-label="${lang==='uk'?'Попереднє фото':'Poprzednie zdjęcie'}">‹</button><img alt="${esc(productTitle(p))}"><button type="button" class="hm-gallery-next" aria-label="${lang==='uk'?'Наступне фото':'Następne zdjęcie'}">›</button><output></output>`;const zoom=zoomPhoto(dialog);const update=()=>{zoom.reset();dialog.querySelector('img').src=pictureUrl(p.images[index]);dialog.querySelector('output').textContent=(index+1)+' / '+p.images.length;};const move=n=>{showImage(index+n);update();};dialog.querySelector('.hm-gallery-close').onclick=()=>dialog.close();dialog.querySelector('.hm-gallery-prev').onclick=()=>move(-1);dialog.querySelector('.hm-gallery-next').onclick=()=>move(1);if(p.images.length===1){dialog.querySelector('.hm-gallery-prev').hidden=true;dialog.querySelector('.hm-gallery-next').hidden=true;}dialog.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')move(-1);if(e.key==='ArrowRight')move(1);});let touch;
+        dialog.addEventListener('touchstart',e=>{touch=e.touches.length===1&&!zoom.zoomed()?e.touches[0]:null},{passive:true});
         dialog.addEventListener('touchend',e=>{
           if(!touch)return;
           const dx=e.changedTouches[0].clientX-touch.clientX,dy=e.changedTouches[0].clientY-touch.clientY;
@@ -2672,6 +2691,8 @@ import {
     if (view === "edit") renderForm();
     cleanupHomeSpotlight = mountHomeSpotlight(q('[data-home-spotlight]'));
     extra.afterRender();
+    showDrops({root,read:readLocal,view,admin,lang,products,esc,money,snapshot:db.snapshotDate,saved:view==='catalog'&&filters.saved});
+    markImages();
     const finderLabel=q('.hm-catalog-hero .hp-finder-label');
     if(finderLabel){
       finderLabel.dataset.short=lang==='uk'?'Підбір':'Dobierz';
@@ -2773,9 +2794,14 @@ import {
           "",
         )}</select></label>${choiceField("condition", t("condition"), commonChoices.condition, p.condition, true)}${choiceField("warranty", t("warranty"), commonChoices.warranty, p.warranty, true)}<label class="hp-field">${t("markNewArrival")}<select name="newArrival">${option("", t("no"), p.newArrival || "")}${option("true", t("yes"), p.newArrival || "")}</select></label><label class="hp-field">${t("markBestseller")}<select name="bestseller">${option("", t("no"), p.bestseller || "")}${option("true", t("yes"), p.bestseller || "")}</select></label><label class="hp-field">${t("discount")}<input name="discount" type="number" inputmode="numeric" min="0" max="${MAX_DISCOUNT_PERCENT}" step="1" value="${configuredDiscountPercent(p)}" aria-describedby="hp-discount-preview"><small id="hp-discount-preview" class="hp-muted hp-small" data-discount-preview aria-live="polite"></small></label><label class="hp-field">${t("salePrice")}<input name="salePrice" type="number" min="0.01" step="0.01" inputmode="decimal" value="${esc(p.salePrice || "")}" aria-describedby="hp-sale-price-help"><small id="hp-sale-price-help" class="hp-muted hp-small">${t("salePriceHelp")}</small></label><div class="hp-wide" data-computer-only>${checkGroup("purposes", t("purpose"), PURPOSES, p.purposes, purposeKey)}${checkGroup("bundles", t("bundles"), Object.keys(BUNDLES), p.bundles, bundleKey)}</div><div class="hp-wide" id="hp-device-benefits"></div></div></section><div id="hp-device-upgrades"></div><section class="hp-form-section"><h3 class="hp-section-heading">${t("spec")}</h3><div class="hp-form-grid" id="hp-category-fields"></div></section><section class="hp-form-section"><h3 class="hp-section-heading">${t("mediaInfo")}</h3><div class="hp-form-grid"><label class="hp-field hp-wide">${t("telegramPost")}<input type="text" inputmode="url" name="telegramPost" value="${esc(p.telegramPost || "")}" placeholder="https://t.me/h_m_g_pl/123"><span class="hp-muted hp-small">${t("telegramPostHint")}</span></label><label class="hp-field hp-wide">${t("photos")}<input type="file" id="hp-upload" multiple accept="image/jpeg,image/png,image/webp"><span class="hp-muted hp-small">${t("photoHint")}</span><div id="hp-upload-previews" class="hp-toprow"></div></label><label class="hp-field">${t("descUk")}<textarea name="descUk">${esc(p.descUk)}</textarea></label><label class="hp-field">${t("descPl")}<textarea name="descPl">${esc(p.descPl)}</textarea></label></div></section><section class="hp-form-section"><h2>${lang==="uk"?"SEO для пошуку":"SEO w wyszukiwarce"}</h2><p class="hp-muted">${lang==="uk"?"Орієнтири довжини — підказка, не гарантія відображення у Google.":"Zalecana długość to wskazówka, nie gwarancja wyglądu w Google."}</p><div class="hp-form-grid" data-seo-group><label class="hp-field hp-wide">SEO-заголовок українською<input name="seoTitleUk" maxlength="80" value="${esc(p.seoTitleUk||"")}" data-seo-live></label><label class="hp-field hp-wide">SEO-опис українською<textarea name="seoDescriptionUk" maxlength="300" data-seo-live>${esc(p.seoDescriptionUk||"")}</textarea></label><label class="hp-field hp-wide">Tytuł SEO po polsku<input name="seoTitlePl" maxlength="80" value="${esc(p.seoTitlePl||"")}" data-seo-live></label><label class="hp-field hp-wide">Opis SEO po polsku<textarea name="seoDescriptionPl" maxlength="300" data-seo-live>${esc(p.seoDescriptionPl||"")}</textarea></label><p data-seo-status class="hp-muted"></p></div></section>${shareButtons}<div role="alert" id="hp-form-error" class="hp-alert"></div><div class="hp-form-actions"><button type="button" class="hp-button" data-view="admin">${t("cancel")}</button><button type="submit" class="hp-button hp-primary">${lang === "pl" ? "Zapisz w bazie" : "Зберегти в базу"}</button></div></form>`;
     q('#hp-form select[name="warranty"]')?.closest(".hp-field")?.insertAdjacentHTML("afterend", `<label class="hp-field">${t("charger")}<select name="charger">${option("", t("chargerUnknown"), p.charger || "")}${["adapter", "cable", "none"].map((value) => option(value, chargerLabel(value), p.charger || "")).join("")}</select></label>`);
-    q('#hp-form [name="warranty"]').closest('.hp-field').insertAdjacentHTML('afterend',passport(p,lang,true));
+    q('#hp-form [name="warranty"]').closest('.hp-field').insertAdjacentHTML('afterend',passport(p,lang,true,esc));
+    q('#hp-form [name="bundles"]').closest('fieldset').insertAdjacentHTML('afterend',
+      `<label class="hp-field hp-wide">${lang==='uk'?'Сумка для ноутбука, zł · порожньо, якщо недоступна':'Torba na laptopa, zł · zostaw puste, jeśli niedostępna'}
+      <input type="number" step="0.01" min="0.01" max="10000" name="bagPrice" value="${esc(p.bagPrice||'')}"></label>`);
     formCategory(p.cat, p);
     showUploads();
+    const bagInput=q('#hp-form [name="bagPrice"]');
+    if(bagInput){bagInput.disabled=Number(p.cat)!==0;bagInput.closest('label').hidden=bagInput.disabled;}
     extra.formReady(p);
     updateDiscountPreview();
   }
@@ -2839,6 +2865,8 @@ import {
       for(const input of group.querySelectorAll('input,select,textarea'))input.disabled=Number(c)!==0;
     }
     const benefits=Number(c)===0?BENEFITS:BENEFITS.filter(key=>['tested','metal','battery','light','gradeA'].includes(key));
+    const bag=q('#hp-form [name="bagPrice"]');
+    if(bag){bag.disabled=Number(c)!==0;bag.closest('label').hidden=bag.disabled;}
     q("#hp-device-benefits").innerHTML=checkGroup('benefits',t('advantages'),benefits,p.benefits,benefitKey);
   }
   function changeDeviceForm(nextCategory,nextType){
@@ -2878,6 +2906,7 @@ import {
     if (form?.id !== "hp-form") return;
     event.preventDefault();
     const firstInvalid = form.querySelector(":invalid");
+    const group=firstInvalid?.closest("details");if(group)group.open=true;
     const label = firstInvalid?.closest(".hp-field")?.firstChild?.textContent?.trim() || firstInvalid?.name || "";
     const error = q("#hp-form-error");
     const message = lang === "pl" ? `Uzupełnij wymagane pole: ${label}` : `Заповни обов’язкове поле: ${label}`;
@@ -2920,6 +2949,20 @@ import {
       return;
     }
     if (busy) return;
+    if(b.dataset.follow){
+      const item=products.find(x=>x.id===Number(b.dataset.follow));
+      if(!item||!toggleWatch(item,readLocal,writeLocal)){
+        notify(lang==='pl'?'Nie udało się zapisać ustawienia.':'Не вдалося зберегти налаштування.');return;
+      }
+      render();
+      q('.hm-follow [data-follow]')?.focus({preventScroll:true});
+      return;
+    }
+    if(b.dataset.reserve){
+      const item=products.find(x=>x.id===Number(b.dataset.reserve));
+      if(view==='detail'&&item?.id===selected&&item.cat===0&&item.status===0&&stockQty(item)>0)await startTelegramOrder([item],false,true);
+      return;
+    }
     if(root.classList.contains('hp-storefront') && mobile.narrow.matches){
       if(b.dataset.tab)return openTab(b.dataset.tab);
       if(b.id==='hp-clear-compare'&&view==='compare'){
@@ -3121,7 +3164,7 @@ import {
       productOptions.bundles = "";
       productOptions.upgrades = {};
       if (productOptions.editing) applyProductOptions();
-      render();
+      render();priceFeedback(root);
       const panel = q(".hm-config-base");
       panel?.focus({preventScroll:true});
       const sheet = panel?.closest(".hm-sheet-scroll");
@@ -3223,7 +3266,10 @@ import {
       if (admin)
         await run(async () => {
           const p = products.find((p) => p.id === Number(b.dataset.duplicate));
-          await db.saveProduct({ ...p, id: null, status: 3 }, p.images);
+          const clone={ ...p, id:null, status:3 };
+          for(const k of [...evidenceKeys,...Object.keys(inspections)])delete clone[k];
+          clone.benefits=csv(p.benefits).filter(k=>k!=='tested').join(',');
+          await db.saveProduct(clone,p.images);
           await refresh();
           render();
           notify(t("saved"));
@@ -3247,7 +3293,11 @@ import {
       reviewImage = "";
       renderReviewForm();
     } else if (b.dataset.landingSocial) {
-      await navigator.clipboard.writeText(landingUrl(b.dataset.landingSocial));
+      const url=new URL(landingUrl(b.dataset.landingSocial));
+      const tag=q('#hm-campaign')?.value.trim();
+      if(tag&&!/^[\p{L}\p{N}_. -]{1,64}$/u.test(tag)){notify(lang==='pl'?'Użyj liter, cyfr, spacji, kropki, myślnika lub _.':'Використай літери, цифри, пробіл, крапку, дефіс або _.');return;}
+      if(tag)url.searchParams.set('utm_campaign',tag);
+      await navigator.clipboard.writeText(url.toString());
       notify(t("linkCopied"));
     } else if (b.dataset.social) {
       const text = socialUrl(Number(b.dataset.product), b.dataset.social);
@@ -3366,8 +3416,8 @@ import {
       if(productOptions?.id!==id || !['ram','ssd'].includes(group))return;
       productOptions.upgrades[group]=el.value;
       if(productOptions.editing)applyProductOptions();
-      if(el.value)recordEvent('bundle_select',id);
-      render();q(`[data-upgrade="${group}"]:checked`)?.focus({preventScroll:true});
+      if(el.value)recordEvent('bundle_select',id,el.value);
+      render();priceFeedback(root);q(`[data-upgrade="${group}"]:checked`)?.focus({preventScroll:true});
     } else if (el.dataset.bundle) {
       const id = Number(el.dataset.product);
       if (productOptions?.id !== id) return;
@@ -3377,8 +3427,8 @@ import {
         : chosen.delete(el.dataset.bundle);
       productOptions.bundles = [...chosen].join(",");
       if (productOptions.editing) applyProductOptions();
-      if (el.checked) recordEvent("bundle_select", id);
-      render();q(`[data-bundle="${el.dataset.bundle}"]`)?.focus({preventScroll:true});
+      if (el.checked) recordEvent("bundle_select", id,el.dataset.bundle);
+      render();priceFeedback(root);q(`[data-bundle="${el.dataset.bundle}"]`)?.focus({preventScroll:true});
     } else if (el.dataset.status) {
       await run(async () => {
         await db.setStatus(Number(el.dataset.status), Number(el.value));
@@ -3498,6 +3548,7 @@ import {
           updated_at: extra.editorBase,
           cat: Number(d.cat),
           price: Number(d.price),
+          bagPrice: Number(d.cat)===0?d.bagPrice:"",
           status: Number(d.status),
           quantity: Number(d.quantity),
           purposes: values.getAll("purposes").join(","),
@@ -3581,6 +3632,7 @@ import {
       selected=route.id||Number(params.get('product'))||selected;
     }
     q('#hp-search').value=search;render();window.scrollTo(0,state?.scroll||0);
+    if(view==='catalog'||view==='detail')mobile.transition(view==='detail');
   });
   const extra = createEnhancements({
     root, db, esc, icon, localizedValue, readLocal, writeLocal, t, productCard, stockQty, notify, run, refresh, render, adminNav, formCategory, showUploads,
@@ -3622,6 +3674,7 @@ import {
       edge=null;
     },{passive:true});
   }
+  const markImages=imageLoading(root);
   const shop = setupShop({root,readLocal,writeLocal,icon,recordEvent,pictureUrl,getProduct:id=>products.find(p=>p.id===id)});
   const storefront = createStorefront({heart:shop.heart,esc,t,icon,photo,productTitle,localizedValue,priceBlock,stockQty,purposeKey,reviewsBlock,money,
     get lang(){return lang;}, get compare(){return compare;}, get homepage(){return extra.homepage;}

@@ -247,7 +247,7 @@ async function readAnalyticsSince(client, since, until) {
   for (let start = 0; ; start += 1000) {
     const { data, error } = await client
       .from("hmg_catalog_events")
-      .select("created_at,visitor_id,session_id,event_type,product_id,path,referrer_host,traffic_source,device_type,destination,placement")
+      .select("created_at,visitor_id,session_id,event_type,product_id,path,referrer_host,traffic_source,device_type,destination,placement,campaign,order_items")
       .gte("created_at", since)
       .lt("created_at", until)
       .order("created_at", { ascending: false })
@@ -389,3 +389,23 @@ async function telegramReportAction(action) {
 }
 export async function testTelegramReport() {return telegramReportAction('test');}
 export async function sendTelegramReport() {return telegramReportAction('send');}
+
+// Supabase RLS restricts both order details and costs to the shop owner.
+export async function listSales(){
+  const c=await connect(), rows=[];
+  for(let offset=0;;offset+=500){
+    const {data,error}=await c.from('hmg_catalog_sales').select('code,entry,revision').order('code').range(offset,offset+499);
+    if(error)throw error;
+    rows.push(...data);
+    if(data.length<500)return rows;
+  }
+}
+export async function saveSale(entry,revision=0){
+  const c=await connect(),table=c.from('hmg_catalog_sales');
+  const op=revision
+    ? table.update({entry,revision:revision+1}).eq('code',entry.code).eq('revision',revision)
+    : table.insert({code:entry.code,entry});
+  const {data,error}=await op.select('revision').maybeSingle();
+  if(error||!data)throw Error('saleConflict');
+  return data.revision;
+}
