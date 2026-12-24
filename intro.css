@@ -160,11 +160,18 @@
 @keyframes hmg-intro-progress {to {transform: scaleX(1)}}
 @keyframes hmg-intro-exit {from {opacity: 1;transform: scale(1)}to {opacity: 0;transform: scale(1.1)}}
 @media (max-width:580px) {
-  #hmg-intro .hmg-caption {left: max(20px,env(safe-area-inset-left));font-size: 8px;}
-  #hmg-intro .hmg-corner {right: max(20px,env(safe-area-inset-right));font-size: 8px;}
+  #hmg-intro .hmg-caption {left: max(14px,env(safe-area-inset-left));font-size: 11px;letter-spacing: .05em;}
+  #hmg-intro .hmg-corner {right: max(14px,env(safe-area-inset-right));font-size: 11px;letter-spacing: .025em;}
   #hmg-intro .hmg-identity {width: min(91vw,125vh);width: min(91vw,125svh);top: 43%;}
   #hmg-intro .hmg-slit,#hmg-intro .hmg-core,#hmg-intro .hmg-ring,#hmg-intro .hmg-rays {top: 43%;}
-  #hmg-intro .hmg-tagline {top: 65%;font-size: 11px;letter-spacing: .12em;}
-  #hmg-intro .hmg-status {top: 74%;font-size: 10px;}
+  #hmg-intro .hmg-tagline {top: 65%;font-size: 13px;}
+  #hmg-intro .hmg-status {top: 74%;font-size: 13px;}
+}
+/* Keep the logo clear of the tagline when the phone is rotated. */
+@media (orientation:landscape) and (max-height:500px) {
+  #hmg-intro .hmg-identity {width: min(80vw,94vh);width: min(80vw,94svh);top: 41%;}
+  #hmg-intro .hmg-tagline {top: 68%;font-size: 13px;}
+  #hmg-intro .hmg-status {top: 79%;font-size: 13px;}
+  #hmg-intro .hmg-skip {right: max(14px,env(safe-area-inset-right));bottom: max(12px,env(safe-area-inset-bottom));}
 }
 @media (prefers-reduced-motion:reduce) { #hmg-intro {display: none;} }
