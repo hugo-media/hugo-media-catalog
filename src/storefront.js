@@ -152,7 +152,7 @@ export function createStorefront(c) {
       ? '<a class="hp-button hp-primary hp-card-order" href="'+productPath(p,c.lang)+'" data-detail="'+p.id+'">'+E(L('Переглянути стан','Sprawdź stan'))+'</a>'
       : expected
       ? '<a class="hp-button hp-primary hp-card-order" href="'+E(telegramLink(availabilityRequestText(p,c.lang,productUrl)))+'" target="_blank" rel="noopener noreferrer" data-track-target="telegram_stock_request">'+E(L('Повідомити про наявність','Powiadom o dostępności'))+'</a>'
-      : '<button type="button" class="hp-button hp-primary hp-card-order" data-order-one="'+p.id+'" '+(unavailable ? 'disabled aria-disabled="true"' : '')+'>'+(unavailable ? '' : c.icon('send'))+(unavailable ? E(unavailableLabel) : E(L('Замовити','Zamów')))+'</button>';
+      : '<button type="button" class="hp-button hp-primary hp-card-order" data-order-one="'+p.id+'" '+(unavailable ? 'disabled aria-disabled="true"' : '')+'>'+(unavailable ? '' : c.icon('send'))+(unavailable ? E(unavailableLabel) : E(L('Замовити в Telegram','Zamów w Telegramie')))+'</button>';
     if(unavailable)tags.push(`<span class="hp-badge-out">${E(unavailableLabel)}</span>`);
     if(discount)tags.push(`<span class="hp-badge-sale">${E(discountBadge(p,'−'))}</span>`);
     if(p.newArrival==='true'&&options.collection!=='best')tags.push(`<span class="hp-badge-new">${c.t('newArrival')}</span>`);

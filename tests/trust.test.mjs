@@ -5,7 +5,7 @@ import {productIssues} from '../src/enhancement-core.js';
 import {productSignals,passport} from '../src/shop-tools.js';
 import {eventRows} from '../src/sales-trial.js';
 import {productMediaAction} from '../src/storefront.js';
-import {photoCaption,deviceEvidence,checkSummary,conditionNotice,proofQueue,purchaseGuide,feedbackLink,inviteReview} from '../src/trust.js';
+import {photoCaption,deviceEvidence,checkSummary,conditionNotice,proofQueue,purchaseSummary,purchaseGuide,feedbackLink,inviteReview} from '../src/trust.js';
 const p={id:82,brand:'HP',name:'HP test',price:1649,cat:0,status:0,quantity:'1',images:['photo.webp']};
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
 const noIcon=()=>'', c={lang:'uk',esc,icon:noIcon,localizedValue:s=>s,t:s=>s};
@@ -77,4 +77,24 @@ test('photo and review clicks stay distinct from orders',()=>{
  const events=['telegram_proof','telegram_feedback'].map(destination=>({destination,product_id:82,event_type:'telegram_click',placement:'HMAAAAAAAAAAAA:1000'}));
  assert.equal(eventRows(events,[p]).size,0);
  assert.match(productSignals(events,[p],'uk',esc),/HP test<\/th><td>0<\/td><td>0<\/td><td>0<\/td><td>1<\/td><td>0<\/td>/);
+});
+
+test('order summary links to real terms and reflects the warranty and custom settings',()=>{
+ const labels={delivery:'Доставка',payment:'Оплата',warranty:'Гарантія'};
+ const noWarranty={...p,warranty:'Без гарантії'};
+ const summary=purchaseSummary(noWarranty,c,{},labels);
+ const guide=purchaseGuide(noWarranty,c,terms,labels);
+ for(const key of Object.keys(labels)){
+  assert.ok(summary.includes('aria-controls="hm-trust-'+key+'"'));
+  assert.ok(guide.includes('id="hm-trust-'+key+'"'));
+ }
+ assert.match(summary,/InPost або DPD/);
+ assert.match(summary,/Узгодимо в чаті/);
+ assert.match(summary,/Без гарантії/);
+ const pl={...c,lang:'pl'};
+ const customized=purchaseSummary({...p,warranty:'12 <m>'},pl,{delivery:{pl:'Odbiór osobisty'},payment:{pl:'Przelew'}},labels);
+ assert.doesNotMatch(customized,/InPost|DPD|czacie|<m>/);
+ assert.match(customized,/Szczegóły/);
+ assert.match(customized,/12 &lt;m/);
+ assert.match(purchaseSummary(p,pl,{},labels),/Zapytaj/);
 });

@@ -155,6 +155,9 @@ test('availability prioritizes orderable stock and places sold products last for
 test('cards disable reserved and zero-stock orders while keeping contextual badges and useful text',()=>{
  const c={lang:'uk',esc:value=>escapeHtml(String(value??'')),t:key=>key==='statuses'?['У наявності','Заброньовано','Розпродано','Чернетка','Немає в наявності','Очікується']:{outOfStock:'Немає в наявності',bestseller:'Бестселер',newArrival:'Нове'}[key]||key,icon:()=>'',photo:()=>'<div class="hp-photo"></div>',productTitle:p=>p.name,localizedValue:value=>value,priceBlock:()=>'',stockQty:p=>p.quantity===''||p.quantity==null?1:Number(p.quantity),compare:[]};
  const view=createStorefront(c);
+ const available={id:62,name:'Test product',cat:0,price:500,status:0,quantity:'1'};
+ assert.match(view.card(available),/Замовити в Telegram/);
+ assert.match(createStorefront({...c,lang:'pl'}).card(available),/Zamów w Telegramie/);
  for(const p of [{id:60,status:1,quantity:'1'},{id:61,status:0,quantity:'0'}]){
   const html=view.card({...p,name:'Test product',brand:'Не вказано / Nie podano',cat:6,type:'Розумні окуляри',compatibility:'Bluetooth',bluetooth:'5.2',newArrival:'true',bestseller:'true',price:200},{compact:true,collection:'best'});
   assert.match(html,/<button[^>]*hp-card-order[^>]*disabled/);

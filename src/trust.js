@@ -58,6 +58,17 @@ export function sellerCard(p,lang,icon,esc){
   return '<a class="hm-manager" target="_blank" rel="noopener noreferrer" href="'+esc(telegramLink(msg))+'" data-track-target="telegram_contact" data-track-placement="terms"><span class="hm-manager-mark" aria-hidden="true">H</span><span><b>'+L('Менеджер HUGO MEDIA','Kontakt z HUGO MEDIA')+'</b><small>Telegram · @HGM_Manager</small></span>'+icon('arrow-up-right')+'</a>';
 }
 
+export function purchaseSummary(p,c,custom,labels){
+  const {lang,icon,esc:E}=c,L=locale(lang);
+  const row=(key,sign,hint)=>`<button type="button" data-jump-terms aria-controls="hm-trust-${key}">${icon(sign)}<span>${E(labels[key])}</span><b>${E(hint)}</b>${icon('chevron-right')}</button>`;
+  const hint=(key,fallback)=>custom?.[key]?.[lang]?.trim()?L('Умови','Szczegóły'):fallback;
+  const kind=warrantyKind(p.warranty);
+  const warranty=kind==='missing'?L('Уточнити','Zapytaj'):c.localizedValue(p.warranty);
+  return row('delivery','truck',hint('delivery',L('InPost або DPD','InPost lub DPD')))+
+    row('payment','wallet',hint('payment',L('Узгодимо в чаті','Ustalimy na czacie')))+
+    row('warranty',kind==='store'?'shield-check':'file-text',warranty);
+}
+
 export function purchaseGuide(p,c,terms,labels){
   const {lang,icon,esc:E}=c,L=locale(lang);
   const summary=(key,sign,hint,body)=>'<details id="hm-trust-'+key+'"><summary>'+icon(sign)+'<span><b>'+E(labels[key])+'</b>'+(hint?'<small>'+E(hint)+'</small>':'')+'</span>'+icon('chevron-down')+'</summary><div class="hm-answer">'+body+'</div></details>';

@@ -1,4 +1,4 @@
-import {purchaseGuide,proofQueue,inviteReview} from './trust.js';
+import {purchaseSummary,purchaseGuide,proofQueue,inviteReview} from './trust.js';
 import {renderHomepageEditor,mountHomepageEditor} from './homepage-editor.js';
 import { productContentIssues } from './catalog-content.js';
 import {deviceSpecRows,customSpecsText} from './device-fields.js';
@@ -366,6 +366,8 @@ function renderSeo(){
  renderBundleNotices();
 
  if(view==='detail'){const p=c.products.find(p=>p.id===c.selected);if(p){remember(p.id);q('#hm-purchase-guide')?.insertAdjacentHTML('beforeend',trustBlock(p));
+   const summary=q('#hm-order-terms');
+   if(summary)summary.innerHTML=purchaseSummary(p,c,settings.trust,trustLabels());
  const reviews=q('#hm-shop-reviews');
  if(reviews)q('.hm-guide-list')?.insertAdjacentHTML('beforeend','<button type="button" data-shop-reviews>'+c.icon('messages-square')+'<span>'+L('Відгуки про магазин','Opinie o sklepie')+'</span>'+c.icon('chevron-right')+'</button>');
  q('.hp-buy-panel')?.insertAdjacentHTML('beforeend',`<div class="hp-product-subscribe"><div class="hp-product-subscribe-copy"><strong>${L('Безкоштовна доставка','Bezpłatna dostawa')}</strong><span>${L('Для підписників нашого Telegram-каналу. Плюс спеціальні пропозиції.','Dla subskrybentów naszego kanału Telegram. Do tego oferty specjalne.')}</span></div><a class="hp-product-subscribe-cta" href="${E(channelUrl('product'))}" data-track-target="telegram_channel" data-track-placement="product" target="_blank" rel="noopener noreferrer">${c.icon('send')}<span>${L('Підписатися в Telegram','Dołącz do Telegrama')}</span>${c.icon('arrow-up-right')}</a></div>`);}}

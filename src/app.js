@@ -1119,7 +1119,7 @@ import {
       panel = document.createElement("aside");
       panel.id = "hp-privacy-panel";
       panel.className = "hp-privacy-panel";
-      root.append(panel);
+      q("#hp-content").before(panel);
     }
     let settings = q("#hp-privacy-settings");
     if (!settings) {
@@ -1130,7 +1130,7 @@ import {
     }
     settings.textContent = t("privacySettings");
     panel.hidden = !consentOpen || admin;
-    panel.innerHTML = panel.hidden ? "" : `<div><strong>${t("privacyTitle")}</strong><p>${lang==='uk'?'Дозволиш статистику переглядів і натискань, щоб ми покращували каталог?':'Czy pozwolisz na statystyki wyświetleń i kliknięć, abyśmy mogli ulepszać katalog?'}</p><details class="hp-privacy-details"><summary>${lang==='uk'?'Які дані збираємо':'Jakie dane zbieramy'}</summary><p>${t("privacyDescription")} ${lang==="uk"?"Для аналізу продажів зберігаємо кампанію, номер переходу в Telegram, вибрані товари, опції й суми.":"Do analizy sprzedaży zapisujemy kampanię, identyfikator przejścia do Telegrama, wybrane produkty, opcje i kwoty."}</p></details></div><div class="hp-privacy-actions"><button type="button" class="hp-button" id="hp-privacy-decline">${t("privacyDecline")}</button><button type="button" class="hp-button hp-primary" id="hp-privacy-accept">${t("privacyAccept")}</button></div>`;
+    panel.innerHTML = panel.hidden ? "" : `<div><details class="hp-privacy-details"><summary aria-label="${t('privacyTitle')} — ${lang==='uk'?'Які дані збираємо':'Jakie dane zbieramy'}"><strong>${t("privacyTitle")}</strong> <span>${lang==='uk'?'Які дані збираємо':'Jakie dane zbieramy'}</span></summary><p>${t("privacyDescription")} ${lang==="uk"?"Для аналізу продажів зберігаємо кампанію, номер переходу в Telegram, вибрані товари, опції й суми.":"Do analizy sprzedaży zapisujemy kampanię, identyfikator przejścia do Telegrama, wybrane produkty, opcje i kwoty."}</p></details></div><div class="hp-privacy-actions"><button type="button" class="hp-button" id="hp-privacy-decline" aria-label="${t('privacyDecline')}"><span>${t("privacyDecline")}</span><span class="hm-short-choice">${lang==='uk'?'Відхилити':'Odrzuć'}</span></button><button type="button" class="hp-button hp-primary" id="hp-privacy-accept" aria-label="${t('privacyAccept')}"><span>${t("privacyAccept")}</span><span class="hm-short-choice">${lang==='uk'?'Дозволити':'Zezwól'}</span></button></div>`;
   }
   let entryReferrer = "",
     trafficSource =
@@ -2510,7 +2510,10 @@ import {
       const seoKey = cat < 0 ? "catalog" : `category:${categories[cat]}`;
       const seoPage = catalogSeoPage(extra.seo,seoKey,lang);
       const seoCopy = visibleSeoContent(seoPage, cat < 0 ? t("all") : labels[lang][cat], esc);
-      content.innerHTML = `<div class="hp-intro hm-catalog-hero"><div><div class="hp-kicker">HUGO CATALOG</div><h1>${filters.saved?(lang==='uk'?'Обране':'Ulubione'):esc(seoCopy.title)}</h1><span class="hp-muted">${t("subtitle")}</span>${seoCopy.intro ? `<details class="hm-catalog-about"><summary>${lang==='uk'?'Про каталог, стан і доставку':'O katalogu, stanie i dostawie'}</summary><div class="hp-seo-copy">${seoCopy.intro}</div></details>` : ""}</div>${storefront.finderButton()}</div><button type="button" class="hp-button hp-mobile-filter" id="hp-filter-toggle" aria-expanded="false">${icon("sliders-horizontal")}${t("filters")}</button><button type="button" class="hp-filter-backdrop" id="hp-filter-backdrop" aria-label="${t("closeFilters")}"></button><div class="hp-shop"><aside class="hp-filters"><button type="button" class="hp-filter-close" id="hp-filter-close">${icon("x")}${t("closeFilters")}</button><h3>${t("filters")}</h3><label class="hp-field">${t("price")}<div class="hp-prices"><input type="number" min="0" data-filter="min" aria-label="${t("min")}" placeholder="${t("min")}" value="${esc(filters.min || "")}"><input type="number" min="0" data-filter="max" aria-label="${t("max")}" placeholder="${t("max")}" value="${esc(filters.max || "")}"></div></label>${availabilityFilter()}${selectFilter("brand", t("brand"), vals("brand").filter(displayBrand))}${cat===0||cat<0?`<label class="hp-field">${t("purpose")}<select data-filter="purpose">${option("", t("any"), filters.purpose || "")}${PURPOSES.map((code) => option(code, t(purposeKey(code)), filters.purpose)).join("")}</select></label>`:""}${catalogFilters()}<button type="button" class="hp-back" id="hp-reset">${t("reset")}</button></aside><section><div class="hp-toprow"><span id="hp-results" class="hp-muted hp-small" aria-live="polite"></span><select class="hp-sort" id="hp-sort" aria-label="${t("newest")}">${["newest", "cheap", "expensive"].map((s) => option(s, t(s), sort)).join("")}</select></div><div id="hm-active-filters" class="hm-active-filters"></div><div class="hp-grid" id="hp-grid"></div></section></div>`;
+      const title=filters.saved?(lang==='uk'?'Обране':'Ulubione'):esc(seoCopy.title);
+      const catalogTitle=cat<0&&!filters.saved?title.replace(/^(Каталог|Katalog)( .+)$/u,'$1<span class="hm-catalog-context">$2</span>'):title;
+      const aboutLabel=lang==='uk'?'Про каталог, стан і доставку':'O katalogu, stanie i dostawie';
+      content.innerHTML = `<div class="hp-intro hm-catalog-hero"><div><div class="hp-kicker">HUGO CATALOG</div><h1>${catalogTitle}</h1><span class="hp-muted">${t("subtitle")}</span>${seoCopy.intro ? `<details class="hm-catalog-about"><summary aria-label="${aboutLabel}"><span class="hm-about-symbol" aria-hidden="true">i</span><span class="hm-about-label">${aboutLabel}</span></summary><div class="hp-seo-copy">${seoCopy.intro}</div></details>` : ""}</div>${storefront.finderButton()}</div><button type="button" class="hp-button hp-mobile-filter" id="hp-filter-toggle" aria-expanded="false">${icon("sliders-horizontal")}${t("filters")}</button><button type="button" class="hp-filter-backdrop" id="hp-filter-backdrop" aria-label="${t("closeFilters")}"></button><div class="hp-shop"><aside class="hp-filters"><button type="button" class="hp-filter-close" id="hp-filter-close">${icon("x")}${t("closeFilters")}</button><h3>${t("filters")}</h3><label class="hp-field">${t("price")}<div class="hp-prices"><input type="number" min="0" data-filter="min" aria-label="${t("min")}" placeholder="${t("min")}" value="${esc(filters.min || "")}"><input type="number" min="0" data-filter="max" aria-label="${t("max")}" placeholder="${t("max")}" value="${esc(filters.max || "")}"></div></label>${availabilityFilter()}${selectFilter("brand", t("brand"), vals("brand").filter(displayBrand))}${cat===0||cat<0?`<label class="hp-field">${t("purpose")}<select data-filter="purpose">${option("", t("any"), filters.purpose || "")}${PURPOSES.map((code) => option(code, t(purposeKey(code)), filters.purpose)).join("")}</select></label>`:""}${catalogFilters()}<button type="button" class="hp-back" id="hp-reset">${t("reset")}</button></aside><section><div class="hp-toprow"><span id="hp-results" class="hp-muted hp-small" aria-live="polite"></span><select class="hp-sort" id="hp-sort" aria-label="${t("newest")}">${["newest", "cheap", "expensive"].map((s) => option(s, t(s), sort)).join("")}</select></div><div id="hm-active-filters" class="hm-active-filters"></div><div class="hp-grid" id="hp-grid"></div></section></div>`;
       cards();
     }
     if (view === "detail") {
@@ -2551,7 +2554,7 @@ import {
       const primaryAvailabilityAction=p.status===5
         ? '<a class="hp-button hp-primary" href="'+esc(stockNotificationLink)+'" target="_blank" rel="noopener noreferrer" data-track-target="telegram_stock_request" data-track-placement="product">'+icon("send")+availabilityLabel+'</a>'
         : '<button type="button" class="hp-button hp-primary" data-order-one="'+p.id+'" '+(p.status!==0||qty<1?'disabled':'')+'>'+(p.status===2||p.status===4||p.status===5?'':icon("send"))+(p.status===1||p.status===2||p.status===5?t("statuses")[p.status]:p.status===4||qty<1?t("outOfStock"):lang==="uk"?"Замовити в Telegram":"Zamów w Telegramie")+'</button>';
-      const mobileOrderLabel=p.status===1||p.status===2||p.status===5?t("statuses")[p.status]:p.status===4||qty<1?t("outOfStock"):lang==="uk"?"Замовити":"Zamów";
+      const mobileOrderLabel=p.status===1||p.status===2||p.status===5?t("statuses")[p.status]:p.status===4||qty<1?t("outOfStock"):lang==="uk"?"Замовити в Telegram":"Zamów w Telegramie";
       const mobilePrimaryAction=p.status===5
         ? '<a class="hp-button hp-primary" href="'+esc(stockNotificationLink)+'" target="_blank" rel="noopener noreferrer" data-track-target="telegram_stock_request" data-track-placement="product_mobile">'+availabilityLabel+'</a>'
         : '<button type="button" class="hp-button hp-primary" data-order-one="'+p.id+'" '+(p.status!==0||qty<1?'disabled':'')+'>'+(p.status===0&&qty>0?icon("send"):'')+mobileOrderLabel+'</button>';
@@ -2560,15 +2563,20 @@ import {
       const descriptionBlock = productDescription
         ? `<div class="hm-product-information hm-overview-description">${productDescription}</div>`
         : "";
+      const shortcuts=descriptionBlock||configurationDetails?`<nav class="hm-jump" aria-label="${lang==='uk'?'Розділи товару':'Sekcje produktu'}">
+        <button type="button" data-jump-section aria-controls="hm-full-specs">${lang==='uk'?'Характеристики':'Parametry'}</button>
+        ${descriptionBlock?`<button type="button" data-jump-section aria-controls="hm-description">${lang==='uk'?'Опис':'Opis'}</button>`:''}
+        ${configurationDetails?`<button type="button" data-jump-config aria-controls="hm-configuration-details">${lang==='uk'?'Комплект':'Konfiguracja'}</button>`:''}
+      </nav>`:'';
       const updateChoice=needsCartUpdate(p);
       const choiceLabel=updateChoice?(lang==='uk'?'Оновити вибір':'Aktualizuj wybór'):cart.includes(p.id)?t("added"):t("add");
       const info=buyingInfo(p,{products,lang,esc,money,specs:specs.slice(1),listed:benefitCodes.map(code=>t(benefitKey(code))),warranty:localizedValue(p.warranty||''),base:!selectedConfig(p).lines.length});
       const otherBenefits=benefitCodes.filter(code=>!info.facts.includes(t(benefitKey(code))));
-      const orderSummary=`<section class="hm-order-summary">${configurationDetails}${priceBlock(p, true)}${info.savings}<div class="hp-detail-actions hp-detail-primary-actions">${primaryAvailabilityAction}</div>${selectedConfig(p).total!==effectivePrice(p)?`<p class="hp-muted hp-small">${lang==='uk'?'Ціна враховує вибрані опції.':'Cena uwzględnia wybrane opcje.'}</p>`:""}<div class="hm-checkout-actions"><div class="hp-detail-secondary-actions"><button type="button" class="hp-button hp-choice-button" data-add="${p.id}" ${p.status !== 0 || qty < 1 ? "disabled" : ""}>${icon(updateChoice?"refresh-cw":cart.includes(p.id)?"check":"shopping-bag")}${choiceLabel}</button><button type="button" class="hp-button" data-compare="${p.id}">${icon(compare.includes(p.id) ? "check" : "columns-2")}${t("compare")}</button><button type="button" class="hp-button" id="hp-share" aria-label="${t("share")}">${icon("share-2")}</button></div><p class="hp-muted hp-small">${lang==='uk'?'Комплектація й сума потраплять у повідомлення Telegram.':'Konfiguracja i suma trafią do wiadomości w Telegramie.'}</p></div></section>`;
+      const orderSummary=`<section class="hm-order-summary">${configurationDetails}${priceBlock(p, true)}${info.savings}<div class="hp-detail-actions hp-detail-primary-actions">${primaryAvailabilityAction}</div><div id="hm-order-terms"></div>${selectedConfig(p).total!==effectivePrice(p)?`<p class="hp-muted hp-small">${lang==='uk'?'Ціна враховує вибрані опції.':'Cena uwzględnia wybrane opcje.'}</p>`:""}<div class="hm-checkout-actions"><div class="hp-detail-secondary-actions"><button type="button" class="hp-button hp-choice-button" data-add="${p.id}" ${p.status !== 0 || qty < 1 ? "disabled" : ""}>${icon(updateChoice?"refresh-cw":cart.includes(p.id)?"check":"shopping-bag")}${choiceLabel}</button><button type="button" class="hp-button" data-compare="${p.id}">${icon(compare.includes(p.id) ? "check" : "columns-2")}${t("compare")}</button><button type="button" class="hp-button" id="hp-share" aria-label="${t("share")}">${icon("share-2")}</button></div><p class="hp-muted hp-small">${lang==='uk'?'Комплектація й сума потраплять у повідомлення Telegram.':'Konfiguracja i suma trafią do wiadomości w Telegramie.'}</p></div></section>`;
       const purchaseBlock=orderSummary+watchControls(p,lang,icon,readLocal);
       content.innerHTML = `<div class="hp-detail-page"><button type="button" class="hp-back hp-detail-back" data-view="catalog">${icon("arrow-left")}${t("back")}</button>
-<section class="hp-detail-hero hm-compact-detail" data-detail-product="${p.id}"><header class="hm-detail-heading"><div class="hp-kicker">${displayBrand(p.brand)?esc(displayBrand(p.brand))+' · ':''}HUGO MEDIA</div><h1>${esc(productTitle(p))}</h1><p class="hp-detail-config">${esc(storefront.specSummary(p))}</p></header>
-<div class="hm-detail-media"><div class="hp-gallery-panel"><div class="hp-gallery-head">${shop.heart(p,lang)}${p.images.length?'<span>'+icon('camera')+esc(photoCaption(p,lang))+'</span>':''}<span>HMG-${p.id.toString().padStart(3, "0")}</span></div>${photo(p,{full:true})}${p.images.length?`<button type="button" class="hp-button hm-gallery-expand" data-gallery-open>${icon("maximize-2")}${lang==="uk"?"Збільшити":"Powiększ"}</button>`:""}${p.images.length > 1 ? `<div class="hp-toprow hp-thumbs">${p.images.map((src, i) => `<button type="button" class="hp-button" data-image="${i}" aria-pressed="${i===0}" aria-label="${lang==="uk"?"Фото":"Zdjęcie"} ${i+1}"><img src="${esc(pictureUrl(src,true))}" loading="lazy" decoding="async" alt="${i + 1}"></button>`).join("")}</div>` : ""}</div>
+<section class="hp-detail-hero hm-compact-detail" data-detail-product="${p.id}"><header class="hm-detail-heading"><div class="hp-kicker">${displayBrand(p.brand)?esc(displayBrand(p.brand))+' · ':''}HUGO MEDIA</div><h1>${esc(productTitle(p))}</h1><p class="hp-detail-config">${esc(storefront.specSummary(p))}</p>${shortcuts}</header>
+<div class="hm-detail-media"><div class="hp-gallery-panel"><div class="hp-gallery-head">${shop.heart(p,lang)}${p.images.length?'<span>'+icon('camera')+esc(photoCaption(p,lang))+'</span>':''}<span>HMG-${p.id.toString().padStart(3, "0")}</span></div>${photo(p,{full:true})}${p.images.length?`<button type="button" class="hp-button hm-gallery-expand" data-gallery-open>${icon("maximize-2")}${lang==="uk"?"Збільшити":"Powiększ"}${p.images.length>1?`<span class="hm-photo-count" aria-live="polite">1 / ${p.images.length}</span>`:''}</button>`:""}${p.images.length > 1 ? `<div class="hp-toprow hp-thumbs">${p.images.map((src, i) => `<button type="button" class="hp-button" data-image="${i}" aria-pressed="${i===0}" aria-label="${lang==="uk"?"Фото":"Zdjęcie"} ${i+1}"><img src="${esc(pictureUrl(src,true))}" loading="lazy" decoding="async" alt="${i + 1}"></button>`).join("")}</div>` : ""}</div>
 <section id="hm-full-specs" class="hp-detail-info-card hm-spec-details" aria-labelledby="hm-specs-title"><h2 id="hm-specs-title">${t('specTitle')}</h2><div class="hp-detailspec">${specs.map(([k,v])=>`<div><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('')}</div></section></div>
 <div class="hm-product-overview">
 <div class="hm-detail-summary"><div class="hp-detail-badges"><span class="hp-demo-status ${p.status === 2 || p.status === 4 || p.status === 5 ? "hp-badge-out" : ""}">${t("statuses")[p.status]}</span>${p.newArrival === "true" ? `<span class="hp-badge-new">${t("newArrival")}</span>` : ""}${p.bestseller === "true" ? `<span class="hp-badge-best">${t("bestseller")}</span>` : ""}${discountPercent(p) ? `<span class="hp-badge-sale">${discountBadge(p)}</span>` : ""}</div><div class="hp-stock ${p.status === 2 || p.status === 4 || p.status === 5 ? "hp-stock-unavailable" : qty === 1 ? "hp-stock-low" : ""}">${p.status === 1 || p.status === 2 || p.status === 5 ? t("statuses")[p.status] : p.status === 4 || qty < 1 ? t("outOfStock") : qty === 1 ? t("onlyOne") : `${qty} ${t("unitsLeft")}`}</div><div class="hm-buy-facts">${p.condition ? `<span><small>${t("conditionShort")}</small><b>${esc(localizedValue(p.condition))}</b></span>` : ""}${p.warranty ? `<span class="hm-warranty-fact"><button type="button" data-jump-warranty aria-controls="hm-trust-warranty"><small>${warrantyKind(p.warranty)==='maker'?(lang==='uk'?'Гарантія виробника':'Gwarancja producenta'):t("warrantyShort")}</small><b>${esc(localizedValue(p.warranty))}${icon('chevron-right')}</b></button></span>` : ""}${p.battery&&(batteryLevel!==null||p.cat===0)&&!/^(?:уточнюється|do ustalenia|unknown|не вказано|nie podano)$/i.test(localizedValue(p.battery))?`<span><small>${t("battery")}</small><b>${esc(localizedValue(p.battery))}</b>${batteryMeter}</span>`:""}${p.charger?`<span><small>${t("charger")}</small><b>${esc(chargerLabel(p.charger))}</b></span>`:""}</div>${deviceEvidence(p,lang,icon,esc)}${productMediaAction(p.telegramPost,lang,icon,esc)}</div>
@@ -2613,10 +2621,25 @@ ${configurationDetails ? purchaseBlock : ""}
       content.insertAdjacentHTML("beforeend", `<div class="hp-mobile-order-bar hm-floating-purchase"><div class="hm-floating-product">${p.images[0]?`<img src="${esc(pictureUrl(p.images[0], true))}" alt="" loading="lazy">`:''}<div><small>${esc(productTitle(p))}</small><small class="hm-floating-config">${esc(configCaption||storefront.specSummary(p))}</small></div></div><strong>${money(configured.total)} zł</strong>${mobilePrimaryAction}</div>`);
       const gallery=q('.hp-gallery-panel');
       if(gallery&&p.images.length){
-        let index=0, startPoint=null;
-        const showImage=(n)=>{index=(n+p.images.length)%p.images.length;const img=gallery.querySelector('.hp-photo img');if(img)img.src=pictureUrl(p.images[index]);gallery.querySelectorAll('[data-image]').forEach((el,i)=>el.setAttribute('aria-pressed',String(i===index)));};
-        gallery.addEventListener('click',event=>{const thumb=event.target.closest('[data-image]');if(thumb)showImage(Number(thumb.dataset.image));if(!event.target.closest('[data-gallery-open],.hp-photo img'))return;const dialog=document.createElement('dialog');dialog.className='hm-gallery-dialog';const label=lang==='uk'?'Закрити':'Zamknij';dialog.setAttribute('aria-label',productTitle(p));dialog.innerHTML=`<button type="button" class="hm-gallery-close" aria-label="${label}">×</button><button type="button" class="hm-gallery-prev" aria-label="${lang==='uk'?'Попереднє фото':'Poprzednie zdjęcie'}">‹</button><img alt="${esc(productTitle(p))}"><button type="button" class="hm-gallery-next" aria-label="${lang==='uk'?'Наступне фото':'Następne zdjęcie'}">›</button><output></output>`;const zoom=zoomPhoto(dialog);const update=()=>{zoom.reset();dialog.querySelector('img').src=pictureUrl(p.images[index]);dialog.querySelector('output').textContent=(index+1)+' / '+p.images.length;};const move=n=>{showImage(index+n);update();};dialog.querySelector('.hm-gallery-close').onclick=()=>dialog.close();dialog.querySelector('.hm-gallery-prev').onclick=()=>move(-1);dialog.querySelector('.hm-gallery-next').onclick=()=>move(1);if(p.images.length===1){dialog.querySelector('.hm-gallery-prev').hidden=true;dialog.querySelector('.hm-gallery-next').hidden=true;}dialog.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')move(-1);if(e.key==='ArrowRight')move(1);});let touch;
+        let index=0, startPoint=null, ignoreTapUntil=0;
+        const showImage=n=>{
+          index=(n+p.images.length)%p.images.length;
+          const img=gallery.querySelector('.hp-photo img');
+          if(img)img.src=pictureUrl(p.images[index]);
+          const count=gallery.querySelector('.hm-photo-count');
+          if(count)count.textContent=(index+1)+' / '+p.images.length;
+          gallery.querySelectorAll('[data-image]').forEach((el,i)=>{
+            el.setAttribute('aria-pressed',String(i===index));
+            if(i!==index)return;
+            const strip=el.parentElement;
+            const outer=strip.getBoundingClientRect(),inner=el.getBoundingClientRect();
+            if(inner.left<outer.left)strip.scrollLeft+=inner.left-outer.left;
+            else if(inner.right>outer.right)strip.scrollLeft+=inner.right-outer.right;
+          });
+        };
+        gallery.addEventListener('click',event=>{const thumb=event.target.closest('[data-image]');if(thumb)showImage(Number(thumb.dataset.image));if(!event.target.closest('[data-gallery-open],.hp-photo img')||(event.target.closest('.hp-photo')&&performance.now()<ignoreTapUntil))return;const dialog=document.createElement('dialog');dialog.className='hm-gallery-dialog';const label=lang==='uk'?'Закрити':'Zamknij';dialog.setAttribute('aria-label',productTitle(p));dialog.innerHTML=`<button type="button" class="hm-gallery-close" aria-label="${label}">×</button><button type="button" class="hm-gallery-prev" aria-label="${lang==='uk'?'Попереднє фото':'Poprzednie zdjęcie'}">‹</button><img alt="${esc(productTitle(p))}"><button type="button" class="hm-gallery-next" aria-label="${lang==='uk'?'Наступне фото':'Następne zdjęcie'}">›</button><output></output>`;const zoom=zoomPhoto(dialog);const update=()=>{zoom.reset();dialog.querySelector('img').src=pictureUrl(p.images[index]);dialog.querySelector('output').textContent=(index+1)+' / '+p.images.length;};const move=n=>{showImage(index+n);update();};dialog.querySelector('.hm-gallery-close').onclick=()=>dialog.close();dialog.querySelector('.hm-gallery-prev').onclick=()=>move(-1);dialog.querySelector('.hm-gallery-next').onclick=()=>move(1);if(p.images.length===1){dialog.querySelector('.hm-gallery-prev').hidden=true;dialog.querySelector('.hm-gallery-next').hidden=true;}dialog.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')move(-1);if(e.key==='ArrowRight')move(1);});let touch;
         dialog.addEventListener('touchstart',e=>{touch=e.touches.length===1&&!zoom.zoomed()?e.touches[0]:null},{passive:true});
+        dialog.addEventListener('touchcancel',()=>{touch=null},{passive:true});
         dialog.addEventListener('touchend',e=>{
           if(!touch)return;
           const dx=e.changedTouches[0].clientX-touch.clientX,dy=e.changedTouches[0].clientY-touch.clientY;
@@ -2626,7 +2649,16 @@ ${configurationDetails ? purchaseBlock : ""}
         dialog.addEventListener('close',()=>dialog.remove(),{once:true});document.body.append(dialog);update();dialog.showModal();});
         const imageArea=gallery.querySelector('.hp-photo');
         imageArea?.addEventListener('touchstart',e=>{startPoint=e.touches.length===1?e.touches[0]:null;},{passive:true});
-        imageArea?.addEventListener('touchend',e=>{if(!startPoint)return;const dx=e.changedTouches[0].clientX-startPoint.clientX,dy=e.changedTouches[0].clientY-startPoint.clientY;startPoint=null;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5)showImage(index+(dx<0?1:-1));},{passive:true});
+        imageArea?.addEventListener('touchcancel',()=>{startPoint=null},{passive:true});
+        imageArea?.addEventListener('touchend',e=>{
+          if(!startPoint||p.images.length<2)return;
+          const dx=e.changedTouches[0].clientX-startPoint.clientX,dy=e.changedTouches[0].clientY-startPoint.clientY;
+          startPoint=null;
+          if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5&&(window.visualViewport?.scale||1)<=1){
+            ignoreTapUntil=performance.now()+300;
+            showImage(index+(dx<0?1:-1));
+          }
+        },{passive:true});
       }
       const mobileOrderBar = q(".hp-mobile-order-bar");
       const primaryOrderButton = q(".hm-order-summary .hp-detail-primary-actions .hp-primary");
@@ -2916,12 +2948,15 @@ ${configurationDetails ? purchaseBlock : ""}
   }, true);
   root.addEventListener("click", async (e) => {
     if(root.classList.contains('hp-storefront')&&mobile.handle(e))return;
-    if(e.target.closest('[data-jump-warranty]')){
-      const terms=q('#hm-trust-warranty');
-      if(terms){
-        terms.open=true;
-        terms.querySelector('summary').focus({preventScroll:true});
-        terms.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+    const jump=e.target.closest('[data-jump-warranty],[data-jump-section],[data-jump-terms]');
+    if(jump){
+      const target=document.getElementById(jump.getAttribute('aria-controls'));
+      if(target&&root.contains(target)){
+        if(target.matches('details'))target.open=true;
+        const focus=target.querySelector('summary,h2')||target;
+        if(!focus.matches('summary'))focus.tabIndex=-1;
+        focus.focus({preventScroll:true});
+        target.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
       }
       return;
     }
@@ -2954,6 +2989,9 @@ ${configurationDetails ? purchaseBlock : ""}
     if (b.id === "hp-privacy-settings") {
       consentOpen = true;
       renderConsent();
+      const panel=q('#hp-privacy-panel');
+      panel.querySelector('summary').focus({preventScroll:true});
+      if(getComputedStyle(panel).position!=='fixed')panel.scrollIntoView({block:'center'});
       return;
     }
     if (busy) return;

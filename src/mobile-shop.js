@@ -134,7 +134,7 @@ export function mobileInterface(root){
     updateDone,
     beforeRender(){
       if(kind==='config')reopen={id:find('[data-detail-product]')?.dataset.detailProduct,y:body.scrollTop,
-        full:dialog.classList.contains('hm-full'),top:trigger?.hasAttribute('data-jump-config')};
+        full:dialog.classList.contains('hm-full'),source:trigger?.matches('.hm-jump button')?'.hm-jump [data-jump-config]':trigger?.matches('.hm-adjust')?'.hm-adjust':'#hm-configuration-details summary'};
       close(false);
     },
     afterRender(){
@@ -146,12 +146,12 @@ export function mobileInterface(root){
           button.type='button';button.className='hm-adjust';button.dataset.jumpConfig='';
           button.setAttribute('aria-label',label('Налаштувати комплектацію','Dostosuj konfigurację'));
           button.setAttribute('aria-haspopup','dialog');
-          button.innerHTML=glyph('adjust');
+          button.innerHTML=glyph('adjust')+'<span>'+label('Комплект','Opcje')+'</span>';
           dock.querySelector('strong').after(button);
         }
         if(narrow.matches)sync();
         if(reopen && reopen.id===find('[data-detail-product]')?.dataset.detailProduct)
-          open('config',find(reopen.top?'.hm-adjust':'#hm-configuration-details summary'),reopen);
+          open('config',find(reopen.source),reopen);
       }
       reopen=null;
     },
