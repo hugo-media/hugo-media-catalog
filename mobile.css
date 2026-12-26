@@ -38,7 +38,7 @@ html.hm-sheet-open,html.hm-sheet-open body{overflow:hidden;overscroll-behavior:n
 @media(min-width:761px) and (max-width:1024px){
  #hugo-preview.hp-storefront .hm-header-actions a{display:none}
  #hugo-preview.hp-storefront.hp-detail-mode .hp-bottom{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
- #hugo-preview.hp-storefront:not(.hp-start-mode) :is(.hp-header,.hp-main,.hp-categories,.hp-bottom,.hm-floating-purchase:not([hidden])){
+ #hugo-preview.hp-storefront:not(.hp-start-mode) :is(.hp-header,.hp-main,.hp-categories,.hp-bottom,.hm-top-banner>a,.hm-floating-purchase:not([hidden])){
    padding-left:max(28px,env(safe-area-inset-left));padding-right:max(28px,env(safe-area-inset-right));
  }
  #hugo-preview.hp-storefront.hp-detail-mode .hm-floating-purchase:not([hidden]){padding-bottom:calc(12px + env(safe-area-inset-bottom))}
@@ -118,6 +118,12 @@ html.hm-sheet-open,html.hm-sheet-open body{overflow:hidden;overscroll-behavior:n
  #hugo-preview.hp-storefront.hm-with-dock .hp-bottom,
  #hugo-preview.hp-storefront.hp-detail-mode .hp-bottom{padding-bottom:calc(100px + var(--safe))}
  #hugo-preview.hp-storefront .hp-main{padding-inline:14px}
+ @media(orientation:landscape){
+   #hugo-preview.hp-storefront.hp-detail-mode :is(.hp-header,.hp-main,.hp-bottom){
+     padding-left:max(14px,env(safe-area-inset-left));
+     padding-right:max(14px,env(safe-area-inset-right));
+   }
+ }
  #hugo-preview.hp-storefront .hp-main :is(.hp-intro,.hp-compare-toggle){
    background:#19191d;border-color:#ffffff20;
  }
