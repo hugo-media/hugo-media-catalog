@@ -109,7 +109,7 @@ for(const file of assets){
 const bunnyPhotos=await migratePublicPhotos();
 // Publish this delivery's product photo through the same full-size and card stores as the editor.
 if(process.env.VERCEL_ENV==='production'){
- for(const [path,file] of [["bunny-v1/4f6e4fd2-0b68-438d-ae39-b8cfb8f165e7.webp","catalog-import/hp440g8-rear.webp"],["bunny-v1/222f4bec-f723-496b-994b-d5daebb8dad5.webp","catalog-import/hp440g8-right.webp"],["bunny-v1/99da37ac-9714-4150-b801-cff16c2b8ce0.webp","catalog-import/hp440g8-left.webp"]]){
+ for(const [path,file] of [["bunny-v1/efcc897a-f885-4300-8d44-0cd3f0297f9c.webp","catalog-import/iphone16e-back.webp"],["bunny-v1/26085278-9ec6-45cd-bf31-bf5eb77e1c4d.webp","catalog-import/iphone16e-camera.webp"],["bunny-v1/d8507663-7035-4e53-bb3a-5979425ae424.webp","catalog-import/ipad-a16-back.webp"],["bunny-v1/a03005fb-3e81-42a7-9406-8d01d5f65884.webp","catalog-import/ipad-a16-camera.webp"]]){
  const full=await readFile(file);
  const card=await resize(full,600,78);
  for(const [key,bytes] of [[path,full],[thumbnailPath(path),card]]){
