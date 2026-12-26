@@ -1,6 +1,6 @@
 import sharp from 'sharp';
-import {ensureThumbnail} from '../server/photos.js';
-import {nativePhoto} from '../src/photos.js';
+import {available,ensureThumbnail,put,resize} from '../server/photos.js';
+import {CDN,nativePhoto,thumbnailPath} from '../src/photos.js';
 import {mkdir,copyFile,writeFile,rm,readFile,readdir} from 'node:fs/promises';
 import {transform} from 'esbuild';
 import {gzipSync} from 'node:zlib';
@@ -107,6 +107,19 @@ for(const file of assets){
  sourceGzip+=gzipSync(source).length;outputGzip+=gzipSync(result.code).length;
 }
 const bunnyPhotos=await migratePublicPhotos();
+// Publish this delivery's product photo through the same full-size and card stores as the editor.
+if(process.env.VERCEL_ENV==='production'){
+ for(const [path,file] of [["bunny-v1/4f6e4fd2-0b68-438d-ae39-b8cfb8f165e7.webp","catalog-import/hp440g8-rear.webp"],["bunny-v1/222f4bec-f723-496b-994b-d5daebb8dad5.webp","catalog-import/hp440g8-right.webp"],["bunny-v1/99da37ac-9714-4150-b801-cff16c2b8ce0.webp","catalog-import/hp440g8-left.webp"]]){
+ const full=await readFile(file);
+ const card=await resize(full,600,78);
+ for(const [key,bytes] of [[path,full],[thumbnailPath(path),card]]){
+  if(!(await available(key)))await put(key,bytes);
+  const response=await fetch(CDN+'/'+key,{redirect:'error',signal:AbortSignal.timeout(10000)});
+  if(!response.ok||!Buffer.from(await response.arrayBuffer()).equals(bytes))throw Error('gallery photo verification failed');
+  console.log('Verified gallery photo:',key,bytes.length);
+ }
+ }
+}
 const bunnyThumbs=[];
 let cursor=0;
 await Promise.all(Array.from({length:5},async()=>{
