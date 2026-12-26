@@ -19,6 +19,15 @@ test('product response contains visible description, current discounted offer an
  assert.match(r.body,/"price":"1791.00"/);assert.match(r.body,/"priceCurrency":"PLN"/);
  assert.match(r.body,/hreflang="uk"/);assert.match(r.body,/hreflang="pl"/);assert.match(r.body,/rel="canonical"/);
 });
+test('full specifications precede the localized product description without JavaScript',async()=>{
+ for(const [lang,specs,description] of [['uk','Повні характеристики','Опис'],['pl','Pełna specyfikacja','Opis']]){
+  const {body}=await page(productPath(p,lang));
+  const article=body.match(/<article class="hp-detail">([\s\S]*?)<\/article>/)?.[1];
+  assert.ok(article?.includes('<h2>'+specs+'</h2><dl>'));
+  assert.ok(article.indexOf('</dl>')>0);
+  assert.ok(article.indexOf('<h2>'+description+'</h2>')>article.indexOf('</dl>'));
+ }
+});
 test('Product offer schema mirrors the database price, currency, condition, and availability',()=>{
  const productSchema=product=>metadata({lang:'uk',view:'detail',product}).schema['@graph'].find(item=>item['@type']==='Product');
  const offer=product=>productSchema(product).offers;
