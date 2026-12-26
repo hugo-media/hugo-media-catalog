@@ -1,6 +1,6 @@
 import sharp from 'sharp';
-import {available,ensureThumbnail,put,resize} from '../server/photos.js';
-import {CDN,nativePhoto,thumbnailPath} from '../src/photos.js';
+import {ensureThumbnail} from '../server/photos.js';
+import {nativePhoto} from '../src/photos.js';
 import {mkdir,copyFile,writeFile,rm,readFile,readdir} from 'node:fs/promises';
 import {transform} from 'esbuild';
 import {gzipSync} from 'node:zlib';
@@ -107,18 +107,6 @@ for(const file of assets){
  sourceGzip+=gzipSync(source).length;outputGzip+=gzipSync(result.code).length;
 }
 const bunnyPhotos=await migratePublicPhotos();
-// Publish this delivery's package photo through the same full-size and card stores as the editor.
-if(process.env.VERCEL_ENV==='production'){
- const path='bunny-v1/47b51256-479d-4634-bd67-ceea1b42194a.webp';
- const full=await readFile('catalog-import/aocwei-16-purple.webp');
- const card=await resize(full,600,78);
- for(const [key,bytes] of [[path,full],[thumbnailPath(path),card]]){
-  if(!(await available(key)))await put(key,bytes);
-  const response=await fetch(CDN+'/'+key,{redirect:'error',signal:AbortSignal.timeout(10000)});
-  if(!response.ok||!Buffer.from(await response.arrayBuffer()).equals(bytes))throw Error('Aocwei photo verification failed');
-  console.log('Verified Aocwei photo:',key,bytes.length);
- }
-}
 const bunnyThumbs=[];
 let cursor=0;
 await Promise.all(Array.from({length:5},async()=>{
